@@ -1,0 +1,20 @@
+---
+Name: asset-admin-rest-admin
+---
+SilverStripe\Admin\Api\ResourceRegistry:
+  served_classes:
+    - class: SilverStripe\Assets\File
+      name: files
+      permission: CMS_ACCESS_AssetAdmin
+      group: ParentID
+      hierarchy: true
+      # The AssetAdmin thumbnail_width and thumbnail_height, copied because admin cannot read AssetAdmin config
+      thumbnail: [352, 264]
+      variants:
+        file-editor:
+          factory: SilverStripe\AssetAdmin\Forms\FileFormFactory
+SilverStripe\Admin\Api\MenuBuilder:
+  component_sections:
+    SilverStripe\AssetAdmin\Controller\AssetAdmin:
+      component: FileScreen
+      resources: [assets/files]
