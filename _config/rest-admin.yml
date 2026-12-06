@@ -18,3 +18,7 @@ SilverStripe\Admin\Api\MenuBuilder:
     SilverStripe\AssetAdmin\Controller\AssetAdmin:
       component: FileScreen
       resources: [assets/files]
+SilverStripe\Admin\Api\ApiController:
+  sub_resources:
+    - name: usage
+      list: SilverStripe\AssetAdmin\Api\UsageHandler

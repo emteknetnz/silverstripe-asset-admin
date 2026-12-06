@@ -3,29 +3,30 @@
 namespace SilverStripe\AssetAdmin\Api;
 
 use SilverStripe\Admin\Api\ApiContext;
-use SilverStripe\Admin\Api\RecordResolver;
+use SilverStripe\Admin\Api\SubResourceListHandler;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Forms\UsedOnTable;
 use SilverStripe\Assets\File;
-use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\RequestHandler;
 use SilverStripe\ORM\DataObject;
 
 /**
  * Lists the records that use a file, as the "Used on" tab of the old file editor does (UsedOnTable::usage()).
  */
-class UsageHandler
+class UsageHandler implements SubResourceListHandler
 {
-    use Injectable;
+    public function appliesTo(DataObject $record): bool
+    {
+        return $record instanceof File;
+    }
 
     /**
      * @return array{items: array, total: int}
      */
-    public function list(ApiContext $context): array
+    public function listSubResource(HTTPRequest $request, ApiContext $context, RequestHandler $controller): array
     {
         $file = $context->getRecord();
-        if (!$file instanceof File) {
-            throw RecordResolver::singleton()->createNotFound();
-        }
         $member = $context->getMember();
         // The old tab's exclusion hooks are on UsedOnTable, and extend() is the only way to call them
         $hooks = UsedOnTable::create('UsedOnTable');
