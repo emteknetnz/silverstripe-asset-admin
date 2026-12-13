@@ -60,7 +60,9 @@ const GalleryToolbar = ({
         >
           {sorters.map((sorter) => {
             // upper case first letter of words
-            const label = sorter.label.replace(/^\w|[\s\-]+\w/g, c => c.toUpperCase());
+            const label = sorter.label.replace(/^\w|[\s\-]+\w/g, (c) =>
+              c.toUpperCase(),
+            );
             return (
               <option
                 key={`${sorter.field}-${sorter.direction}`}
@@ -86,7 +88,7 @@ const GalleryToolbar = ({
   const renderViewChangeButtons = () => {
     const views = ['tile', 'table'];
     return views.map((viewButton) => {
-      const icon = (viewButton === 'table') ? 'list' : 'thumbnails';
+      const icon = viewButton === 'table' ? 'list' : 'thumbnails';
       const classNames = [
         'gallery__view-change-button',
         'btn btn-secondary',
@@ -125,9 +127,7 @@ const GalleryToolbar = ({
               badges={badges}
               onOpenFolder={onOpenFolder}
             />
-            <UploadButton
-              canEdit={canEdit}
-            />
+            <UploadButton canEdit={canEdit} />
             <AddFolderButton
               canEdit={canEdit}
               onCreateFolder={onCreateFolder}
@@ -161,11 +161,13 @@ GalleryToolbar.propTypes = {
   }).isRequired,
   view: PropTypes.oneOf(['tile', 'table']),
   sort: PropTypes.string,
-  badges: PropTypes.arrayOf(PropTypes.shape({
-    id: PropTypes.number,
-    message: PropTypes.node,
-    status: PropTypes.string,
-  })),
+  badges: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.number,
+      message: PropTypes.node,
+      status: PropTypes.string,
+    }),
+  ),
   BackButton: PropTypes.elementType,
   UploadButton: PropTypes.elementType,
   AddFolderButton: PropTypes.elementType,
@@ -174,10 +176,7 @@ GalleryToolbar.propTypes = {
 function mapStateToProps(state, ownProps) {
   let { sort } = ownProps;
 
-  const {
-    badges,
-    sorters,
-  } = state.assetAdmin.gallery;
+  const { badges, sorters } = state.assetAdmin.gallery;
 
   // set default sort
   if (sort === '') {
@@ -186,8 +185,6 @@ function mapStateToProps(state, ownProps) {
   return { badges, sorters, sort };
 }
 
-export {
-  GalleryToolbar as Component,
-};
+export { GalleryToolbar as Component };
 
 export default connect(mapStateToProps)(GalleryToolbar);

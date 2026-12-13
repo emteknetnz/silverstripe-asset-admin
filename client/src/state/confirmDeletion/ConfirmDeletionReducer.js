@@ -14,7 +14,11 @@ export const initialState = {
 function confirmDeletionReducer(state = initialState, action) {
   switch (action.type) {
     case ACTION_TYPES.CONFIRM_DELETION_ASK:
-      return { ...initialState, showConfirmation: true, files: action.payload.files };
+      return {
+        ...initialState,
+        showConfirmation: true,
+        files: action.payload.files,
+      };
 
     case ACTION_TYPES.CONFIRM_DELETION_CANCEL:
       if (state.showConfirmation) {
@@ -29,7 +33,11 @@ function confirmDeletionReducer(state = initialState, action) {
       break;
 
     case ACTION_TYPES.CONFIRM_DELETION_MODAL_CLOSE:
-      return { ...state, showConfirmation: false, transition: TRANSITIONS.NO_TRANSITION };
+      return {
+        ...state,
+        showConfirmation: false,
+        transition: TRANSITIONS.NO_TRANSITION,
+      };
 
     case ACTION_TYPES.CONFIRM_DELETION_RESET:
       return initialState;

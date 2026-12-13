@@ -6,12 +6,12 @@ import BackButton from 'components/Button/BackButton';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 
-const handle = handler => (e => {
+const handle = (handler) => (e) => {
   e.preventDefault();
   if (handler) {
     handler();
   }
-});
+};
 
 /** Always display the back button */
 const ALWAYS_BACK = 'ALWAYS_BACK';
@@ -40,7 +40,7 @@ export const buttonStates = {
   SWITCH,
   ONLY_BACK,
   ONLY_CANCEL,
-  NONE
+  NONE,
 };
 
 /**
@@ -49,51 +49,56 @@ export const buttonStates = {
 const EditorHeader = ({ onCancel, onDetails, showButton, children }) => {
   const cancelHandler = handle(onCancel);
 
-  const showBack = [
-    ALWAYS_BACK,
-    SWITCH,
-    ONLY_BACK
-  ].indexOf(showButton) >= 0;
-  const showCancel = [
-    ALWAYS_CANCEL,
-    SWITCH,
-    ONLY_CANCEL
-  ].indexOf(showButton) >= 0;
+  const showBack = [ALWAYS_BACK, SWITCH, ONLY_BACK].indexOf(showButton) >= 0;
+  const showCancel =
+    [ALWAYS_CANCEL, SWITCH, ONLY_CANCEL].indexOf(showButton) >= 0;
 
   const backClassName = classnames(
     'editor-header__back-button',
     'btn--icon-xl',
     {
-      'editor-header__back-button--md-below': [SWITCH, ONLY_BACK].indexOf(showButton) >= 0
-    }
+      'editor-header__back-button--md-below':
+        [SWITCH, ONLY_BACK].indexOf(showButton) >= 0,
+    },
   );
 
   const cancelClassName = classnames(
     'editor-header__cancel-button',
     'btn--icon-xl',
     {
-      'editor-header__cancel-button--lg-above': [SWITCH, ONLY_CANCEL].indexOf(showButton) >= 0
-    }
+      'editor-header__cancel-button--lg-above':
+        [SWITCH, ONLY_CANCEL].indexOf(showButton) >= 0,
+    },
   );
 
   return (
     <div className="editor-header">
-      {showBack && <BackButton className={backClassName} onClick={cancelHandler} />}
-      <div className="editor-header__field">
-        {children}
-      </div>
-      {onDetails &&
-        <Button onClick={handle(onDetails)} icon="edit-list" className="editor-header__edit" outline>
+      {showBack && (
+        <BackButton className={backClassName} onClick={cancelHandler} />
+      )}
+      <div className="editor-header__field">{children}</div>
+      {onDetails && (
+        <Button
+          onClick={handle(onDetails)}
+          icon="edit-list"
+          className="editor-header__edit"
+          outline
+        >
           {i18n._t('AssetAdmin.DETAILS', 'Details')}
         </Button>
-      }
-      {showCancel &&
+      )}
+      {showCancel && (
         <div>
-          <Button icon="cancel" className={cancelClassName} noText onClick={cancelHandler} >
+          <Button
+            icon="cancel"
+            className={cancelClassName}
+            noText
+            onClick={cancelHandler}
+          >
             {i18n._t('AssetAdmin.CANCEL')}
           </Button>
         </div>
-      }
+      )}
     </div>
   );
 };
@@ -101,8 +106,10 @@ const EditorHeader = ({ onCancel, onDetails, showButton, children }) => {
 EditorHeader.propTypes = {
   onCancel: PropTypes.func,
   onDetails: PropTypes.func,
-  showButton: PropTypes.oneOf(Object.keys(buttonStates).map(state => buttonStates[state])),
-  children: PropTypes.node
+  showButton: PropTypes.oneOf(
+    Object.keys(buttonStates).map((state) => buttonStates[state]),
+  ),
+  children: PropTypes.node,
 };
 
 export default EditorHeader;

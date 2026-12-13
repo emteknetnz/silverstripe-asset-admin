@@ -16,29 +16,32 @@ function makeProps(obj = {}) {
     ],
     current: { width: 12, height: 4 },
     active: true,
-    ...obj
+    ...obj,
   };
 }
 
 test('ProportionConstraintField mount() should throw if two children are not given', () => {
-  const consoleErrorFn = jest.spyOn(console, 'error').mockImplementation(() => null);
-  expect(() => render(
-    <ProportionConstraintField {...makeProps()} />
-  )).toThrow('ProportionConstraintField must be passed two children -- one field for each value');
+  const consoleErrorFn = jest
+    .spyOn(console, 'error')
+    .mockImplementation(() => null);
+  expect(() => render(<ProportionConstraintField {...makeProps()} />)).toThrow(
+    'ProportionConstraintField must be passed two children -- one field for each value',
+  );
   consoleErrorFn.mockRestore();
 });
 
 test('ProportionConstraintField mount() bad initial value should be reset to default', () => {
   const onAutofill = jest.fn();
   render(
-    <ProportionConstraintField {...makeProps({
-      current: {},
-      onAutofill
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        current: {},
+        onAutofill,
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(2);
   expect(onAutofill.mock.calls[0][0]).toBe('one');
@@ -50,13 +53,14 @@ test('ProportionConstraintField mount() bad initial value should be reset to def
 test('ProportionConstraintField handleChange() should call autofill with the correct values', () => {
   const onAutofill = jest.fn();
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   const inputs = container.querySelectorAll('input');
   fireEvent.change(inputs[0], { target: { value: 6 } });
@@ -70,13 +74,14 @@ test('ProportionConstraintField handleChange() should call autofill with the cor
 test('ProportionConstraintField handleChange() providing value as string should work', () => {
   const onAutofill = jest.fn();
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   const inputs = container.querySelectorAll('input');
   fireEvent.change(inputs[0], { target: { value: '6' } });
@@ -90,14 +95,15 @@ test('ProportionConstraintField handleChange() providing value as string should 
 test('ProportionConstraintField handleChange() should not constrain when not active', () => {
   const onAutofill = jest.fn();
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill,
-      active: false
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+        active: false,
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   const inputs = container.querySelectorAll('input');
   fireEvent.change(inputs[0], { target: { value: '6' } });
@@ -109,14 +115,15 @@ test('ProportionConstraintField handleChange() should not constrain when not act
 test('ProportionConstraintField handleChange() bad values are tolerated', () => {
   const onAutofill = jest.fn();
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill,
-      active: false
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+        active: false,
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   const inputs = container.querySelectorAll('input');
   fireEvent.change(inputs[0], { target: { value: 'non-numeric-value' } });
@@ -126,15 +133,16 @@ test('ProportionConstraintField handleChange() bad values are tolerated', () => 
 test('ProportionConstraintField defaultWidth() fell back to original size', () => {
   const onAutofill = jest.fn();
   render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill,
-      current: {},
-      imageSizePresets: []
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+        current: {},
+        imageSizePresets: [],
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(2);
   expect(onAutofill.mock.calls[0][0]).toBe('one');
@@ -146,16 +154,17 @@ test('ProportionConstraintField defaultWidth() fell back to original size', () =
 test('ProportionConstraintField defaultWidth() fall back to 600', () => {
   const onAutofill = jest.fn();
   render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill,
-      current: {},
-      imageSizePresets: [],
-      data: { ratio: 1.5 }
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+        current: {},
+        imageSizePresets: [],
+        data: { ratio: 1.5 },
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(2);
   expect(onAutofill.mock.calls[0][0]).toBe('one');
@@ -167,16 +176,17 @@ test('ProportionConstraintField defaultWidth() fall back to 600', () => {
 test('ProportionConstraintField defaultWidth() never bigger than original size', () => {
   const onAutofill = jest.fn();
   render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill,
-      current: {},
-      imageSizePresets: [],
-      data: { ratio: 1.5, originalWidth: 123 }
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+        current: {},
+        imageSizePresets: [],
+        data: { ratio: 1.5, originalWidth: 123 },
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(2);
   expect(onAutofill.mock.calls[0][0]).toBe('one');
@@ -188,24 +198,26 @@ test('ProportionConstraintField defaultWidth() never bigger than original size',
 test('ProportionConstraintField resetDimensions() dimensions are reset to defaults', () => {
   const onAutofill = jest.fn();
   const { rerender } = render(
-    <ProportionConstraintField {...makeProps({
-      current: {},
-      imageSizePresets: []
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        current: {},
+        imageSizePresets: [],
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   rerender(
-    <ProportionConstraintField {...makeProps({
-      onAutofill,
-      current: {}
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+        current: {},
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(2);
   expect(onAutofill.mock.calls[0][0]).toBe('one');
@@ -216,34 +228,36 @@ test('ProportionConstraintField resetDimensions() dimensions are reset to defaul
 
 test('ProportionConstraintField data.isRemoteFile has rendered <ImageSizePresetList> when false', () => {
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      data: {
-        isRemoteFile: false,
-        ratio: 1.5,
-        originalWidth: 123
-      }
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        data: {
+          isRemoteFile: false,
+          ratio: 1.5,
+          originalWidth: 123,
+        },
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(container.querySelectorAll('.image-size-preset-list').length).toBe(1);
 });
 
 test('ProportionConstraintField data.isRemoteFile has rendered <ImageSizePresetList> when true', () => {
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      data: {
-        isRemoteFile: true,
-        ratio: 1.5,
-        originalWidth: 123
-      }
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        data: {
+          isRemoteFile: true,
+          ratio: 1.5,
+          originalWidth: 123,
+        },
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(container.querySelectorAll('.image-size-preset-list').length).toBe(0);
 });
@@ -251,13 +265,14 @@ test('ProportionConstraintField data.isRemoteFile has rendered <ImageSizePresetL
 test('ProportionConstraintField handleBlur() invalid value resets dimensions to defaults', () => {
   const onAutofill = jest.fn();
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   const inputs = container.querySelectorAll('input');
   fireEvent.blur(inputs[0], { target: { value: '' } });
@@ -271,13 +286,14 @@ test('ProportionConstraintField handleBlur() invalid value resets dimensions to 
 test('ProportionConstraintField handleBlur() valid value does not reset dimensions', () => {
   const onAutofill = jest.fn();
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+      })}
     >
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   const inputs = container.querySelectorAll('input');
   fireEvent.blur(inputs[0], { target: { value: '6' } });
@@ -291,7 +307,7 @@ test('ProportionConstraintField handleFocus() invalid width is left alone while 
     <ProportionConstraintField {...props}>
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   const inputs = container.querySelectorAll('input');
   fireEvent.focus(inputs[0]);
@@ -299,7 +315,7 @@ test('ProportionConstraintField handleFocus() invalid width is left alone while 
     <ProportionConstraintField {...props} current={{}}>
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(0);
 });
@@ -307,15 +323,16 @@ test('ProportionConstraintField handleFocus() invalid width is left alone while 
 test('ProportionConstraintField handlePresetSelect() syncs fields and focuses the width field', () => {
   const onAutofill = jest.fn();
   const { container } = render(
-    <ProportionConstraintField {...makeProps({
-      onAutofill,
-      data: { ratio: 3 / 2, originalWidth: 1800 },
-      imageSizePresets: [{ width: 300, text: 'small' }]
-    })}
+    <ProportionConstraintField
+      {...makeProps({
+        onAutofill,
+        data: { ratio: 3 / 2, originalWidth: 1800 },
+        imageSizePresets: [{ width: 300, text: 'small' }],
+      })}
     >
       <input id="0" name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   fireEvent.click(container.querySelector('button'));
   expect(onAutofill.mock.calls.length).toBe(2);
@@ -332,20 +349,20 @@ test('ProportionConstraintField update checks the previous width, not the curren
     <ProportionConstraintField {...props}>
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   rerender(
     <ProportionConstraintField {...props} current={{}}>
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(0);
   rerender(
     <ProportionConstraintField {...props} current={{ width: 20 }}>
       <input name="one" type="text" value="0" />
       <input name="two" type="text" value="0" />
-    </ProportionConstraintField>
+    </ProportionConstraintField>,
   );
   expect(onAutofill.mock.calls.length).toBe(2);
 });

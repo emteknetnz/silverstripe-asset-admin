@@ -37,7 +37,7 @@ import ACTION_TYPES from './ModalActionTypes';
 export const initialState = {
   imageSizePresets: [],
   formSchemaStack: [],
-  formSchema: undefined
+  formSchema: undefined,
 };
 
 /**
@@ -74,7 +74,7 @@ function modalReducer(state = initialState, { type, payload }) {
  */
 const popFormSchemaStackWrapper = (state) => ({
   ...state,
-  formSchema: state.formSchemaStack.slice(-1).pop()
+  formSchema: state.formSchemaStack.slice(-1).pop(),
 });
 
 export default (...args) => popFormSchemaStackWrapper(modalReducer(...args));

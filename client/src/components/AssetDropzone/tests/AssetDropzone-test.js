@@ -41,25 +41,41 @@ const makeProps = (obj = {}) => ({
 });
 
 test('renders wrapper, upload button and children', () => {
-  const { container } = render(<AssetDropzone {...makeProps()}><p>Child</p></AssetDropzone>);
+  const { container } = render(
+    <AssetDropzone {...makeProps()}>
+      <p>Child</p>
+    </AssetDropzone>,
+  );
   expect(container.querySelector('.asset-dropzone')).not.toBeNull();
-  expect(container.querySelector('.asset-dropzone__upload-button')).not.toBeNull();
-  expect(container.querySelector('.asset-dropzone p').textContent).toBe('Child');
+  expect(
+    container.querySelector('.asset-dropzone__upload-button'),
+  ).not.toBeNull();
+  expect(container.querySelector('.asset-dropzone p').textContent).toBe(
+    'Child',
+  );
 });
 
 test('applies custom className', () => {
-  const { container } = render(<AssetDropzone {...makeProps({ className: 'custom' })} />);
+  const { container } = render(
+    <AssetDropzone {...makeProps({ className: 'custom' })} />,
+  );
   expect(container.querySelector('.asset-dropzone.custom')).not.toBeNull();
 });
 
 test('hides upload button when uploadButton is false', () => {
-  const { container } = render(<AssetDropzone {...makeProps({ uploadButton: false })} />);
+  const { container } = render(
+    <AssetDropzone {...makeProps({ uploadButton: false })} />,
+  );
   expect(container.querySelector('.asset-dropzone__upload-button')).toBeNull();
 });
 
 test('disables upload button when canUpload is false', () => {
-  const { container } = render(<AssetDropzone {...makeProps({ canUpload: false })} />);
-  expect(container.querySelector('.asset-dropzone__upload-button').disabled).toBe(true);
+  const { container } = render(
+    <AssetDropzone {...makeProps({ canUpload: false })} />,
+  );
+  expect(
+    container.querySelector('.asset-dropzone__upload-button').disabled,
+  ).toBe(true);
 });
 
 test('creates dropzone on mount with default options merged with props options', () => {
@@ -69,7 +85,9 @@ test('creates dropzone on mount with default options merged with props options',
   expect(instances[0].options.url).toBe('upload');
   expect(instances[0].options.timeout).toBe(0);
   expect(typeof instances[0].options.accept).toBe('function');
-  expect(instances[0].options.clickable).toEqual([container.querySelector('.asset-dropzone__upload-button')]);
+  expect(instances[0].options.clickable).toEqual([
+    container.querySelector('.asset-dropzone__upload-button'),
+  ]);
 });
 
 test('clickable is null when no upload button or selector', () => {
@@ -79,14 +97,20 @@ test('clickable is null when no upload button or selector', () => {
 
 test('clickable uses uploadSelector', () => {
   const { container } = render(
-    <AssetDropzone {...makeProps({ uploadSelector: '.my-target' })}><span className="my-target" /></AssetDropzone>
+    <AssetDropzone {...makeProps({ uploadSelector: '.my-target' })}>
+      <span className="my-target" />
+    </AssetDropzone>,
   );
-  expect(instances[0].options.clickable).toEqual([container.querySelector('.my-target')]);
+  expect(instances[0].options.clickable).toEqual([
+    container.querySelector('.my-target'),
+  ]);
 });
 
 test('adds name class to hidden input', () => {
   render(<AssetDropzone {...makeProps({ name: 'foo' })} />);
-  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(true);
+  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(
+    true,
+  );
 });
 
 test('sets promptOnRemove only when provided', () => {
@@ -116,7 +140,9 @@ test('rerender with same options does not re-enable, and cannot upload does not 
   const props = makeProps();
   const { rerender } = render(<AssetDropzone {...props} />);
   rerender(<AssetDropzone {...props} className="x" />);
-  rerender(<AssetDropzone {...props} canUpload={false} options={{ url: 'other' }} />);
+  rerender(
+    <AssetDropzone {...props} canUpload={false} options={{ url: 'other' }} />,
+  );
   expect(instances[0].enable).not.toHaveBeenCalled();
 });
 
@@ -125,22 +151,32 @@ test('update reattaches name class to hidden input', () => {
   const { rerender } = render(<AssetDropzone {...props} />);
   instances[0].hiddenFileInput = document.createElement('input');
   rerender(<AssetDropzone {...props} className="x" />);
-  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(true);
+  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(
+    true,
+  );
 });
 
 test('dragenter and dragleave toggle dragging class and call callbacks', () => {
   const onDragEnter = jest.fn();
   const onDragLeave = jest.fn();
-  const { container } = render(<AssetDropzone {...makeProps({ onDragEnter, onDragLeave })} />);
+  const { container } = render(
+    <AssetDropzone {...makeProps({ onDragEnter, onDragLeave })} />,
+  );
   const node = container.querySelector('.asset-dropzone');
   const event = { target: node };
-  act(() => { instances[0].options.dragenter(event); });
+  act(() => {
+    instances[0].options.dragenter(event);
+  });
   expect(node.classList.contains('dragging')).toBe(true);
   expect(onDragEnter).toHaveBeenCalledWith(event);
-  act(() => { instances[0].options.dragleave({ target: document.body }); });
+  act(() => {
+    instances[0].options.dragleave({ target: document.body });
+  });
   expect(node.classList.contains('dragging')).toBe(true);
   expect(onDragLeave).not.toHaveBeenCalled();
-  act(() => { instances[0].options.dragleave(event); });
+  act(() => {
+    instances[0].options.dragleave(event);
+  });
   expect(node.classList.contains('dragging')).toBe(false);
   expect(onDragLeave).toHaveBeenCalledWith(event, node);
 });
@@ -149,11 +185,17 @@ test('dragenter and dragleave are ignored when canUpload is false', () => {
   const onDragEnter = jest.fn();
   const onDragLeave = jest.fn();
   const { container } = render(
-    <AssetDropzone {...makeProps({ canUpload: false, onDragEnter, onDragLeave })} />
+    <AssetDropzone
+      {...makeProps({ canUpload: false, onDragEnter, onDragLeave })}
+    />,
   );
   const node = container.querySelector('.asset-dropzone');
-  act(() => { instances[0].options.dragenter({ target: node }); });
-  act(() => { instances[0].options.dragleave({ target: node }); });
+  act(() => {
+    instances[0].options.dragenter({ target: node });
+  });
+  act(() => {
+    instances[0].options.dragleave({ target: node });
+  });
   expect(node.classList.contains('dragging')).toBe(false);
   expect(onDragEnter).not.toHaveBeenCalled();
   expect(onDragLeave).not.toHaveBeenCalled();
@@ -163,15 +205,21 @@ test('drop clears dragging and calls onDrop', () => {
   const onDrop = jest.fn();
   const { container } = render(<AssetDropzone {...makeProps({ onDrop })} />);
   const node = container.querySelector('.asset-dropzone');
-  act(() => { instances[0].options.dragenter({ target: node }); });
-  act(() => { instances[0].options.drop('evt'); });
+  act(() => {
+    instances[0].options.dragenter({ target: node });
+  });
+  act(() => {
+    instances[0].options.drop('evt');
+  });
   expect(node.classList.contains('dragging')).toBe(false);
   expect(onDrop).toHaveBeenCalledWith('evt');
 });
 
 test('drop without onDrop does not throw', () => {
   render(<AssetDropzone {...makeProps()} />);
-  act(() => { instances[0].options.drop('evt'); });
+  act(() => {
+    instances[0].options.drop('evt');
+  });
 });
 
 test('handlers use the latest props', () => {
@@ -285,7 +333,9 @@ test('addedfile registers file and resolves details for non-image files', async 
   const onPreviewLoaded = jest.fn();
   const props = makeProps({ onPreviewLoaded });
   render(<AssetDropzone {...props} />);
-  const file = new File(['abc'], 'my-file.name.pdf', { type: 'application/pdf' });
+  const file = new File(['abc'], 'my-file.name.pdf', {
+    type: 'application/pdf',
+  });
   const result = await instances[0].options.addedfile(file);
   const details = props.onAddedFile.mock.calls[0][0];
   expect(details).toEqual({

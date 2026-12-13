@@ -9,9 +9,10 @@ import { buttonStates } from '../EditorHeader';
 let resolveBackendGet;
 
 jest.mock('lib/Backend', () => ({
-  get: () => new Promise(resolve => {
-    resolveBackendGet = resolve;
-  })
+  get: () =>
+    new Promise((resolve) => {
+      resolveBackendGet = resolve;
+    }),
 }));
 
 function makeReadFileResponse() {
@@ -19,7 +20,7 @@ function makeReadFileResponse() {
     json: () => ({
       id: 1,
       type: 'file',
-    })
+    }),
   };
 }
 
@@ -46,7 +47,7 @@ window.ss.config = {
       name: sectionConfigKey,
       endpoints: {
         read: 'test/endpoint/read',
-      }
+      },
     },
   ],
 };
@@ -63,42 +64,56 @@ function makeProps(obj = {}) {
         popFormStackEntry: () => null,
         pushFormStackEntry: () => null,
         stashFormValues: () => null,
-      }
+      },
     },
-    EditorHeaderComponent: ({ onCancel, onDetails, showButton }) => <div
-      data-testid="test-editor-header"
-      onClick={() => {
-        if (nextAction === 'cancel') {
-          onCancel();
-        } else if (nextAction === 'details') {
-          onDetails();
-        }
-      }}
-      data-show-button={showButton}
-    />,
-    FormBuilderLoaderComponent: ({ createFn, onAction, schemaUrl }) => (
-      <div data-testid="test-form-builder-loader" onClick={() => onAction(...nextParams)} data-schema-url={schemaUrl}>{createFn(...createFnParams)}</div>
+    EditorHeaderComponent: ({ onCancel, onDetails, showButton }) => (
+      <div
+        data-testid="test-editor-header"
+        onClick={() => {
+          if (nextAction === 'cancel') {
+            onCancel();
+          } else if (nextAction === 'details') {
+            onDetails();
+          }
+        }}
+        data-show-button={showButton}
+      />
     ),
-    FormBuilderModalComponent: ({ isOpen }) => <div data-testid="test-form-builder-modal" data-is-open={isOpen}/>,
-    ...obj
+    FormBuilderLoaderComponent: ({ createFn, onAction, schemaUrl }) => (
+      <div
+        data-testid="test-form-builder-loader"
+        onClick={() => onAction(...nextParams)}
+        data-schema-url={schemaUrl}
+      >
+        {createFn(...createFnParams)}
+      </div>
+    ),
+    FormBuilderModalComponent: ({ isOpen }) => (
+      <div data-testid="test-form-builder-modal" data-is-open={isOpen} />
+    ),
+    ...obj,
   };
 }
 
 async function openModal() {
   const loader = await screen.findByTestId('test-form-builder-loader');
-  nextParams = [{
-    preventDefault: () => null,
-    currentTarget: {
-      name: 'action_addtocampaign'
-    }
-  }];
+  nextParams = [
+    {
+      preventDefault: () => null,
+      currentTarget: {
+        name: 'action_addtocampaign',
+      },
+    },
+  ];
   fireEvent.click(loader);
-  nextParams = [{
-    preventDefault: () => null,
-    currentTarget: {
-      name: 'foo'
-    }
-  }];
+  nextParams = [
+    {
+      preventDefault: () => null,
+      currentTarget: {
+        name: 'foo',
+      },
+    },
+  ];
 }
 
 test('Editor handleClose Closing editor', async () => {
@@ -106,16 +121,17 @@ test('Editor handleClose Closing editor', async () => {
   const onClose = jest.fn();
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      actions: {
-        modal: {
-          popFormStackEntry
-        }
-      },
-      onClose,
-      showingSubForm: false
-    })}
-    />
+    <Editor
+      {...makeProps({
+        actions: {
+          modal: {
+            popFormStackEntry,
+          },
+        },
+        onClose,
+        showingSubForm: false,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   openModal();
@@ -136,16 +152,17 @@ test('Editor handleClose Closing sub form', async () => {
   const onClose = jest.fn();
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      actions: {
-        modal: {
-          popFormStackEntry
-        }
-      },
-      onClose,
-      showingSubForm: true
-    })}
-    />
+    <Editor
+      {...makeProps({
+        actions: {
+          modal: {
+            popFormStackEntry,
+          },
+        },
+        onClose,
+        showingSubForm: true,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   openModal();
@@ -163,9 +180,7 @@ test('Editor handleClose Closing sub form', async () => {
 
 test('Editor editorHeader Top Form without detail', async () => {
   createFnParams = ['div', { formid: 'myFormName' }];
-  render(
-    <Editor {...makeProps()}/>
-  );
+  render(<Editor {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   const loader = await screen.findByTestId('test-form-builder-loader');
   expect(loader.querySelectorAll('div[formid="myFormName"]').length).toBe(1);
@@ -174,20 +189,24 @@ test('Editor editorHeader Top Form without detail', async () => {
 test('Editor editorHeader Top Form with detail in dialog', async () => {
   const pushFormStackEntry = jest.fn();
   const stashFormValues = jest.fn();
-  createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup', formid: 'myFormName' }];
+  createFnParams = [
+    null,
+    { name: 'AssetEditorHeaderFieldGroup', formid: 'myFormName' },
+  ];
   render(
-    <Editor {...makeProps({
-      actions: {
-        modal: {
-          pushFormStackEntry,
-          stashFormValues
-        }
-      },
-      showingSubForm: false,
-      nextType: 'subform',
-      dialog: true
-    })}
-    />
+    <Editor
+      {...makeProps({
+        actions: {
+          modal: {
+            pushFormStackEntry,
+            stashFormValues,
+          },
+        },
+        showingSubForm: false,
+        nextType: 'subform',
+        dialog: true,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   openModal();
@@ -200,34 +219,44 @@ test('Editor editorHeader Top Form with detail in dialog', async () => {
 });
 
 test('Editor editorHeader Sub form in dialog', async () => {
-  createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup', formid: 'myFormName' }];
+  createFnParams = [
+    null,
+    { name: 'AssetEditorHeaderFieldGroup', formid: 'myFormName' },
+  ];
   render(
-    <Editor {...makeProps({
-      showingSubForm: true,
-      dialog: true
-    })}
-    />
+    <Editor
+      {...makeProps({
+        showingSubForm: true,
+        dialog: true,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   openModal();
   const header = await screen.findByTestId('test-editor-header');
-  expect(header.getAttribute('data-show-button')).toBe(buttonStates.ALWAYS_BACK);
+  expect(header.getAttribute('data-show-button')).toBe(
+    buttonStates.ALWAYS_BACK,
+  );
 });
 
 test('Editor editorHeader Form for folder', async () => {
-  createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup', formid: 'myFormName' }];
+  createFnParams = [
+    null,
+    { name: 'AssetEditorHeaderFieldGroup', formid: 'myFormName' },
+  ];
   render(
-    <Editor {...makeProps({
-      nextType: 'subform',
-      dialog: true,
-    })}
-    />
+    <Editor
+      {...makeProps({
+        nextType: 'subform',
+        dialog: true,
+      })}
+    />,
   );
   resolveBackendGet({
     json: () => ({
       id: 1,
       type: 'folder',
-    })
+    }),
   });
   openModal();
   const header = await screen.findByTestId('test-editor-header');
@@ -237,10 +266,11 @@ test('Editor editorHeader Form for folder', async () => {
 test('Editor getFormSchemaUrl Plain URL', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      schemaUrlQueries: []
-    })}
-    />
+    <Editor
+      {...makeProps({
+        schemaUrlQueries: [],
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   openModal();
@@ -251,10 +281,11 @@ test('Editor getFormSchemaUrl Plain URL', async () => {
 test('Editor getFormSchemaUrl Plain URL', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      schemaUrlQueries: [{ name: 'q', value: 'search' }]
-    })}
-    />
+    <Editor
+      {...makeProps({
+        schemaUrlQueries: [{ name: 'q', value: 'search' }],
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   openModal();
@@ -265,18 +296,21 @@ test('Editor getFormSchemaUrl Plain URL', async () => {
 test('Editor getFormSchemaUrl Plain URL', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      schemaUrlQueries: [
-        { name: 'q', value: 'search' },
-        { name: 'foo', value: 'bar' },
-      ]
-    })}
-    />
+    <Editor
+      {...makeProps({
+        schemaUrlQueries: [
+          { name: 'q', value: 'search' },
+          { name: 'foo', value: 'bar' },
+        ],
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   openModal();
   const loader = await screen.findByTestId('test-form-builder-loader');
-  expect(loader.getAttribute('data-schema-url')).toBe('edit/file/123?q=search&foo=bar');
+  expect(loader.getAttribute('data-schema-url')).toBe(
+    'edit/file/123?q=search&foo=bar',
+  );
 });
 
 test('Editor handleSubmit calls custom onSubmit', async () => {
@@ -285,18 +319,23 @@ test('Editor handleSubmit calls custom onSubmit', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onSubmit: onSubmitProp }) => {
     onSubmitProp({ foo: 'bar' }, 'action_save', submitFn);
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
   render(
-    <Editor {...makeProps({
-      onSubmit,
-      FormBuilderLoaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        onSubmit,
+        FormBuilderLoaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
-  expect(onSubmit).toHaveBeenCalledWith({ foo: 'bar' }, 'action_save', submitFn);
+  expect(onSubmit).toHaveBeenCalledWith(
+    { foo: 'bar' },
+    'action_save',
+    submitFn,
+  );
   expect(submitFn).not.toHaveBeenCalled();
 });
 
@@ -307,20 +346,21 @@ test('Editor handleSubmit pops form stack on subform primary action', async () =
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onSubmit: onSubmitProp }) => {
     onSubmitProp({ foo: 'bar' }, 'action_save', submitFn);
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
   render(
-    <Editor {...makeProps({
-      onSubmit,
-      showingSubForm: true,
-      actions: {
-        modal: {
-          popFormStackEntry
-        }
-      },
-      FormBuilderLoaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        onSubmit,
+        showingSubForm: true,
+        actions: {
+          modal: {
+            popFormStackEntry,
+          },
+        },
+        FormBuilderLoaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -335,20 +375,21 @@ test('Editor handleSubmit does not pop form stack on subform non-primary action'
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onSubmit: onSubmitProp }) => {
     onSubmitProp({ foo: 'bar' }, 'action_other', submitFn);
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
   render(
-    <Editor {...makeProps({
-      onSubmit,
-      showingSubForm: true,
-      actions: {
-        modal: {
-          popFormStackEntry
-        }
-      },
-      FormBuilderLoaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        onSubmit,
+        showingSubForm: true,
+        actions: {
+          modal: {
+            popFormStackEntry,
+          },
+        },
+        FormBuilderLoaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -361,14 +402,15 @@ test('Editor handleSubmit uses default submit when no custom onSubmit', async ()
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onSubmit: onSubmitProp }) => {
     onSubmitProp({ foo: 'bar' }, 'action_save', submitFn);
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
   render(
-    <Editor {...makeProps({
-      onSubmit: undefined,
-      FormBuilderLoaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        onSubmit: undefined,
+        FormBuilderLoaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -377,19 +419,19 @@ test('Editor handleSubmit uses default submit when no custom onSubmit', async ()
 
 test('Editor handleAction opens modal for addtocampaign', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
-  render(
-    <Editor {...makeProps()}/>
-  );
+  render(<Editor {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   const loader = await screen.findByTestId('test-form-builder-loader');
   let modal = await screen.findByTestId('test-form-builder-modal');
   expect(modal.getAttribute('data-is-open')).toBe('false');
-  nextParams = [{
-    preventDefault: jest.fn(),
-    currentTarget: {
-      name: 'action_addtocampaign'
-    }
-  }];
+  nextParams = [
+    {
+      preventDefault: jest.fn(),
+      currentTarget: {
+        name: 'action_addtocampaign',
+      },
+    },
+  ];
   fireEvent.click(loader);
   modal = await screen.findByTestId('test-form-builder-modal');
   expect(modal.getAttribute('data-is-open')).toBe('true');
@@ -399,22 +441,25 @@ test('Editor handleAction opens modal for addtocampaign', async () => {
 test('Editor handleAction opens the image editor for editimage', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      ImageEditorModalComponent: ({ isOpen }) => (
-        <div data-testid="test-image-editor-modal" data-is-open={isOpen} />
-      ),
-    })}
-    />
+    <Editor
+      {...makeProps({
+        ImageEditorModalComponent: ({ isOpen }) => (
+          <div data-testid="test-image-editor-modal" data-is-open={isOpen} />
+        ),
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const loader = await screen.findByTestId('test-form-builder-loader');
   expect(screen.queryByTestId('test-image-editor-modal')).toBeNull();
-  nextParams = [{
-    preventDefault: jest.fn(),
-    currentTarget: {
-      name: 'action_editimage'
-    }
-  }];
+  nextParams = [
+    {
+      preventDefault: jest.fn(),
+      currentTarget: {
+        name: 'action_editimage',
+      },
+    },
+  ];
   fireEvent.click(loader);
   const modal = await screen.findByTestId('test-image-editor-modal');
   expect(modal.getAttribute('data-is-open')).toBe('true');
@@ -430,22 +475,25 @@ test('Editor refetches the file when opening the image editor so a replaced file
   });
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      ImageEditorModalComponent: ({ isOpen }) => (
-        <div data-testid="test-image-editor-modal" data-is-open={isOpen} />
-      ),
-    })}
-    />
+    <Editor
+      {...makeProps({
+        ImageEditorModalComponent: ({ isOpen }) => (
+          <div data-testid="test-image-editor-modal" data-is-open={isOpen} />
+        ),
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const loader = await screen.findByTestId('test-form-builder-loader');
   expect(getCallCount).toBe(1);
-  nextParams = [{
-    preventDefault: jest.fn(),
-    currentTarget: {
-      name: 'action_editimage'
-    }
-  }];
+  nextParams = [
+    {
+      preventDefault: jest.fn(),
+      currentTarget: {
+        name: 'action_editimage',
+      },
+    },
+  ];
   fireEvent.click(loader);
   await screen.findByTestId('test-image-editor-modal');
   // Opening the editor refetches the record so a file replaced under the same ID is not previewed stale
@@ -457,23 +505,26 @@ test('Editor handleAction calls confirm deletion for delete action', async () =>
   const confirm = jest.fn();
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   render(
-    <Editor {...makeProps({
-      actions: {
-        confirmDeletion: {
-          confirm
-        }
-      }
-    })}
-    />
+    <Editor
+      {...makeProps({
+        actions: {
+          confirmDeletion: {
+            confirm,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const loader = await screen.findByTestId('test-form-builder-loader');
-  nextParams = [{
-    preventDefault: jest.fn(),
-    currentTarget: {
-      name: 'action_delete'
-    }
-  }];
+  nextParams = [
+    {
+      preventDefault: jest.fn(),
+      currentTarget: {
+        name: 'action_delete',
+      },
+    },
+  ];
   fireEvent.click(loader);
   expect(confirm).toHaveBeenCalledWith([{ id: 1, type: 'file' }]);
   expect(nextParams[0].preventDefault).toHaveBeenCalled();
@@ -489,14 +540,21 @@ test('Editor handleCancelKeyDown triggers handleClose on return key', async () =
       }
     };
     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    return <div data-testid="test-editor-header" onKeyDown={handleKeyDown} tabIndex={0}/>;
+    return (
+      <div
+        data-testid="test-editor-header"
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
+      />
+    );
   });
   render(
-    <Editor {...makeProps({
-      onClose,
-      EditorHeaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        onClose,
+        EditorHeaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const header = await screen.findByTestId('test-editor-header');
@@ -514,14 +572,21 @@ test('Editor handleCancelKeyDown triggers handleClose on space key', async () =>
       }
     };
     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    return <div data-testid="test-editor-header" onKeyDown={handleKeyDown} tabIndex={0}/>;
+    return (
+      <div
+        data-testid="test-editor-header"
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
+      />
+    );
   });
   render(
-    <Editor {...makeProps({
-      onClose,
-      EditorHeaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        onClose,
+        EditorHeaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const header = await screen.findByTestId('test-editor-header');
@@ -533,13 +598,14 @@ test('Editor handleLoadingError sets error state', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onLoadingError }) => {
     onLoadingError({ errors: [{ value: 'Test error', code: 500 }] });
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
   render(
-    <Editor {...makeProps({
-      FormBuilderLoaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        FormBuilderLoaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -550,13 +616,14 @@ test('Editor handleLoadingError displays file missing message for 404', async ()
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onLoadingError }) => {
     onLoadingError({ errors: [{ value: 'Not found', code: 404 }] });
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
   render(
-    <Editor {...makeProps({
-      FormBuilderLoaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        FormBuilderLoaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -567,13 +634,14 @@ test('Editor handleLoadingError displays unknown error when no message', async (
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onLoadingError }) => {
     onLoadingError({ errors: [{ code: 500 }] });
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
   render(
-    <Editor {...makeProps({
-      FormBuilderLoaderComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        FormBuilderLoaderComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -582,19 +650,28 @@ test('Editor handleLoadingError displays unknown error when no message', async (
 
 test('Editor handleLoadingSuccess clears loading and error state', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
-  const FormBuilderLoaderComponent = jest.fn(({ onFetchingSchema, onLoadingSuccess }) => (
-    <div data-testid="test-form-builder-loader">
-      <button data-testid="start-loading" onClick={() => onFetchingSchema()}/>
-      <button data-testid="finish-loading" onClick={() => onLoadingSuccess()}/>
-    </div>
-  ));
-  const loadingComponent = jest.fn(() => <div data-testid="test-loading"/>);
+  const FormBuilderLoaderComponent = jest.fn(
+    ({ onFetchingSchema, onLoadingSuccess }) => (
+      <div data-testid="test-form-builder-loader">
+        <button
+          data-testid="start-loading"
+          onClick={() => onFetchingSchema()}
+        />
+        <button
+          data-testid="finish-loading"
+          onClick={() => onLoadingSuccess()}
+        />
+      </div>
+    ),
+  );
+  const loadingComponent = jest.fn(() => <div data-testid="test-loading" />);
   render(
-    <Editor {...makeProps({
-      FormBuilderLoaderComponent,
-      loadingComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        FormBuilderLoaderComponent,
+        loadingComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -612,15 +689,16 @@ test('Editor handleFetchingSchema sets loading state', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const FormBuilderLoaderComponent = jest.fn(({ onFetchingSchema }) => {
     onFetchingSchema();
-    return <div data-testid="test-form-builder-loader"/>;
+    return <div data-testid="test-form-builder-loader" />;
   });
-  const loadingComponent = jest.fn(() => <div data-testid="test-loading"/>);
+  const loadingComponent = jest.fn(() => <div data-testid="test-loading" />);
   render(
-    <Editor {...makeProps({
-      FormBuilderLoaderComponent,
-      loadingComponent
-    })}
-    />
+    <Editor
+      {...makeProps({
+        FormBuilderLoaderComponent,
+        loadingComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -635,15 +713,11 @@ test('Editor componentDidUpdate refetches file when fileId changes', async () =>
     return originalGet(url);
   });
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
-  const { rerender } = render(
-    <Editor {...makeProps({ fileId: 123 })}/>
-  );
+  const { rerender } = render(<Editor {...makeProps({ fileId: 123 })} />);
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
   expect(getCallCount).toBe(1);
-  rerender(
-    <Editor {...makeProps({ fileId: 456 })}/>
-  );
+  rerender(<Editor {...makeProps({ fileId: 456 })} />);
   resolveBackendGet(makeReadFileResponse());
   expect(getCallCount).toBe(2);
   backend.get = originalGet;
@@ -658,23 +732,19 @@ test('Editor componentDidUpdate does not refetch when fileId unchanged', async (
   });
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const { rerender } = render(
-    <Editor {...makeProps({ fileId: 123, className: 'old-class' })}/>
+    <Editor {...makeProps({ fileId: 123, className: 'old-class' })} />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
   expect(getCallCount).toBe(1);
-  rerender(
-    <Editor {...makeProps({ fileId: 123, className: 'new-class' })}/>
-  );
+  rerender(<Editor {...makeProps({ fileId: 123, className: 'new-class' })} />);
   expect(getCallCount).toBe(1);
   backend.get = originalGet;
 });
 
 test('Editor createFn uses default SchemaComponent for non-header fields', async () => {
   createFnParams = ['div', { name: 'SomeOtherField', id: 'field-123' }];
-  render(
-    <Editor {...makeProps()}/>
-  );
+  render(<Editor {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   const loader = await screen.findByTestId('test-form-builder-loader');
   expect(loader.querySelectorAll('div[name="SomeOtherField"]').length).toBe(1);
@@ -683,7 +753,7 @@ test('Editor createFn uses default SchemaComponent for non-header fields', async
 test('Editor renders with disabled dropzone class when enableDropzone is false', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const { container } = render(
-    <Editor {...makeProps({ enableDropzone: false })}/>
+    <Editor {...makeProps({ enableDropzone: false })} />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -694,7 +764,7 @@ test('Editor renders with disabled dropzone class when enableDropzone is false',
 test('Editor renders without disabled dropzone class when enableDropzone is true', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
   const { container } = render(
-    <Editor {...makeProps({ enableDropzone: true })}/>
+    <Editor {...makeProps({ enableDropzone: true })} />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
@@ -704,24 +774,22 @@ test('Editor renders without disabled dropzone class when enableDropzone is true
 
 test('Editor renders null before file is loaded', () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
-  const { container } = render(
-    <Editor {...makeProps()}/>
-  );
+  const { container } = render(<Editor {...makeProps()} />);
   expect(container.firstChild).toBeNull();
 });
 
 test('Editor passes file prop to FormBuilderLoaderComponent', async () => {
   createFnParams = [null, { name: 'AssetEditorHeaderFieldGroup' }];
-  const FormBuilderLoaderComponent = jest.fn(() => <div data-testid="test-form-builder-loader"/>);
-  render(
-    <Editor {...makeProps({ FormBuilderLoaderComponent })}/>
-  );
+  const FormBuilderLoaderComponent = jest.fn(() => (
+    <div data-testid="test-form-builder-loader" />
+  ));
+  render(<Editor {...makeProps({ FormBuilderLoaderComponent })} />);
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-form-builder-loader');
   expect(FormBuilderLoaderComponent).toHaveBeenCalledWith(
     expect.objectContaining({
-      file: { id: 1, type: 'file' }
+      file: { id: 1, type: 'file' },
     }),
-    expect.anything()
+    expect.anything(),
   );
 });

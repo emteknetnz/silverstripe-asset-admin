@@ -10,7 +10,7 @@ const HistoryItem = ({
   date_formatted,
   // eslint-disable-next-line camelcase
   date_ago,
-  onClick
+  onClick,
 }) => {
   const handleClick = (e) => {
     e.preventDefault();
@@ -20,21 +20,25 @@ const HistoryItem = ({
   };
   let publishedLine = null;
   if (status === 'Published') {
-    publishedLine = (<p><span className="history-item__status-flag">
-      {/* eslint-disable-next-line camelcase */}
-      {status}</span> at {date_formatted}
-    </p>);
+    publishedLine = (
+      <p>
+        <span className="history-item__status-flag">
+          {/* eslint-disable-next-line camelcase */}
+          {status}
+        </span>{' '}
+        at {date_formatted}
+      </p>
+    );
   }
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <li
-      className="list-group-item history-item"
-      onClick={handleClick}
-    >
+    <li className="list-group-item history-item" onClick={handleClick}>
       <p>
         <span className="history-item__version">v.{versionid}</span>
         {/* eslint-disable-next-line camelcase */}
-        <span className="history-item__date">{date_ago} {author}</span>
+        <span className="history-item__date">
+          {date_ago} {author}
+        </span>
         {summary}
       </p>
       {publishedLine}

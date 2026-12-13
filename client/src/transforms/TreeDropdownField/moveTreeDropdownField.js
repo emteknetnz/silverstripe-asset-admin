@@ -16,14 +16,16 @@ const disabledTreeDropdownField = (TreeDropdownField) => (props) => {
     ...props,
     findTreeByPath(tree, visible) {
       const visibleTree = find(tree, visible);
-      const pathDisabled = visible.some(id => disabledIDs.includes(id));
-      return visibleTree ? {
-        ...visibleTree,
-        children: visibleTree.children.map(child => ({
-          ...child,
-          disabled: pathDisabled || disabledIDs.includes(child.id),
-        })),
-      } : null;
+      const pathDisabled = visible.some((id) => disabledIDs.includes(id));
+      return visibleTree
+        ? {
+            ...visibleTree,
+            children: visibleTree.children.map((child) => ({
+              ...child,
+              disabled: pathDisabled || disabledIDs.includes(child.id),
+            })),
+          }
+        : null;
     },
   };
 
@@ -34,12 +36,10 @@ const disabledTreeDropdownField = (TreeDropdownField) => (props) => {
  * Ensure selected files can't also be selected as move target
  */
 const moveTreeDropdownField = compose(
-  connect(
-    state => ({
-      disabledIDs: state.assetAdmin.gallery.selectedFiles,
-    })
-  ),
-  disabledTreeDropdownField
+  connect((state) => ({
+    disabledIDs: state.assetAdmin.gallery.selectedFiles,
+  })),
+  disabledTreeDropdownField,
 );
 
 export { disabledTreeDropdownField };

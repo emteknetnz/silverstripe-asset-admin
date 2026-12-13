@@ -9,7 +9,7 @@ const folder = {
   ancestors: [
     { id: 1, title: 'One' },
     { id: 2, title: 'Two' },
-  ]
+  ],
 };
 
 function makeProps(obj = {}) {
@@ -19,24 +19,42 @@ function makeProps(obj = {}) {
     onBrowse: () => null,
     onFolderIcon: () => null,
     PlainBreadcrumbComponent: ({ multiline, crumbs }) => (
-      <div data-testid="test-plain-breadcrumb-component" data-multiline={multiline}>
-        {crumbs.map(crumb => <div data-testid="test-breadcrumb" key={crumb.text} onClick={crumb.onClick} data-href={crumb.href}>
-          {crumb.icons && crumb.icons.map(icon => <div data-testid="test-icon" key={icon.className} onClick={icon.onClick} />)}
-          {crumb.text}
-        </div>)}
+      <div
+        data-testid="test-plain-breadcrumb-component"
+        data-multiline={multiline}
+      >
+        {crumbs.map((crumb) => (
+          <div
+            data-testid="test-breadcrumb"
+            key={crumb.text}
+            onClick={crumb.onClick}
+            data-href={crumb.href}
+          >
+            {crumb.icons &&
+              crumb.icons.map((icon) => (
+                <div
+                  data-testid="test-icon"
+                  key={icon.className}
+                  onClick={icon.onClick}
+                />
+              ))}
+            {crumb.text}
+          </div>
+        ))}
       </div>
     ),
-    ...obj
+    ...obj,
   };
 }
 
 test('AssetAdminBreadcrumb Root', async () => {
   const onBrowse = jest.fn();
   render(
-    <Breadcrumb {...makeProps({
-      onBrowse
-    })}
-    />
+    <Breadcrumb
+      {...makeProps({
+        onBrowse,
+      })}
+    />,
   );
   const crumbs = await screen.findAllByTestId('test-breadcrumb');
   expect(crumbs.length).toBe(1);
@@ -50,12 +68,13 @@ test('AssetAdminBreadcrumb With folders', async () => {
   const onBrowse = jest.fn();
   const onFolderIcon = jest.fn();
   render(
-    <Breadcrumb {...makeProps({
-      folder,
-      onBrowse,
-      onFolderIcon
-    })}
-    />
+    <Breadcrumb
+      {...makeProps({
+        folder,
+        onBrowse,
+        onFolderIcon,
+      })}
+    />,
   );
   const crumbs = await screen.findAllByTestId('test-breadcrumb');
   expect(crumbs.length).toBe(4);
@@ -76,11 +95,12 @@ test('AssetAdminBreadcrumb With folders', async () => {
 test('AssetAdminBreadcrumb With top folder', async () => {
   const onBrowse = jest.fn();
   render(
-    <Breadcrumb {...makeProps({
-      folder: { ...folder, ancestors: undefined },
-      onBrowse
-    })}
-    />
+    <Breadcrumb
+      {...makeProps({
+        folder: { ...folder, ancestors: undefined },
+        onBrowse,
+      })}
+    />,
   );
   const crumbs = await screen.findAllByTestId('test-breadcrumb');
   expect(crumbs.length).toBe(2);
@@ -94,11 +114,12 @@ test('AssetAdminBreadcrumb With top folder', async () => {
 test('AssetAdminBreadcrumb With search', async () => {
   const onBrowse = jest.fn();
   render(
-    <Breadcrumb {...makeProps({
-      query: { filter: { filters: { title: 'booya' } } },
-      onBrowse
-    })}
-    />
+    <Breadcrumb
+      {...makeProps({
+        query: { filter: { filters: { title: 'booya' } } },
+        onBrowse,
+      })}
+    />,
   );
   const crumbs = await screen.findAllByTestId('test-breadcrumb');
   expect(crumbs.length).toBe(2);
@@ -108,5 +129,9 @@ test('AssetAdminBreadcrumb With search', async () => {
   expect(crumbs[1].getAttribute('data-testid')).toBe('test-breadcrumb');
   fireEvent.click(crumbs[0]);
   expect(onBrowse.mock.calls.length).toBe(1);
-  expect(onBrowse.mock.calls[0]).toEqual([0, null, { filter: { filters: { title: 'booya' } } }]);
+  expect(onBrowse.mock.calls[0]).toEqual([
+    0,
+    null,
+    { filter: { filters: { title: 'booya' } } },
+  ]);
 });

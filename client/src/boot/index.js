@@ -12,7 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyTransform();
 
-  const baseURL = Config.getSection('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin').reactRoutePath;
+  const baseURL = Config.getSection(
+    'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin',
+  ).reactRoutePath;
 
   reactRouteRegister.add({
     path: '/',

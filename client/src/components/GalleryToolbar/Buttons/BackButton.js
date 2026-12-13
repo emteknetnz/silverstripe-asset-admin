@@ -7,12 +7,7 @@ import Back from 'components/BackButton/BackButton';
  *
  * @returns {XML|null} button
  */
-const BackButton = ({
-  folder,
-  badges,
-  BackComponent = Back,
-  onOpenFolder,
-}) => {
+const BackButton = ({ folder, badges, BackComponent = Back, onOpenFolder }) => {
   const handleBackClick = (event) => {
     event.preventDefault();
     if (typeof onOpenFolder === 'function') {
@@ -44,11 +39,13 @@ BackButton.propTypes = {
     canView: PropTypes.bool,
     canEdit: PropTypes.bool,
   }).isRequired,
-  badges: PropTypes.arrayOf(PropTypes.shape({
-    id: PropTypes.number,
-    message: PropTypes.node,
-    status: PropTypes.string,
-  })).isRequired,
+  badges: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.number,
+      message: PropTypes.node,
+      status: PropTypes.string,
+    }),
+  ).isRequired,
   onOpenFolder: PropTypes.func.isRequired,
   BackComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };

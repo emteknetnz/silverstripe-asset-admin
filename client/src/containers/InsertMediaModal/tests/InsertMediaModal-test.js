@@ -18,19 +18,15 @@ jest.mock('components/FormBuilderModal/FormBuilderModal', () => ({
     >
       {children}
     </div>
-  )
+  ),
 }));
 jest.mock('components/Modal/ModalCloseButton', () => ({
   __esModule: true,
   default: ({ classNames, onClosed, ...props }) => (
-    <button
-      className={classNames}
-      onClick={onClosed}
-      {...props}
-    >
+    <button className={classNames} onClick={onClosed} {...props}>
       Close
     </button>
-  )
+  ),
 }));
 
 let consoleWarnFn;
@@ -67,7 +63,7 @@ function makeProps(obj = {}) {
     },
     type: 'insert-media',
     maxFiles: 1,
-    ...obj
+    ...obj,
   };
 }
 
@@ -127,7 +123,7 @@ test('InsertMediaModal calls setOverrides and onBrowse when isOpen and fileAttri
     onBrowse,
     setOverrides,
     fileAttributes,
-    folderId: 5
+    folderId: 5,
   });
   render(<InsertMediaModal {...props} />);
   expect(setOverrides).toHaveBeenCalledWith(props);
@@ -142,7 +138,7 @@ test('InsertMediaModal calls onBrowse without fileId when isOpen but no fileAttr
     onBrowse,
     setOverrides,
     fileAttributes: {},
-    folderId: 10
+    folderId: 10,
   });
   render(<InsertMediaModal {...props} />);
   expect(setOverrides).not.toHaveBeenCalled();
@@ -163,12 +159,19 @@ test('InsertMediaModal calls deselectFiles when isOpen transitions from true to 
     actions: {
       gallery: { deselectFiles },
       modal: {},
-    }
+    },
   });
   const { rerender } = render(<InsertMediaModal {...props} />);
 
   // Now rerender with isOpen false
-  rerender(<InsertMediaModal {...makeProps({ isOpen: false, actions: { gallery: { deselectFiles }, modal: {} } })} />);
+  rerender(
+    <InsertMediaModal
+      {...makeProps({
+        isOpen: false,
+        actions: { gallery: { deselectFiles }, modal: {} },
+      })}
+    />,
+  );
 
   expect(deselectFiles).toHaveBeenCalled();
 });
@@ -183,17 +186,20 @@ test('InsertMediaModal calls onBrowse when isOpen transitions from true to false
       gallery: { deselectFiles },
       modal: {},
     },
-    folderId: 7
+    folderId: 7,
   });
   const { rerender } = render(<InsertMediaModal {...props} />);
 
-  rerender(<InsertMediaModal {...makeProps({
-    isOpen: false,
-    onBrowse,
-    actions: { gallery: { deselectFiles }, modal: {} },
-    folderId: 7
-  })}
-  />);
+  rerender(
+    <InsertMediaModal
+      {...makeProps({
+        isOpen: false,
+        onBrowse,
+        actions: { gallery: { deselectFiles }, modal: {} },
+        folderId: 7,
+      })}
+    />,
+  );
 
   // onBrowse should have been called with the folderId
   expect(onBrowse).toHaveBeenCalledWith(7);
@@ -209,7 +215,7 @@ test('InsertMediaModal handles setOverrides transition from isOpen false to true
     onBrowse,
     setOverrides,
     fileAttributes: {},
-    folderId: 3
+    folderId: 3,
   });
 
   const { rerender } = render(<InsertMediaModal {...props1} />);
@@ -219,7 +225,7 @@ test('InsertMediaModal handles setOverrides transition from isOpen false to true
     onBrowse,
     setOverrides,
     fileAttributes,
-    folderId: 3
+    folderId: 3,
   });
 
   rerender(<InsertMediaModal {...props2} />);
@@ -264,7 +270,7 @@ test('InsertMediaModal handles fileAttributes with multiple properties', () => {
     onBrowse,
     setOverrides,
     fileAttributes,
-    folderId: 1
+    folderId: 1,
   });
   render(<InsertMediaModal {...props} />);
   expect(setOverrides).toHaveBeenCalledWith(props);
@@ -330,7 +336,7 @@ test('InsertMediaModal handles folder prop fallback when folderId is null', () =
     isOpen: false,
     onBrowse,
     folderId: null,
-    folder: { id: 99 }
+    folder: { id: 99 },
   });
   render(<InsertMediaModal {...props} />);
   // Should still call onBrowse, though the folder prop is not used in the class component
@@ -350,7 +356,7 @@ test('InsertMediaModal handles setOverrides as optional function', () => {
     isOpen: false,
     onBrowse,
     setOverrides: undefined,
-    fileAttributes: { ID: 123 }
+    fileAttributes: { ID: 123 },
   });
   render(<InsertMediaModal {...props} />);
   // Should not error when setOverrides is not a function
@@ -362,11 +368,11 @@ test('InsertMediaModal handles nested props for actions object', () => {
   const props = makeProps({
     actions: {
       gallery: {
-        deselectFiles
+        deselectFiles,
       },
-      modal: {}
+      modal: {},
     },
-    isOpen: false
+    isOpen: false,
   });
   render(<InsertMediaModal {...props} />);
   expect(props.actions.gallery.deselectFiles).toBeDefined();
@@ -378,7 +384,7 @@ test('InsertMediaModal passes correct props to AssetAdmin when isOpen', () => {
   const props = makeProps({
     isOpen: true,
     onBrowse,
-    onInsert
+    onInsert,
   });
   render(<InsertMediaModal {...props} />);
   // AssetAdmin is mocked, so we just verify the component renders
@@ -403,7 +409,7 @@ test('InsertMediaModal does not update onBrowse when fileAttributes changes in s
   const props1 = makeProps({
     isOpen: true,
     onBrowse,
-    fileAttributes: { ID: 1 }
+    fileAttributes: { ID: 1 },
   });
   const { rerender } = render(<InsertMediaModal {...props1} />);
 
@@ -412,7 +418,7 @@ test('InsertMediaModal does not update onBrowse when fileAttributes changes in s
   const props2 = makeProps({
     isOpen: true,
     onBrowse,
-    fileAttributes: { ID: 2 }
+    fileAttributes: { ID: 2 },
   });
   rerender(<InsertMediaModal {...props2} />);
 
@@ -434,7 +440,7 @@ test('InsertMediaModal handles isOpen prop transitions correctly', () => {
   const props1 = makeProps({
     isOpen: true,
     onBrowse,
-    actions: { gallery: { deselectFiles }, modal: {} }
+    actions: { gallery: { deselectFiles }, modal: {} },
   });
 
   const { rerender } = render(<InsertMediaModal {...props1} />);
@@ -442,7 +448,7 @@ test('InsertMediaModal handles isOpen prop transitions correctly', () => {
   const props2 = makeProps({
     isOpen: false,
     onBrowse,
-    actions: { gallery: { deselectFiles }, modal: {} }
+    actions: { gallery: { deselectFiles }, modal: {} },
   });
 
   rerender(<InsertMediaModal {...props2} />);
@@ -453,7 +459,7 @@ test('InsertMediaModal handles isOpen prop transitions correctly', () => {
 
 test('InsertMediaModal respects type prop variations', () => {
   const types = ['insert-media', 'insert-link', 'select', 'admin'];
-  types.forEach(type => {
+  types.forEach((type) => {
     const { unmount } = render(<InsertMediaModal {...makeProps({ type })} />);
     const modal = screen.getByTestId('form-builder-modal');
     expect(modal).not.toBeNull();
@@ -486,5 +492,7 @@ test('InsertMediaModal uses default folderId of 0 and type when not provided', (
 
 test('InsertMediaModal falls back to the default type when type is explicitly undefined', () => {
   render(<InsertMediaModal {...makeProps({ type: undefined })} />);
-  expect(screen.getByTestId('form-builder-modal').getAttribute('type')).toBe('insert-media');
+  expect(screen.getByTestId('form-builder-modal').getAttribute('type')).toBe(
+    'insert-media',
+  );
 });

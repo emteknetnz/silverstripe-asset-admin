@@ -8,7 +8,7 @@ export default function draggable(Item, isKeyboardAccessible = true) {
     const draggableArgs = {
       disabled: !canDrag,
       id: props.item.id,
-      data: { props }
+      data: { props },
     };
     // For complex dragging, it may be better to provide an alternative keyboard-accessible
     // way to perform the action rather than allowing keyboard drag-and-drop.
@@ -37,15 +37,19 @@ export default function draggable(Item, isKeyboardAccessible = true) {
       }
     };
 
-    return <div
-      className="gallery-item__draggable"
-      // The `data-draggable` attribute is used to denote to that as this is a "draggable" element
-      // you should not start selecting on mousedown in Selectable.shouldStartSelecting()
-      data-draggable="true"
-      ref={setRef}
-      {...listeners}
-      {...attributes}
-    >{ item }</div>;
+    return (
+      <div
+        className="gallery-item__draggable"
+        // The `data-draggable` attribute is used to denote to that as this is a "draggable" element
+        // you should not start selecting on mousedown in Selectable.shouldStartSelecting()
+        data-draggable="true"
+        ref={setRef}
+        {...listeners}
+        {...attributes}
+      >
+        {item}
+      </div>
+    );
   }
 
   DraggableItem.propTypes = {

@@ -34,7 +34,7 @@ const PreviewImageField = ({
   const prevDataRef = useRef({
     url: data.url,
     version: data.version,
-    isInitial: true
+    isInitial: true,
   });
   const prevIdRef = useRef(id);
 
@@ -42,24 +42,27 @@ const PreviewImageField = ({
     const prevData = prevDataRef.current;
     // Check latest version to detect file save actions
     if (
-      (prevData.url && data.url !== prevData.url)
-      || (prevData.version && data.version !== prevData.version)
+      (prevData.url && data.url !== prevData.url) ||
+      (prevData.version && data.version !== prevData.version)
     ) {
       actions.previewField.removeFile(prevIdRef.current);
     }
     prevDataRef.current = {
       url: data.url,
       version: data.version,
-      isInitial: false
+      isInitial: false,
     };
     // This must be set after it is used - do not move this into its own separate effect.
     prevIdRef.current = id;
   }, [id, data.url, data.version]);
 
   // Cleanup on unmount
-  useEffect(() => () => {
-    actions.previewField.removeFile(id);
-  }, []);
+  useEffect(
+    () => () => {
+      actions.previewField.removeFile(id);
+    },
+    [],
+  );
 
   /**
    * Invoked by AssetDropZone to decorate additional form data fields
@@ -158,7 +161,7 @@ const PreviewImageField = ({
 
     const message = i18n._t(
       'AssetAdmin.CONFIRM_CHANGE_EXTENSION',
-      'Are you sure you want upload a file with a different extension?'
+      'Are you sure you want upload a file with a different extension?',
     );
 
     return confirm(message);
@@ -170,9 +173,7 @@ const PreviewImageField = ({
    *
    * @returns {boolean}
    */
-  const canEdit = () => !readOnly
-      && !disabled
-      && data.category !== 'folder';
+  const canEdit = () => !readOnly && !disabled && data.category !== 'folder';
 
   /**
    * Upload progress has changed, set changes to reflect it
@@ -248,40 +249,58 @@ const PreviewImageField = ({
     const errors = upload.errors ? upload.errors[0] : null;
     const status = upload.status ? upload.status : null;
     const previewUrl = preview(category, upload, data);
-    const image = <img alt="preview" src={previewUrl} className="editor__thumbnail" />;
-    const linkedImage = (data.url && !progress) ? (
-      <a
-        className="editor__file-preview-link"
-        href={cacheBustUrl(data.url)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span className="editor__file-preview-icon font-icon-icon-enlarge" aria-hidden="true" />
-        {image}
-      </a>
-    ) : null;
-    const progressBar = (progress > 0 && progress < 100) ? (
-      <div className="preview-image-field__progress">
-        <div className="preview-image-field__progress-bar" style={{ width: `${progress}%` }} />
-      </div>
-    ) : null;
+    const image = (
+      <img alt="preview" src={previewUrl} className="editor__thumbnail" />
+    );
+    const linkedImage =
+      data.url && !progress ? (
+        <a
+          className="editor__file-preview-link"
+          href={cacheBustUrl(data.url)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span
+            className="editor__file-preview-icon font-icon-icon-enlarge"
+            aria-hidden="true"
+          />
+          {image}
+        </a>
+      ) : null;
+    const progressBar =
+      progress > 0 && progress < 100 ? (
+        <div className="preview-image-field__progress">
+          <div
+            className="preview-image-field__progress-bar"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      ) : null;
     let messageBox = null;
 
     if (errors || status === 'error') {
-      const errorMessage = errors && errors.value
-        ? errors.value
-        : i18n._t('AssetAdmin.DROPZONE_RESPONSE_ERROR', 'Server responded with an error.');
+      const errorMessage =
+        errors && errors.value
+          ? errors.value
+          : i18n._t(
+              'AssetAdmin.DROPZONE_RESPONSE_ERROR',
+              'Server responded with an error.',
+            );
 
       const errorType = errors && errors.type ? errors.type : 'error';
 
       messageBox = (
-        <div className={`preview-image-field__message preview-image-field__message--${errorType}`}>
+        <div
+          className={`preview-image-field__message preview-image-field__message--${errorType}`}
+        >
           {errorMessage}
         </div>
       );
     } else if (message) {
       messageBox = (
-        <div className={`preview-image-field__message preview-image-field__message--${message.type}`}>
+        <div
+          className={`preview-image-field__message preview-image-field__message--${message.type}`}
+        >
           {message.value}
         </div>
       );
@@ -290,14 +309,16 @@ const PreviewImageField = ({
         <div className="preview-image-field__message preview-image-field__message--success">
           {i18n._t(
             'AssetAdmin.REPlACE_FILE_SUCCESS',
-            'Upload successful, the file will be replaced when you Save.'
+            'Upload successful, the file will be replaced when you Save.',
           )}
           {(progress || message) && (
             <button
               onClick={handleCancelUpload}
               className="preview-image-field__message-button btn btn-outline-light"
               type="button"
-            >{i18n._t('AssetAdmin.REPLACE_FILE_UNDO', 'Undo')}</button>
+            >
+              {i18n._t('AssetAdmin.REPLACE_FILE_UNDO', 'Undo')}
+            </button>
           )}
         </div>
       );
@@ -362,17 +383,9 @@ const PreviewImageField = ({
       </AssetDropzoneComponent>
     );
   }
-  const classNames = [
-    'preview-image-field__container',
-    className,
-    extraClass,
-  ];
+  const classNames = ['preview-image-field__container', className, extraClass];
 
-  return (
-    <div className={classNames.join(' ')}>
-      {renderImage()}
-    </div>
-  );
+  return <div className={classNames.join(' ')}>{renderImage()}</div>;
 };
 
 PreviewImageField.propTypes = {
@@ -417,7 +430,10 @@ PreviewImageField.propTypes = {
   actions: PropTypes.object,
   securityID: PropTypes.string,
   confirm: PropTypes.func,
-  AssetDropzoneComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
+  AssetDropzoneComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
 };
 
 function mapStateToProps(state, ownProps) {
@@ -426,13 +442,15 @@ function mapStateToProps(state, ownProps) {
   const upload = state.assetAdmin.previewField[id] || {};
   const selector = formValueSelector(ownProps.formid, getFormState);
   const sectionConfigKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
-  const { bustCache } = state.config.sections.find((section) => section.name === sectionConfigKey);
+  const { bustCache } = state.config.sections.find(
+    (section) => section.name === sectionConfigKey,
+  );
 
   return {
     securityID,
     upload,
     nameValue: selector(state, 'Name'),
-    bustCache
+    bustCache,
   };
 }
 

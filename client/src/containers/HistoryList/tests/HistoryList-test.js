@@ -8,13 +8,20 @@ jest.mock('lib/Backend');
 jest.mock('lib/Config');
 jest.mock('containers/FormBuilderLoader/FormBuilderLoader', () => ({
   __esModule: true,
-  default: ({ schemaUrl }) => <div data-testid="form-builder-loader" data-schema-url={schemaUrl}>FormBuilderLoader</div>,
+  default: ({ schemaUrl }) => (
+    <div data-testid="form-builder-loader" data-schema-url={schemaUrl}>
+      FormBuilderLoader
+    </div>
+  ),
 }));
 jest.mock('containers/HistoryList/HistoryItem', () => ({
   __esModule: true,
   default: ({ versionid, onClick }) => (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <li data-testid={`history-item-${versionid}`} onClick={() => onClick(versionid)}>
+    <li
+      data-testid={`history-item-${versionid}`}
+      onClick={() => onClick(versionid)}
+    >
       History Item {versionid}
     </li>
   ),
@@ -61,7 +68,7 @@ function makeProps(obj = {}) {
       fileId: 123,
       latestVersionId: 5,
     },
-    ...obj
+    ...obj,
   };
 }
 
@@ -139,9 +146,7 @@ test('HistoryList shows detail view when item clicked', async () => {
 
 test('HistoryList renders back button in detail view', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
@@ -162,9 +167,7 @@ test('HistoryList renders back button in detail view', async () => {
 
 test('HistoryList back button returns to list view', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
@@ -185,9 +188,7 @@ test('HistoryList back button returns to list view', async () => {
 
 test('HistoryList back button prevents default action', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
@@ -210,9 +211,7 @@ test('HistoryList back button prevents default action', async () => {
 
 test('HistoryList renders FormBuilderLoader with correct schemaUrl', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 3, summary: 'Third version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 3, summary: 'Third version' }]);
   render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
@@ -222,26 +221,28 @@ test('HistoryList renders FormBuilderLoader with correct schemaUrl', async () =>
   fireEvent.click(item);
   await waitFor(() => {
     const formBuilder = screen.getByTestId('form-builder-loader');
-    expect(formBuilder.getAttribute('data-schema-url')).toBe('/admin/assets/schema/history/123/3');
+    expect(formBuilder.getAttribute('data-schema-url')).toBe(
+      '/admin/assets/schema/history/123/3',
+    );
   });
   jest.useRealTimers();
 });
 
 test('HistoryList refreshes when fileId changes', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   const { rerender } = render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
     expect(mockApi).toHaveBeenCalledWith({ fileId: 123 });
   });
   mockApi.mockClear();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 2, summary: 'Second version' },
-  ]);
-  rerender(<HistoryList {...makeProps({ data: { fileId: 456, latestVersionId: 5 } })} />);
+  mockApi.mockResolvedValueOnce([{ versionid: 2, summary: 'Second version' }]);
+  rerender(
+    <HistoryList
+      {...makeProps({ data: { fileId: 456, latestVersionId: 5 } })}
+    />,
+  );
   jest.advanceTimersByTime(250);
   await waitFor(() => {
     expect(mockApi).toHaveBeenCalledWith({ fileId: 456 });
@@ -251,19 +252,19 @@ test('HistoryList refreshes when fileId changes', async () => {
 
 test('HistoryList refreshes when latestVersionId changes', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   const { rerender } = render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
     expect(mockApi).toHaveBeenCalledWith({ fileId: 123 });
   });
   mockApi.mockClear();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 2, summary: 'Second version' },
-  ]);
-  rerender(<HistoryList {...makeProps({ data: { fileId: 123, latestVersionId: 8 } })} />);
+  mockApi.mockResolvedValueOnce([{ versionid: 2, summary: 'Second version' }]);
+  rerender(
+    <HistoryList
+      {...makeProps({ data: { fileId: 123, latestVersionId: 8 } })}
+    />,
+  );
   jest.advanceTimersByTime(250);
   await waitFor(() => {
     expect(mockApi).toHaveBeenCalledWith({ fileId: 123 });
@@ -273,9 +274,7 @@ test('HistoryList refreshes when latestVersionId changes', async () => {
 
 test('HistoryList does not refresh when props unchanged', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   const { rerender } = render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
@@ -296,9 +295,7 @@ test('HistoryList renders with default data prop', () => {
 
 test('HistoryList back button has correct accessibility attributes', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
@@ -316,9 +313,7 @@ test('HistoryList back button has correct accessibility attributes', async () =>
 
 test('HistoryList back button renders icon with aria-hidden', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
@@ -336,9 +331,7 @@ test('HistoryList back button renders icon with aria-hidden', async () => {
 
 test('HistoryList renders FormBuilderLoader with correct formTag', async () => {
   jest.useFakeTimers();
-  mockApi.mockResolvedValueOnce([
-    { versionid: 1, summary: 'First version' },
-  ]);
+  mockApi.mockResolvedValueOnce([{ versionid: 1, summary: 'First version' }]);
   render(<HistoryList {...makeProps()} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {

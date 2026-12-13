@@ -116,9 +116,10 @@ export function setFileBadge(id, message, status, duration) {
     if (badge && badge.timer) {
       clearTimeout(badge.timer);
     }
-    const timer = (duration > 0)
-      ? setTimeout(() => clearFileBadge(id)(dispatch), duration)
-      : null;
+    const timer =
+      duration > 0
+        ? setTimeout(() => clearFileBadge(id)(dispatch), duration)
+        : null;
 
     dispatch({
       type: GALLERY.SET_FILE_BADGE,

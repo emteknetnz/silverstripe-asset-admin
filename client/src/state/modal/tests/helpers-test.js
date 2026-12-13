@@ -6,24 +6,24 @@ const stashable = {
   schemaType: 'Text',
   type: 'text',
   readOnly: false,
-  disabled: false
+  disabled: false,
 };
 
 const stashableChild = {
   ...stashable,
-  name: 'StashableChild'
+  name: 'StashableChild',
 };
 
 const nonStashableChild = {
   ...stashable,
   name: 'NonStashableChild',
-  readOnly: true
+  readOnly: true,
 };
 
 const hidden = {
   ...stashable,
   name: 'Hidden',
-  type: 'hidden'
+  type: 'hidden',
 };
 
 const readOnly = {
@@ -41,16 +41,10 @@ const disabled = {
 const structural = {
   name: 'StructuralField',
   schemaType: 'Structural',
-  children: [stashableChild, nonStashableChild]
+  children: [stashableChild, nonStashableChild],
 };
 
-export const fields = [
-  stashable,
-  structural,
-  hidden,
-  readOnly,
-  disabled
-];
+export const fields = [stashable, structural, hidden, readOnly, disabled];
 
 describe('Modal Store helpers', () => {
   describe('findField', () => {
@@ -64,7 +58,7 @@ describe('Modal Store helpers', () => {
       it(caseName, () => {
         const field = findField(fieldName, fields);
         expect(field).toBe(expected);
-      })
+      }),
     );
   });
 
@@ -84,7 +78,7 @@ describe('Modal Store helpers', () => {
       it(caseName, () => {
         const isStashable = isStashableField(fieldName, fields);
         expect(isStashable).toBe(expected);
-      })
+      }),
     );
   });
 });

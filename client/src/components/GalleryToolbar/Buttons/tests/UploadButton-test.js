@@ -6,22 +6,18 @@ import UploadButton from '../UploadButton';
 function makeProps(obj = {}) {
   return {
     canEdit: true,
-    ...obj
+    ...obj,
   };
 }
 
 test('UploadButton renders button with correct id', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const button = container.querySelector('button#upload-button');
   expect(button).not.toBeNull();
 });
 
 test('UploadButton renders button with correct CSS classes', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const button = container.querySelector('button#upload-button');
   expect(button.classList.contains('btn')).toBe(true);
   expect(button.classList.contains('btn-secondary')).toBe(true);
@@ -29,17 +25,13 @@ test('UploadButton renders button with correct CSS classes', () => {
 });
 
 test('UploadButton renders button with type button', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const button = container.querySelector('button#upload-button');
   expect(button.type).toBe('button');
 });
 
 test('UploadButton renders icon with upload class', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const icon = container.querySelector('.font-icon-upload');
   expect(icon).not.toBeNull();
   expect(icon.classList.contains('btn__icon')).toBe(true);
@@ -47,16 +39,14 @@ test('UploadButton renders icon with upload class', () => {
 });
 
 test('UploadButton renders button text content', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const textSpan = container.querySelector('.btn__text.btn__title');
   expect(textSpan).not.toBeNull();
 });
 
 test('UploadButton button is enabled when canEdit is true', () => {
   const { container } = render(
-    <UploadButton {...makeProps({ canEdit: true })} />
+    <UploadButton {...makeProps({ canEdit: true })} />,
   );
   const button = container.querySelector('button#upload-button');
   expect(button.disabled).toBe(false);
@@ -64,25 +54,21 @@ test('UploadButton button is enabled when canEdit is true', () => {
 
 test('UploadButton button is disabled when canEdit is false', () => {
   const { container } = render(
-    <UploadButton {...makeProps({ canEdit: false })} />
+    <UploadButton {...makeProps({ canEdit: false })} />,
   );
   const button = container.querySelector('button#upload-button');
   expect(button.disabled).toBe(true);
 });
 
 test('UploadButton renders with default props', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const button = container.querySelector('button#upload-button');
   expect(button).not.toBeNull();
   expect(button.disabled).toBe(false);
 });
 
 test('UploadButton button has correct structure with icon and text', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const button = container.querySelector('button#upload-button');
   const children = button.children;
   expect(children.length).toBe(2);
@@ -91,9 +77,7 @@ test('UploadButton button has correct structure with icon and text', () => {
 });
 
 test('UploadButton icon is properly hidden from screen readers', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const icon = container.querySelector('.font-icon-upload');
   expect(icon.getAttribute('aria-hidden')).toBe('true');
 });
@@ -103,7 +87,7 @@ test('UploadButton renders with multiple instances independently', () => {
     <div>
       <UploadButton {...makeProps({ canEdit: true })} />
       <UploadButton {...makeProps({ canEdit: false })} />
-    </div>
+    </div>,
   );
   const buttons = container.querySelectorAll('button#upload-button');
   expect(buttons.length).toBe(2);
@@ -112,9 +96,7 @@ test('UploadButton renders with multiple instances independently', () => {
 });
 
 test('UploadButton renders text from i18n translation key', () => {
-  const { container } = render(
-    <UploadButton {...makeProps()} />
-  );
+  const { container } = render(<UploadButton {...makeProps()} />);
   const textSpan = container.querySelector('.btn__text.btn__title');
   expect(textSpan).not.toBeNull();
   expect(textSpan.className).toContain('btn__text');
@@ -123,7 +105,7 @@ test('UploadButton renders text from i18n translation key', () => {
 
 test('UploadButton button click is not prevented by disabled attribute', () => {
   const { container } = render(
-    <UploadButton {...makeProps({ canEdit: true })} />
+    <UploadButton {...makeProps({ canEdit: true })} />,
   );
   const button = container.querySelector('button#upload-button');
   const event = new MouseEvent('click', { bubbles: true });
@@ -134,7 +116,7 @@ test('UploadButton button click is not prevented by disabled attribute', () => {
 
 test('UploadButton button does not trigger click when disabled', () => {
   const { container } = render(
-    <UploadButton {...makeProps({ canEdit: false })} />
+    <UploadButton {...makeProps({ canEdit: false })} />,
   );
   const button = container.querySelector('button#upload-button');
   expect(button.disabled).toBe(true);

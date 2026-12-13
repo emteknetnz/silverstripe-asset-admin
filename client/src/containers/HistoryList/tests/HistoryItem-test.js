@@ -13,7 +13,7 @@ function makeProps(obj = {}) {
     date_formatted: '2024-01-15 10:30:00',
     date_ago: '2 days ago',
     onClick: jest.fn(),
-    ...obj
+    ...obj,
   };
 }
 
@@ -30,7 +30,11 @@ test('HistoryItem displays version number', () => {
 });
 
 test('HistoryItem displays date_ago and author', () => {
-  render(<HistoryItem {...makeProps({ date_ago: '3 hours ago', author: 'Jane Smith' })} />);
+  render(
+    <HistoryItem
+      {...makeProps({ date_ago: '3 hours ago', author: 'Jane Smith' })}
+    />,
+  );
   expect(screen.getByText(/3 hours ago Jane Smith/)).not.toBeNull();
 });
 
@@ -41,7 +45,9 @@ test('HistoryItem displays summary', () => {
 
 test('HistoryItem handles onClick callback', () => {
   const onClick = jest.fn();
-  const { container } = render(<HistoryItem {...makeProps({ versionid: 5, onClick })} />);
+  const { container } = render(
+    <HistoryItem {...makeProps({ versionid: 5, onClick })} />,
+  );
   const listItem = container.querySelector('.history-item');
   fireEvent.click(listItem);
   expect(onClick).toHaveBeenCalledWith(5);
@@ -49,12 +55,21 @@ test('HistoryItem handles onClick callback', () => {
 });
 
 test('HistoryItem does not show published line for Draft status', () => {
-  const { container } = render(<HistoryItem {...makeProps({ status: 'Draft' })} />);
+  const { container } = render(
+    <HistoryItem {...makeProps({ status: 'Draft' })} />,
+  );
   expect(container.querySelector('.history-item__status-flag')).toBeNull();
 });
 
 test('HistoryItem shows published line for Published status', () => {
-  render(<HistoryItem {...makeProps({ status: 'Published', date_formatted: '2024-01-15 10:30:00' })} />);
+  render(
+    <HistoryItem
+      {...makeProps({
+        status: 'Published',
+        date_formatted: '2024-01-15 10:30:00',
+      })}
+    />,
+  );
   const statusFlag = screen.getByText('Published');
   expect(statusFlag).not.toBeNull();
   expect(statusFlag.classList.contains('history-item__status-flag')).toBe(true);
@@ -72,12 +87,16 @@ test('HistoryItem prevents default on click', () => {
 });
 
 test('HistoryItem handles summary as boolean false', () => {
-  const { container } = render(<HistoryItem {...makeProps({ summary: false })} />);
+  const { container } = render(
+    <HistoryItem {...makeProps({ summary: false })} />,
+  );
   expect(container.querySelector('.history-item')).not.toBeNull();
 });
 
 test('HistoryItem renders without onClick prop', () => {
-  const { container } = render(<HistoryItem {...makeProps({ onClick: undefined })} />);
+  const { container } = render(
+    <HistoryItem {...makeProps({ onClick: undefined })} />,
+  );
   const listItem = container.querySelector('.history-item');
   expect(() => {
     fireEvent.click(listItem);
@@ -94,20 +113,24 @@ test('HistoryItem renders without optional props', () => {
         date_ago: undefined,
         onClick: undefined,
       })}
-    />
+    />,
   );
   expect(container.querySelector('.history-item')).not.toBeNull();
 });
 
 test('HistoryItem displays correct version class', () => {
-  const { container } = render(<HistoryItem {...makeProps({ versionid: 99 })} />);
+  const { container } = render(
+    <HistoryItem {...makeProps({ versionid: 99 })} />,
+  );
   const versionSpan = container.querySelector('.history-item__version');
   expect(versionSpan).not.toBeNull();
   expect(versionSpan.textContent).toBe('v.99');
 });
 
 test('HistoryItem displays correct date class', () => {
-  const { container } = render(<HistoryItem {...makeProps({ date_ago: '1 week ago', author: 'Admin' })} />);
+  const { container } = render(
+    <HistoryItem {...makeProps({ date_ago: '1 week ago', author: 'Admin' })} />,
+  );
   const dateSpan = container.querySelector('.history-item__date');
   expect(dateSpan).not.toBeNull();
   expect(dateSpan.textContent).toBe('1 week ago Admin');

@@ -49,7 +49,7 @@ function queuedFilesReducer(state = initialState, action) {
       return deepFreeze({
         ...state,
         items: state.items.filter(
-          (file) => file.queuedId !== action.payload.queuedId
+          (file) => file.queuedId !== action.payload.queuedId,
         ),
       });
 
@@ -61,11 +61,13 @@ function queuedFilesReducer(state = initialState, action) {
             return {
               ...file,
               ...action.payload.json,
-              messages: [{
-                value: i18n._t('AssetAdmin.DROPZONE_SUCCESS_UPLOAD'),
-                type: 'success',
-                extraClass: 'success',
-              }],
+              messages: [
+                {
+                  value: i18n._t('AssetAdmin.DROPZONE_SUCCESS_UPLOAD'),
+                  type: 'success',
+                  extraClass: 'success',
+                },
+              ],
             };
           }
           return file;

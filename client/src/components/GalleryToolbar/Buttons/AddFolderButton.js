@@ -7,10 +7,7 @@ import i18n from 'i18n';
  *
  * @returns {XML} button
  */
-const AddFolderButton = ({
-  canEdit,
-  onCreateFolder,
-}) => {
+const AddFolderButton = ({ canEdit, onCreateFolder }) => {
   const handleCreateFolder = (event) => {
     event.preventDefault();
     if (typeof onCreateFolder === 'function') {
@@ -27,7 +24,9 @@ const AddFolderButton = ({
       disabled={!canEdit}
     >
       <span className="font-icon-folder-add btn__icon" aria-hidden="true" />
-      <span className="btn__text btn__title">{i18n._t('AssetAdmin.ADD_NEW_FOLDER_BUTTON')}</span>
+      <span className="btn__text btn__title">
+        {i18n._t('AssetAdmin.ADD_NEW_FOLDER_BUTTON')}
+      </span>
     </button>
   );
 };

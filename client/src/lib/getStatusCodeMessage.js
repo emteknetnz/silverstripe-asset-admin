@@ -18,5 +18,8 @@ export default function getStatusCodeMessage(statusCode, xhr) {
     }
   }
 
-  return i18n._t('AssetAdmin.ERROR_DEFAULT', 'Something went wrong, please try again');
+  return i18n._t(
+    'AssetAdmin.ERROR_DEFAULT',
+    'Something went wrong, please try again',
+  );
 }

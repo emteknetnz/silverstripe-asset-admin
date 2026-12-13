@@ -9,19 +9,17 @@ import {
   reset,
   stashFormValues,
   resetFormStack,
-  initFormStack
+  initFormStack,
 } from '../ModalActions';
 
-const presetList = [
-  { width: 123, text: 'test preset' }
-];
+const presetList = [{ width: 123, text: 'test preset' }];
 
 describe('Modal State Reducers', () => {
   describe('Image Size Preset', () => {
     it('Defining new preset', () => {
       const actualNewState = reducer(
         initialState,
-        defineImageSizePresets(presetList)
+        defineImageSizePresets(presetList),
       );
       expect(actualNewState.imageSizePresets).toBe(presetList);
     });
@@ -29,10 +27,7 @@ describe('Modal State Reducers', () => {
 
   describe('Initialising Form stack', () => {
     it('Initilising empty stack', () => {
-      const actualNewState = reducer(
-        initialState,
-        initFormStack('admin')
-      );
+      const actualNewState = reducer(initialState, initFormStack('admin'));
 
       expect(actualNewState.formSchema.type).toBe('admin');
       expect(actualNewState.formSchema.nextType).toBeFalsy();
@@ -43,7 +38,7 @@ describe('Modal State Reducers', () => {
     it('Initialising empty stack with follow up type', () => {
       const actualNewState = reducer(
         initialState,
-        initFormStack('select-link', 'admin')
+        initFormStack('select-link', 'admin'),
       );
 
       expect(actualNewState.formSchema.type).toBe('select-link');
@@ -53,14 +48,11 @@ describe('Modal State Reducers', () => {
     });
 
     it('Re-initialising stack', () => {
-      let actualNewState = reducer(
-        initialState,
-        pushFormStackEntry('admin')
-      );
+      let actualNewState = reducer(initialState, pushFormStackEntry('admin'));
 
       actualNewState = reducer(
         actualNewState,
-        initFormStack('select-link', 'admin')
+        initFormStack('select-link', 'admin'),
       );
 
       expect(actualNewState.formSchema.type).toBe('select-link');
@@ -72,10 +64,7 @@ describe('Modal State Reducers', () => {
 
   describe('Pushing Form stack', () => {
     it('Pushing a new form on the stack', () => {
-      const actualNewState = reducer(
-        initialState,
-        pushFormStackEntry('admin')
-      );
+      const actualNewState = reducer(initialState, pushFormStackEntry('admin'));
 
       expect(actualNewState.formSchema.type).toBe('admin');
       expect(actualNewState.formSchema.nextType).toBeFalsy();
@@ -86,7 +75,7 @@ describe('Modal State Reducers', () => {
     it('Pushing a new form with a follow up type on the stack', () => {
       const actualNewState = reducer(
         initialState,
-        pushFormStackEntry('select-link', 'admin')
+        pushFormStackEntry('select-link', 'admin'),
       );
 
       expect(actualNewState.formSchema.type).toBe('select-link');
@@ -96,14 +85,11 @@ describe('Modal State Reducers', () => {
     });
 
     it('Pushing 2 new forms on the stack', () => {
-      let actualNewState = reducer(
-        initialState,
-        pushFormStackEntry('admin')
-      );
+      let actualNewState = reducer(initialState, pushFormStackEntry('admin'));
 
       actualNewState = reducer(
         actualNewState,
-        pushFormStackEntry('select-link', 'admin')
+        pushFormStackEntry('select-link', 'admin'),
       );
 
       expect(actualNewState.formSchema.type).toBe('select-link');
@@ -115,42 +101,27 @@ describe('Modal State Reducers', () => {
 
   describe('Poping Form stack', () => {
     it('Poping empty form stack', () => {
-      const actualNewState = reducer(
-        initialState,
-        popFormStackEntry()
-      );
+      const actualNewState = reducer(initialState, popFormStackEntry());
 
       expect(actualNewState.formSchema).toBeFalsy();
       expect(actualNewState.formSchemaStack).toHaveLength(0);
     });
 
     it('Poping form stack with 1 entry', () => {
-      let actualNewState = reducer(
-        initialState,
-        pushFormStackEntry('admin')
-      );
-      actualNewState = reducer(
-        actualNewState,
-        popFormStackEntry()
-      );
+      let actualNewState = reducer(initialState, pushFormStackEntry('admin'));
+      actualNewState = reducer(actualNewState, popFormStackEntry());
 
       expect(actualNewState.formSchema).toBeFalsy();
       expect(actualNewState.formSchemaStack).toHaveLength(0);
     });
 
     it('Poping form stack with 2 entries', () => {
-      let actualNewState = reducer(
-        initialState,
-        pushFormStackEntry('admin')
-      );
+      let actualNewState = reducer(initialState, pushFormStackEntry('admin'));
       actualNewState = reducer(
         actualNewState,
-        pushFormStackEntry('select-link', 'admin')
+        pushFormStackEntry('select-link', 'admin'),
       );
-      actualNewState = reducer(
-        actualNewState,
-        popFormStackEntry()
-      );
+      actualNewState = reducer(actualNewState, popFormStackEntry());
 
       expect(actualNewState.formSchema.type).toBe('admin');
       expect(actualNewState.formSchema.nextType).toBeFalsy();
@@ -161,18 +132,12 @@ describe('Modal State Reducers', () => {
 
   describe('Resetting to initial state', () => {
     it('Reseting form stack with 2 entries', () => {
-      let actualNewState = reducer(
-        initialState,
-        pushFormStackEntry('admin')
-      );
+      let actualNewState = reducer(initialState, pushFormStackEntry('admin'));
       actualNewState = reducer(
         actualNewState,
-        pushFormStackEntry('select-link', 'admin')
+        pushFormStackEntry('select-link', 'admin'),
       );
-      actualNewState = reducer(
-        actualNewState,
-        reset()
-      );
+      actualNewState = reducer(actualNewState, reset());
 
       expect(actualNewState.formSchema).toBeFalsy();
       expect(actualNewState.imageSizePresets).toHaveLength(0);
@@ -182,16 +147,10 @@ describe('Modal State Reducers', () => {
     it('Selecting a different', () => {
       let actualNewState = reducer(
         initialState,
-        pushFormStackEntry('select-link', 'admin')
+        pushFormStackEntry('select-link', 'admin'),
       );
-      actualNewState = reducer(
-        actualNewState,
-        pushFormStackEntry('admin')
-      );
-      actualNewState = reducer(
-        actualNewState,
-        resetFormStack()
-      );
+      actualNewState = reducer(actualNewState, pushFormStackEntry('admin'));
+      actualNewState = reducer(actualNewState, resetFormStack());
 
       expect(actualNewState.formSchema.type).toBe('select-link');
       expect(actualNewState.formSchema.nextType).toBe('admin');
@@ -209,17 +168,23 @@ describe('Modal State Reducers', () => {
     it('Values are stash if they exist on the redux-form store', () => {
       const dispatch = jest.fn();
       const values = {
-        foo: 'bar'
+        foo: 'bar',
       };
-      const fields = [{
-        name: 'foo',
-        id: 'foo',
-        type: 'text',
-        schemaType: 'Text'
-      }];
+      const fields = [
+        {
+          name: 'foo',
+          id: 'foo',
+          type: 'text',
+          schemaType: 'Text',
+        },
+      ];
 
       let state = setIn({}, `form.formState.${formIdentifier}.values`, values);
-      state = setIn(state, `form.formSchemas.${schemaUrl}.schema.fields`, fields);
+      state = setIn(
+        state,
+        `form.formSchemas.${schemaUrl}.schema.fields`,
+        fields,
+      );
 
       stashFn(dispatch, () => state);
 
@@ -228,19 +193,21 @@ describe('Modal State Reducers', () => {
         payload: {
           id: schemaUrl,
           stateOverride: {
-            fields: [{
-              name: 'foo',
-              value: 'bar'
-            }]
-          }
+            fields: [
+              {
+                name: 'foo',
+                value: 'bar',
+              },
+            ],
+          },
         },
       });
     });
 
-    it('Nothing happens if values don\'t exist on redux-form store', () => {
+    it("Nothing happens if values don't exist on redux-form store", () => {
       const dispatch = jest.fn();
       const state = setIn({}, 'form.formState', {});
-      stashFn(dispatch, () => (state));
+      stashFn(dispatch, () => state);
 
       expect(dispatch).not.toHaveBeenCalled();
     });

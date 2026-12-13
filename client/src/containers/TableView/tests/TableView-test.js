@@ -59,7 +59,7 @@ function makeProps(obj = {}) {
     onSort: () => null,
     onSetPage: () => null,
     sort: 'title,asc',
-    ...obj
+    ...obj,
   };
 }
 
@@ -71,15 +71,19 @@ function getAncestorTag(el, tag) {
 }
 
 test('TableView renders file data', async () => {
-  render(<TableView {...makeProps()}/>);
+  render(<TableView {...makeProps()} />);
   let td = screen.getByText('File 01');
   let tr = getAncestorTag(td, 'tr');
   expect(tr.querySelector('.versioned-badge').innerHTML).toBe('Draft');
-  expect(tr.querySelector('.gallery__table-image').getAttribute('style')).toBe('background-image: url(file1.jpg);');
+  expect(tr.querySelector('.gallery__table-image').getAttribute('style')).toBe(
+    'background-image: url(file1.jpg);',
+  );
   td = screen.getByText('File 02');
   tr = getAncestorTag(td, 'tr');
   expect(tr.querySelector('.versioned-badge').innerHTML).toBe('Modified');
-  expect(tr.querySelector('.gallery__table-image').getAttribute('style')).toBe('background-image: url(file2.jpg);');
+  expect(tr.querySelector('.gallery__table-image').getAttribute('style')).toBe(
+    'background-image: url(file2.jpg);',
+  );
 });
 
 test('TableView calls onOpenFile() when clicking on a file', async () => {
@@ -87,7 +91,7 @@ test('TableView calls onOpenFile() when clicking on a file', async () => {
   const onOpenFile = jest.fn((evt, rowData) => {
     lastId = rowData.id;
   });
-  render(<TableView {...makeProps({ onOpenFile })}/>);
+  render(<TableView {...makeProps({ onOpenFile })} />);
   const td = screen.getByText('File 01');
   fireEvent.click(td);
   expect(onOpenFile).toHaveBeenCalled();
@@ -99,7 +103,7 @@ test('TableView calls onOpenFolder() when clicking on a folder', async () => {
   const onOpenFolder = jest.fn((_, rowData) => {
     lastId = rowData.id;
   });
-  render(<TableView {...makeProps({ onOpenFolder })}/>);
+  render(<TableView {...makeProps({ onOpenFolder })} />);
   const td = screen.getByText('Folder 01');
   fireEvent.click(td);
   expect(onOpenFolder).toHaveBeenCalled();
@@ -111,7 +115,7 @@ test('TableView calls onSort() when clicking on a sortable header', async () => 
   const onSort = jest.fn((sort) => {
     lastSort = sort;
   });
-  render(<TableView {...makeProps({ onSort })}/>);
+  render(<TableView {...makeProps({ onSort })} />);
   const td = screen.getByText('Title');
   fireEvent.click(td);
   expect(onSort).toHaveBeenCalled();
@@ -123,12 +127,15 @@ test('TableView calls onSetPage() when using pagination', async () => {
   const onSetPage = jest.fn((page) => {
     newPage = page;
   });
-  render(<TableView {...makeProps({
-    onSetPage,
-    // set a limit of 2 to force pagination component to show
-    limit: 1,
-  })}
-  />);
+  render(
+    <TableView
+      {...makeProps({
+        onSetPage,
+        // set a limit of 2 to force pagination component to show
+        limit: 1,
+      })}
+    />,
+  );
   const button = screen.getByText('Next');
   fireEvent.click(button);
   expect(onSetPage).toHaveBeenCalled();
@@ -136,16 +143,30 @@ test('TableView calls onSetPage() when using pagination', async () => {
 });
 
 test('TableView sets aria-sort attribute correctly on headers', async () => {
-  const { rerender } = render(<TableView {...makeProps({
-    sort: 'title,asc'
-  })}
-  />);
-  expect(screen.getByText('Title').closest('th').getAttribute('aria-sort')).toBe('ascending');
-  expect(screen.getByText('Size').closest('th').hasAttribute('aria-sort')).toBe(false);
-  rerender(<TableView {...makeProps({
-    sort: 'size,desc'
-  })}
-  />);
-  expect(screen.getByText('Title').closest('th').hasAttribute('aria-sort')).toBe(false);
-  expect(screen.getByText('Size').closest('th').getAttribute('aria-sort')).toBe('descending');
+  const { rerender } = render(
+    <TableView
+      {...makeProps({
+        sort: 'title,asc',
+      })}
+    />,
+  );
+  expect(
+    screen.getByText('Title').closest('th').getAttribute('aria-sort'),
+  ).toBe('ascending');
+  expect(screen.getByText('Size').closest('th').hasAttribute('aria-sort')).toBe(
+    false,
+  );
+  rerender(
+    <TableView
+      {...makeProps({
+        sort: 'size,desc',
+      })}
+    />,
+  );
+  expect(
+    screen.getByText('Title').closest('th').hasAttribute('aria-sort'),
+  ).toBe(false);
+  expect(screen.getByText('Size').closest('th').getAttribute('aria-sort')).toBe(
+    'descending',
+  );
 });

@@ -38,7 +38,7 @@ const Editor = ({
   FormBuilderLoaderComponent = FormBuilderLoader,
   FormBuilderModalComponent = FormBuilderModal,
   ImageEditorModalComponent = ImageEditorModal,
-  loadingComponent
+  loadingComponent,
 }) => {
   const [openModal, setOpenModal] = useState(false);
   const [openImageEditor, setOpenImageEditor] = useState(false);
@@ -47,11 +47,14 @@ const Editor = ({
   const [file, setFile] = useState(null);
 
   const fetchFile = useCallback(() => {
-    const sectionConfig = Config.getSection('SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen');
+    const sectionConfig = Config.getSection(
+      'SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen',
+    );
     const endpointUrl = `${sectionConfig.endpoints.read.url}/${fileId}`;
-    return backend.get(endpointUrl)
-      .then(response => response.json())
-      .then(responseJson => {
+    return backend
+      .get(endpointUrl)
+      .then((response) => response.json())
+      .then((responseJson) => {
         setFile(responseJson);
       });
   }, [fileId]);
@@ -66,16 +69,15 @@ const Editor = ({
    */
   const getFormSchemaUrl = () => {
     const parsedURL = url.parse(schemaUrl);
-    const parsedQs =
-      schemaUrlQueries.reduce(
-        (accumulator, { name, value }) => ({ ...accumulator, [name]: value }),
-        {}
-      );
+    const parsedQs = schemaUrlQueries.reduce(
+      (accumulator, { name, value }) => ({ ...accumulator, [name]: value }),
+      {},
+    );
 
     return url.format({
       ...parsedURL,
       pathname: `${parsedURL.path}/${fileId}`,
-      search: qs.stringify(parsedQs)
+      search: qs.stringify(parsedQs),
     });
   };
 
@@ -110,7 +112,10 @@ const Editor = ({
     if (typeof onSubmit === 'function') {
       return onSubmit(data, action, submitFn).finally(() => {
         // When performing a primary action on a subform, pop to the previous form
-        if (showingSubForm && ['action_save', 'action_publish'].indexOf(action) !== -1) {
+        if (
+          showingSubForm &&
+          ['action_save', 'action_publish'].indexOf(action) !== -1
+        ) {
           actions.modal.popFormStackEntry();
         }
       });
@@ -205,23 +210,26 @@ const Editor = ({
     if (dialog && file && file.type !== 'folder') {
       // When editing the details of a file from inside the modal, we always show the back button
       // Otherwise, we only show theb ack button in mobile view to allow deselection of file
-      showButton = showingSubForm ? buttonStates.ALWAYS_BACK : buttonStates.ONLY_BACK;
+      showButton = showingSubForm
+        ? buttonStates.ALWAYS_BACK
+        : buttonStates.ONLY_BACK;
     }
 
     // If we have a nextType available, wire the Detail button
     const { formid } = fieldProps;
     // When inserting a regular file, we add a Details button to edit the file metadata
-    const onDetails = nextType && file && file.type !== 'folder' ?
-      () => {
-        actions.modal.stashFormValues(formid, schemaUrlValue);
-        actions.modal.pushFormStackEntry(nextType);
-      } :
-      undefined;
+    const onDetails =
+      nextType && file && file.type !== 'folder'
+        ? () => {
+            actions.modal.stashFormValues(formid, schemaUrlValue);
+            actions.modal.pushFormStackEntry(nextType);
+          }
+        : undefined;
 
     const props = {
       onCancel: handleClose,
       showButton,
-      onDetails
+      onDetails,
     };
 
     return (
@@ -243,7 +251,7 @@ const Editor = ({
       const editorHeaderProps = {
         key: componentProps.id,
         SchemaComponent,
-        ...componentProps
+        ...componentProps,
       };
       return editorHeader(editorHeaderProps);
     }
@@ -258,10 +266,13 @@ const Editor = ({
   const formSchemaUrl = getFormSchemaUrl();
   const modalSchemaUrl = `${addToCampaignSchemaUrl}/${fileId}`;
   const editorClasses = classnames(
-    'panel', 'form--no-dividers', 'editor', {
-      'editor--asset-dropzone--disable': !enableDropzone
+    'panel',
+    'form--no-dividers',
+    'editor',
+    {
+      'editor--asset-dropzone--disable': !enableDropzone,
     },
-    className
+    className,
   );
   let error = null;
   if (loadingError) {
@@ -273,49 +284,53 @@ const Editor = ({
       message = i18n._t('Admin.UNKNOWN_ERROR', 'An unknown error has occurred');
     }
     error = (
-      <div className="editor__file-preview-message--file-missing">{message}</div>
+      <div className="editor__file-preview-message--file-missing">
+        {message}
+      </div>
     );
   }
   const campaignTitle = i18n._t('Admin.ADD_TO_CAMPAIGN', 'Add to campaign');
   const Loading = loadingComponent;
 
-  return (<div className={editorClasses}>
-    <div className="editor__details fill-height">
-      <FormBuilderLoaderComponent
-        identifier={formIdentifier}
-        schemaUrl={formSchemaUrl}
-        onSubmit={handleSubmit}
-        onAction={handleAction}
-        onLoadingSuccess={handleLoadingSuccess}
-        onLoadingError={handleLoadingError}
-        onFetchingSchema={handleFetchingSchema}
-        createFn={createFn}
-        file={file}
-        autoFocus
-      />
-      {error}
-      <FormBuilderModalComponent
-        title={campaignTitle}
-        identifier="AssetAdmin.AddToCampaign"
-        isOpen={openModal}
-        onClosed={() => setOpenModal(false)}
-        schemaUrl={modalSchemaUrl}
-        bodyClassName="modal__dialog"
-        responseClassBad="modal__response modal__response--error"
-        responseClassGood="modal__response modal__response--good"
-      />
-      {openImageEditor && (
-        <ImageEditorModalComponent
-          fileId={fileId}
+  return (
+    <div className={editorClasses}>
+      <div className="editor__details fill-height">
+        <FormBuilderLoaderComponent
+          identifier={formIdentifier}
+          schemaUrl={formSchemaUrl}
+          onSubmit={handleSubmit}
+          onAction={handleAction}
+          onLoadingSuccess={handleLoadingSuccess}
+          onLoadingError={handleLoadingError}
+          onFetchingSchema={handleFetchingSchema}
+          createFn={createFn}
           file={file}
-          isOpen={openImageEditor}
-          onClosed={() => setOpenImageEditor(false)}
-          onImageEdited={onImageEdited}
+          autoFocus
         />
-      )}
-      { loadingForm && <Loading />}
+        {error}
+        <FormBuilderModalComponent
+          title={campaignTitle}
+          identifier="AssetAdmin.AddToCampaign"
+          isOpen={openModal}
+          onClosed={() => setOpenModal(false)}
+          schemaUrl={modalSchemaUrl}
+          bodyClassName="modal__dialog"
+          responseClassBad="modal__response modal__response--error"
+          responseClassGood="modal__response modal__response--good"
+        />
+        {openImageEditor && (
+          <ImageEditorModalComponent
+            fileId={fileId}
+            file={file}
+            isOpen={openImageEditor}
+            onClosed={() => setOpenImageEditor(false)}
+            onImageEdited={onImageEdited}
+          />
+        )}
+        {loadingForm && <Loading />}
+      </div>
     </div>
-  </div>);
+  );
 };
 
 Editor.propTypes = {
@@ -327,18 +342,32 @@ Editor.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   onImageEdited: PropTypes.func,
   schemaUrl: PropTypes.string.isRequired,
-  schemaUrlQueries: PropTypes.arrayOf(PropTypes.shape({
-    name: PropTypes.string,
-    value: PropTypes.any,
-  })),
+  schemaUrlQueries: PropTypes.arrayOf(
+    PropTypes.shape({
+      name: PropTypes.string,
+      value: PropTypes.any,
+    }),
+  ),
   addToCampaignSchemaUrl: PropTypes.string,
   actions: PropTypes.object,
   showingSubForm: PropTypes.bool,
   nextType: PropTypes.string,
-  EditorHeaderComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  FormBuilderLoaderComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  FormBuilderModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  ImageEditorModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  EditorHeaderComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
+  FormBuilderLoaderComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
+  FormBuilderModalComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
+  ImageEditorModalComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
 };
 
 function mapDispatchToProps(dispatch) {
@@ -355,7 +384,7 @@ function mapStateToProps({ assetAdmin: { gallery, modal } }) {
   return {
     enableDropzone: gallery.enableDropzone,
     nextType: modal.formSchema && modal.formSchema.nextType,
-    showingSubForm: modal.formSchemaStack && modal.formSchemaStack.length > 1
+    showingSubForm: modal.formSchemaStack && modal.formSchemaStack.length > 1,
   };
 }
 
@@ -365,7 +394,7 @@ export default compose(
   inject(
     ['Loading'],
     (Loading) => ({
-      loadingComponent: Loading
+      loadingComponent: Loading,
     }),
     () => 'AssetAdmin.Editor',
   ),

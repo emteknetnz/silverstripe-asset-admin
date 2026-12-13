@@ -10,16 +10,19 @@ import confirmDeletion from 'state/confirmDeletion/ConfirmDeletionReducer';
 import modal from 'state/modal/ModalReducer';
 
 const registerReducers = () => {
-  Injector.reducer.register('assetAdmin', combineReducers({
-    gallery,
-    queuedFiles,
-    uploadField,
-    previewField,
-    imageLoad,
-    displaySearch,
-    confirmDeletion,
-    modal
-  }));
+  Injector.reducer.register(
+    'assetAdmin',
+    combineReducers({
+      gallery,
+      queuedFiles,
+      uploadField,
+      previewField,
+      imageLoad,
+      displaySearch,
+      confirmDeletion,
+      modal,
+    }),
+  );
 };
 
 export default registerReducers;

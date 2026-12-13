@@ -39,9 +39,7 @@ jQuery.entwine('ss', ($) => {
 
     onmatch() {
       const cmsContent = this.closest('.cms-content').attr('id');
-      const context = (cmsContent)
-        ? { context: cmsContent }
-        : {};
+      const context = cmsContent ? { context: cmsContent } : {};
 
       const UploadField = loadComponent('UploadField', context);
       this.setComponent(UploadField);
@@ -73,13 +71,7 @@ jQuery.entwine('ss', ($) => {
         root = createRoot(this.getContainer());
         this.setReactRoot(root);
       }
-      root.render(
-        <UploadField
-          {...props}
-          onChange={onChange}
-          noHolder
-        />
-      );
+      root.render(<UploadField {...props} onChange={onChange} noHolder />);
     },
 
     /**

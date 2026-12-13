@@ -16,18 +16,21 @@ const sectionConfigKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
  * @param {Boolean} includeToken
  * @returns {Function}
  */
-const createEndpoint = (endpointConfig, includeToken = true) => (
-  backend.createEndpointFetcher(Object.assign(
-    {},
-    endpointConfig,
-    includeToken ? { defaultData: { SecurityID: Config.get('SecurityID') } } : {}
-  ))
-);
+const createEndpoint = (endpointConfig, includeToken = true) =>
+  backend.createEndpointFetcher(
+    Object.assign(
+      {},
+      endpointConfig,
+      includeToken
+        ? { defaultData: { SecurityID: Config.get('SecurityID') } }
+        : {},
+    ),
+  );
 
 const HistoryList = ({
   sectionConfig,
   historySchemaUrl,
-  data = { fieldId: 0 }
+  data = { fieldId: 0 },
 }) => {
   const [history, setHistory] = useState([]);
   const [loadedDetails, setLoadedDetails] = useState(false);
@@ -35,7 +38,7 @@ const HistoryList = ({
   const timerRef = useRef(null);
   const api = useMemo(
     () => createEndpoint(sectionConfig.endpoints.history),
-    [sectionConfig.endpoints.history]
+    [sectionConfig.endpoints.history],
   );
 
   /**
@@ -84,29 +87,24 @@ const HistoryList = ({
   };
 
   // Cleanup on unmount
-  useEffect(() => () => {
-    clearTimeout(timerRef.current);
-    timerRef.current = null;
-  }, []);
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    },
+    [],
+  );
 
   useEffect(() => {
     refreshHistoryIfNeeded();
   }, [data.fileId, data.latestVersionId]);
 
   if (!loadedDetails) {
-    return (
-      <div className="history-list history-list--loading">
-        Loading...
-      </div>
-    );
+    return <div className="history-list history-list--loading">Loading...</div>;
   }
 
   if (viewDetails) {
-    const schemaUrl = [
-      historySchemaUrl,
-      data.fileId,
-      viewDetails,
-    ].join('/');
+    const schemaUrl = [historySchemaUrl, data.fileId, viewDetails].join('/');
 
     const backButtonClasses = [
       'btn',
@@ -116,10 +114,19 @@ const HistoryList = ({
       'history-list__back',
     ].join(' ');
 
-    const backButtonText = i18n._t('AssetAdmin.BACK_TO_HISTORY', 'Back to history list');
+    const backButtonText = i18n._t(
+      'AssetAdmin.BACK_TO_HISTORY',
+      'Back to history list',
+    );
     return (
       <div className="history-list">
-        <a href="#" className={backButtonClasses} onClick={handleBack} title={backButtonText} aria-label={backButtonText}>
+        <a
+          href="#"
+          className={backButtonClasses}
+          onClick={handleBack}
+          title={backButtonText}
+          aria-label={backButtonText}
+        >
           <span className="font-icon-left-open-big" aria-hidden="true" />
         </a>
         <FormBuilderLoader
@@ -161,7 +168,9 @@ HistoryList.propTypes = {
 };
 
 function mapStateToProps(state) {
-  const sectionConfig = state.config.sections.find((section) => section.name === sectionConfigKey);
+  const sectionConfig = state.config.sections.find(
+    (section) => section.name === sectionConfigKey,
+  );
   return {
     sectionConfig,
     historySchemaUrl: sectionConfig.form.fileHistoryForm.schemaUrl,

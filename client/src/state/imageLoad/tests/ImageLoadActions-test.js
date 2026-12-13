@@ -17,10 +17,12 @@ describe('loadImage', () => {
     getState = jest.fn(() => ({
       assetAdmin: {
         imageLoad: {
-          files: [{
-            url: 'http://www.mysite.com/file.jpg',
-            state: IMAGE_STATUS.FAILED,
-          }],
+          files: [
+            {
+              url: 'http://www.mysite.com/file.jpg',
+              state: IMAGE_STATUS.FAILED,
+            },
+          ],
         },
       },
     }));
@@ -34,7 +36,10 @@ describe('loadImage', () => {
   });
 
   it('should skip processed files', () => {
-    const result = loadImage('http://www.mysite.com/file.jpg', options)(dispatch, getState);
+    const result = loadImage('http://www.mysite.com/file.jpg', options)(
+      dispatch,
+      getState,
+    );
     expect(result).toBe(null);
     expect(dispatch).not.toBeCalled();
     expect(getState).toHaveBeenCalledTimes(1);

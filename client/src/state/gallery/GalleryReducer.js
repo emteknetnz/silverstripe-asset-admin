@@ -46,7 +46,10 @@ const initialState = {
  * @param {string} type - Name of the dispatched action.
  * @param {object} payload - Optional data passed with the action.
  */
-export default function galleryReducer(state = initialState, { type, payload } = {}) {
+export default function galleryReducer(
+  state = initialState,
+  { type, payload } = {},
+) {
   switch (type) {
     case GALLERY.SET_LAST_SELECTED: {
       return {
@@ -66,8 +69,7 @@ export default function galleryReducer(state = initialState, { type, payload } =
     case GALLERY.CLEAR_FILE_BADGE: {
       return {
         ...state,
-        badges: state.badges
-          .filter((badge) => badge.id !== payload.id),
+        badges: state.badges.filter((badge) => badge.id !== payload.id),
       };
     }
 
@@ -93,7 +95,7 @@ export default function galleryReducer(state = initialState, { type, payload } =
     }
 
     case GALLERY.LOAD_FILE_SUCCESS: {
-      const oldFile = state.files.find(file => file.id === payload.id);
+      const oldFile = state.files.find((file) => file.id === payload.id);
       if (oldFile) {
         const updatedFile = {
           ...oldFile,
@@ -102,8 +104,8 @@ export default function galleryReducer(state = initialState, { type, payload } =
 
         return deepFreeze({
           ...state,
-          files: state.files.map(
-            file => (file.id === updatedFile.id ? updatedFile : file)
+          files: state.files.map((file) =>
+            file.id === updatedFile.id ? updatedFile : file,
           ),
         });
       } else if (state.folder.id === payload.id) {
@@ -121,7 +123,7 @@ export default function galleryReducer(state = initialState, { type, payload } =
     case GALLERY.SET_SELECTED_FILES: {
       return deepFreeze({
         ...state,
-        selectedFiles: (Array.isArray(payload.files)) ? payload.files : [],
+        selectedFiles: Array.isArray(payload.files) ? payload.files : [],
       });
     }
 
@@ -130,11 +132,11 @@ export default function galleryReducer(state = initialState, { type, payload } =
 
       if (payload.ids === null) {
         // No param was passed, so select everything.
-        selectedFiles = state.files.map(file => file.id);
+        selectedFiles = state.files.map((file) => file.id);
       } else {
         // We're dealing with an array if ids to select.
         selectedFiles = state.selectedFiles.concat(
-          payload.ids.filter(id => state.selectedFiles.indexOf(id) === -1)
+          payload.ids.filter((id) => state.selectedFiles.indexOf(id) === -1),
         );
       }
 
@@ -151,8 +153,9 @@ export default function galleryReducer(state = initialState, { type, payload } =
         selectedFiles = [];
       } else {
         // We're dealing with an array of ids to deselect.
-        selectedFiles = state.selectedFiles
-          .filter(id => payload.ids.indexOf(id) === -1);
+        selectedFiles = state.selectedFiles.filter(
+          (id) => payload.ids.indexOf(id) === -1,
+        );
       }
 
       return deepFreeze({

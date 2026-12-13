@@ -57,7 +57,7 @@ const AssetAdmin = ({
   showSearch,
   toolbarChildren,
   requireLinkText,
-  viewAction
+  viewAction,
 }) => {
   const [loading, setLoading] = useState(false);
   const [folder, setFolder] = useState(null);
@@ -85,9 +85,12 @@ const AssetAdmin = ({
       queryString = `?${qs.stringify(query)}`;
     }
     const currentFolderId = getFolderId();
-    const sectionConfigVar = Config.getSection('SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen');
+    const sectionConfigVar = Config.getSection(
+      'SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen',
+    );
     const url = `${sectionConfigVar.endpoints.read.url}/${currentFolderId}${queryString}`;
-    backend.get(url)
+    backend
+      .get(url)
       .then(async (response) => {
         const responseJson = await response.json();
         setLoading(false);
@@ -108,17 +111,21 @@ const AssetAdmin = ({
   const getFiles = () => {
     // Exclude uploaded files that have been reloaded from the server
     const combinedFilesList = [
-      ...queuedFiles
-        .items
-        .filter(item =>
-          (!item.id || !files.find(file => file.id === item.id)) &&
-          (!item.hasOwnProperty('uploadedToFolderId') || item.uploadedToFolderId === folderId)
-        ),
+      ...queuedFiles.items.filter(
+        (item) =>
+          (!item.id || !files.find((file) => file.id === item.id)) &&
+          (!item.hasOwnProperty('uploadedToFolderId') ||
+            item.uploadedToFolderId === folderId),
+      ),
       ...files,
     ];
     // Separate folder and files then return an array with folders at the top (for table view)
-    const foldersList = combinedFilesList.filter((file) => file.type === 'folder');
-    const filesList = combinedFilesList.filter((file) => file.type !== 'folder');
+    const foldersList = combinedFilesList.filter(
+      (file) => file.type === 'folder',
+    );
+    const filesList = combinedFilesList.filter(
+      (file) => file.type !== 'folder',
+    );
     return foldersList.concat(filesList);
   };
 
@@ -148,11 +155,7 @@ const AssetAdmin = ({
    * @param {number} page
    */
   const handleSetPage = (page) => {
-    handleBrowse(
-      getFolderId(),
-      fileId,
-      Object.assign({}, query, { page })
-    );
+    handleBrowse(getFolderId(), fileId, Object.assign({}, query, { page }));
     setForceRefetch(true);
   };
 
@@ -164,11 +167,10 @@ const AssetAdmin = ({
   const handleDoSearch = (data) => {
     actions.gallery.deselectFiles();
     actions.queuedFiles.purgeUploadQueue();
-    handleBrowse(
-      data.currentFolderOnly ? getFolderId() : 0,
-      null,
-      { filter: data, view: query.view }
-    );
+    handleBrowse(data.currentFolderOnly ? getFolderId() : 0, null, {
+      filter: data,
+      view: query.view,
+    });
   };
 
   /**
@@ -200,16 +202,12 @@ const AssetAdmin = ({
    * @param {string} sort
    */
   const handleSort = (sort) => {
-    handleBrowse(
-      getFolderId(),
-      fileId,
-      {
-        ...query,
-        sort,
-        limit: undefined,
-        page: undefined,
-      }
-    );
+    handleBrowse(getFolderId(), fileId, {
+      ...query,
+      sort,
+      limit: undefined,
+      page: undefined,
+    });
     setForceRefetch(true);
   };
 
@@ -219,11 +217,7 @@ const AssetAdmin = ({
    * @param {string} view
    */
   const handleViewChange = (view) => {
-    handleBrowse(
-      getFolderId(),
-      fileId,
-      Object.assign({}, query, { view })
-    );
+    handleBrowse(getFolderId(), fileId, Object.assign({}, query, { view }));
   };
 
   /**
@@ -305,7 +299,7 @@ const AssetAdmin = ({
    */
   const handleDelete = (ids) => {
     actions.confirmDeletion.deleting();
-    const filesToDelete = ids.map(id => {
+    const filesToDelete = ids.map((id) => {
       const result = findFile(id);
       if (!result) {
         throw new Error(`File selected for deletion cannot be found: ${id}`);
@@ -315,19 +309,24 @@ const AssetAdmin = ({
       }
       return result;
     });
-    const fileIDs = filesToDelete.map(file => file.id);
+    const fileIDs = filesToDelete.map((file) => file.id);
     const parentId = folder ? folder.id : 0;
     const url = sectionConfig.endpoints.delete.url;
-    return backend.post(url, {
-      ids: fileIDs,
-    }, {
-      'X-SecurityID': Config.get('SecurityID')
-    })
+    return backend
+      .post(
+        url,
+        {
+          ids: fileIDs,
+        },
+        {
+          'X-SecurityID': Config.get('SecurityID'),
+        },
+      )
       .then(() => {
         handleBrowse(parentId, null, query);
-        const queuedFilesList = queuedFiles.items.filter((file) => (
-          fileIDs.includes(file.id)
-        ));
+        const queuedFilesList = queuedFiles.items.filter((file) =>
+          fileIDs.includes(file.id),
+        );
         queuedFilesList.forEach((file) => {
           if (file.queuedId) {
             actions.queuedFiles.removeQueuedFile(file.queuedId);
@@ -340,10 +339,7 @@ const AssetAdmin = ({
           transDefault = '%s folders/files were successfully archived.';
         }
         actions.toasts.success(
-          i18n.sprintf(
-            i18n._t(transKey, transDefault),
-            fileIDs.length
-          )
+          i18n.sprintf(i18n._t(transKey, transDefault), fileIDs.length),
         );
         actions.gallery.deselectFiles();
         refetchFolder();
@@ -362,35 +358,42 @@ const AssetAdmin = ({
    * @return {Promise}
    */
   const doUnpublish = (ids) => {
-    const filesToUnpublish = ids.map(id => {
+    const filesToUnpublish = ids.map((id) => {
       const result = findFile(id);
       if (!result) {
-        throw new Error(`File selected for unpublishing cannot be found: ${id}`);
+        throw new Error(
+          `File selected for unpublishing cannot be found: ${id}`,
+        );
       } else if (result.type === 'folder') {
         throw new Error('Cannot unpublish folders');
       }
       return result;
     });
-    const fileIDs = filesToUnpublish.map(file => file.id);
+    const fileIDs = filesToUnpublish.map((file) => file.id);
     // First make a call to api/readLiveOwnerCounts to check if any of the files are being used by other published content
     // If they are, display a confirmation to the user
     // If the user confirms, make a second call to api/unpublish to actually unpublish the files
-    const queryString = fileIDs.map(id => `ids[]=${id}`).join('&');
+    const queryString = fileIDs.map((id) => `ids[]=${id}`).join('&');
     let url = `${sectionConfig.endpoints.readLiveOwnerCounts.url}?${queryString}`;
-    return backend.get(url)
+    return backend
+      .get(url)
       .then(async (response) => {
         const responseJson = await response.json();
         // Display a maximum of 4 messages about individual file usage, any beyond that are 'the rest'
         // Note that if there are no live owners then this logic will be largely skipped
-        const filesWithLiveUsage = responseJson.filter(fileObj => fileObj.count > 0);
-        const displayedMessages = filesWithLiveUsage.slice(0, 4).map(fileObj => fileObj.message);
+        const filesWithLiveUsage = responseJson.filter(
+          (fileObj) => fileObj.count > 0,
+        );
+        const displayedMessages = filesWithLiveUsage
+          .slice(0, 4)
+          .map((fileObj) => fileObj.message);
         const theRestLength = filesWithLiveUsage.slice(5).length;
         let theRestMessage = '';
         if (theRestLength > 0) {
           theRestMessage = i18n.inject(
             i18n._t(
               'AssetAdmin.BULK_OWNED_WARNING_REMAINING',
-              'And {count} other file(s)'
+              'And {count} other file(s)',
             ),
             { count: theRestLength },
           );
@@ -400,7 +403,7 @@ const AssetAdmin = ({
             i18n.inject(
               i18n._t(
                 'AssetAdmin.BULK_OWNED_WARNING_HEADING',
-                '{count} file(s) are being used by other published content.'
+                '{count} file(s) are being used by other published content.',
               ),
               { count: displayedMessages.length },
             ),
@@ -408,10 +411,12 @@ const AssetAdmin = ({
             theRestMessage,
             i18n._t(
               'AssetAdmin.BULK_OWNED_WARNING_FOOTER',
-              'Unpublishing will only remove files from the published version of the content. They will remain on the draft version. Unpublish anyway?'
-            )
-          ].filter(s => s).join('\n\n');
-            // eslint-disable-next-line no-alert
+              'Unpublishing will only remove files from the published version of the content. They will remain on the draft version. Unpublish anyway?',
+            ),
+          ]
+            .filter((s) => s)
+            .join('\n\n');
+          // eslint-disable-next-line no-alert
           if (!confirm(confirmationMessage)) {
             return Promise.reject();
           }
@@ -420,11 +425,16 @@ const AssetAdmin = ({
       })
       .then(() => {
         url = sectionConfig.endpoints.unpublish.url;
-        return backend.post(url, {
-          ids: fileIDs,
-        }, {
-          'X-SecurityID': Config.get('SecurityID')
-        })
+        return backend
+          .post(
+            url,
+            {
+              ids: fileIDs,
+            },
+            {
+              'X-SecurityID': Config.get('SecurityID'),
+            },
+          )
           .catch(async (err) => {
             const message = await getJsonErrorMessage(err);
             actions.toasts.error(message);
@@ -446,14 +456,14 @@ const AssetAdmin = ({
    *
    * @param {array} fileIds
    */
-  const handleUnpublish = (fileIds) => doUnpublish(fileIds).then((filesToUnpublish) => {
-    refetchFolder()
-      .then(() => {
-        if (fileId && filesToUnpublish.find(file => file.id === fileId)) {
+  const handleUnpublish = (fileIds) =>
+    doUnpublish(fileIds).then((filesToUnpublish) => {
+      refetchFolder().then(() => {
+        if (fileId && filesToUnpublish.find((file) => file.id === fileId)) {
           resetFileDetails(getFolderId(), fileId, query);
         }
       });
-  });
+    });
 
   /**
    * Publish files
@@ -462,7 +472,7 @@ const AssetAdmin = ({
    * @return {Promise}
    */
   const doPublish = (ids) => {
-    const filesToPublish = ids.map(id => {
+    const filesToPublish = ids.map((id) => {
       const result = findFile(id);
       if (!result) {
         throw new Error(`File selected for publishing cannot be found: ${id}`);
@@ -471,15 +481,20 @@ const AssetAdmin = ({
       }
       return result;
     });
-    const fileIDs = filesToPublish.map(file => file.id);
+    const fileIDs = filesToPublish.map((file) => file.id);
     const url = sectionConfig.endpoints.publish.url;
-    return backend.post(url, {
-      ids: fileIDs,
-    }, {
-      'X-SecurityID': Config.get('SecurityID')
-    })
+    return backend
+      .post(
+        url,
+        {
+          ids: fileIDs,
+        },
+        {
+          'X-SecurityID': Config.get('SecurityID'),
+        },
+      )
       .then(() => {
-        filesToPublish.forEach(file => resetFile(file));
+        filesToPublish.forEach((file) => resetFile(file));
         refetchFolder();
         return filesToPublish;
       })
@@ -498,18 +513,13 @@ const AssetAdmin = ({
   };
 
   const handleCreateFolder = () => {
-    onBrowse(
-      getFolderId(),
-      null,
-      query,
-      CONSTANTS.ACTIONS.CREATE_FOLDER
-    );
+    onBrowse(getFolderId(), null, query, CONSTANTS.ACTIONS.CREATE_FOLDER);
   };
 
   const handleMoveFilesSuccess = (targetFolderId, fileIds) => {
-    const filesToMove = queuedFiles.items.filter((file) => (
-      fileIds.includes(file.id)
-    ));
+    const filesToMove = queuedFiles.items.filter((file) =>
+      fileIds.includes(file.id),
+    );
     filesToMove.forEach((file) => {
       if (file.queuedId) {
         actions.queuedFiles.removeQueuedFile(file.queuedId);
@@ -531,7 +541,9 @@ const AssetAdmin = ({
     let promise = null;
     if (action === 'action_insert' && type === 'select') {
       const allFiles = getFiles();
-      const fileToInsert = allFiles.find(item => item.id === parseInt(data.ID, 10));
+      const fileToInsert = allFiles.find(
+        (item) => item.id === parseInt(data.ID, 10),
+      );
       onInsertMany(null, [fileToInsert]);
       setForceRefetch(true);
       return Promise.resolve();
@@ -555,13 +567,16 @@ const AssetAdmin = ({
             // open the containing folder, since folder edit mode isn't desired
             handleOpenFolder(getFolderId());
           }
-        } else if ((action === 'action_save' || action === 'action_publish')
-          && getFolderId() !== response.record.parent.id) {
+        } else if (
+          (action === 'action_save' || action === 'action_publish') &&
+          getFolderId() !== response.record.parent.id
+        ) {
           // If the file was moved, open the folder containing the file was moved to
           handleBrowse(response.record.parent.id, response.record.id, {});
         }
         return response;
-      }).then(() => {
+      })
+      .then(() => {
         setForceRefetch(true);
       });
   };
@@ -653,7 +668,7 @@ const AssetAdmin = ({
       onSubmit: handleSubmitEditor,
       onImageEdited: handleImageEdited,
       onUnpublish: handleUnpublish,
-      addToCampaignSchemaUrl: config.form.addToCampaignForm?.schemaUrl
+      addToCampaignSchemaUrl: config.form.addToCampaignForm?.schemaUrl,
     };
 
     return <EditorComponent {...editorProps} />;
@@ -682,18 +697,18 @@ const AssetAdmin = ({
     type === 'select' && {
       'asset-admin--single-select': maxFiles === 1,
       'asset-admin--multi-select': maxFiles !== 1,
-    }
+    },
   );
   const showSearchDisplay = hasFilters(query.filter) || showSearch;
-  const onSearchToggle = actions.displaySearch ?
-    actions.displaySearch.toggleSearch :
-    undefined;
+  const onSearchToggle = actions.displaySearch
+    ? actions.displaySearch.toggleSearch
+    : undefined;
   const breadcrumbProps = {
     folder,
     query,
     getUrl,
     onBrowse: handleBrowse,
-    onFolderIcon: handleFolderIcon
+    onFolderIcon: handleFolderIcon,
   };
 
   return (
@@ -705,19 +720,25 @@ const AssetAdmin = ({
         {folder && <AssetAdminBreadcrumb {...breadcrumbProps} />}
         <div className="asset-admin__toolbar-extra pull-xs-right fill-width vertical-align-items">
           <SearchToggle toggled={showSearchDisplay} onToggle={onSearchToggle} />
-          <ToolbarActionsComponent type={type} folderId={getFolderId()} fileId={fileId} />
+          <ToolbarActionsComponent
+            type={type}
+            folderId={getFolderId()}
+            fileId={fileId}
+          />
           {toolbarChildren}
         </div>
       </Toolbar>
-      {showSearchDisplay && <SearchComponent
-        onSearch={handleDoSearch}
-        id="AssetSearchForm"
-        formSchemaUrl={searchFormSchemaUrl}
-        onHide={handleClearSearch}
-        displayBehavior="HIDEABLE"
-        filters={filters}
-        name="name"
-      />}
+      {showSearchDisplay && (
+        <SearchComponent
+          onSearch={handleDoSearch}
+          id="AssetSearchForm"
+          formSchemaUrl={searchFormSchemaUrl}
+          onHide={handleClearSearch}
+          displayBehavior="HIDEABLE"
+          filters={filters}
+          name="name"
+        />
+      )}
       <div className="flexbox-area-grow fill-width fill-height gallery">
         {renderGallery()}
         {renderEditor()}
@@ -760,8 +781,14 @@ AssetAdmin.propTypes = {
   EditorComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   GalleryComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   SearchComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  BulkDeleteConfirmationComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  ToolbarActionsComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  BulkDeleteConfirmationComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
+  ToolbarActionsComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
   showSearch: PropTypes.bool,
   toolbarChildren: PropTypes.node,
   requireLinkText: PropTypes.bool,
@@ -785,7 +812,7 @@ function mapDispatchToProps(dispatch) {
       toasts: bindActionCreators(toastsActions, dispatch),
       displaySearch: bindActionCreators(displaySearchActions, dispatch),
       queuedFiles: bindActionCreators(queuedFilesActions, dispatch),
-      confirmDeletion: bindActionCreators(confirmDeletionActions, dispatch)
+      confirmDeletion: bindActionCreators(confirmDeletionActions, dispatch),
     },
   };
 }

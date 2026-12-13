@@ -4,11 +4,7 @@ import droppable from 'components/GalleryItem/droppable';
 import Badge from 'components/Badge/Badge';
 import i18n from 'i18n';
 
-const BackButton = ({
-  isDropping,
-  badge,
-  onClick,
-}) => {
+const BackButton = ({ isDropping, badge, onClick }) => {
   const classList = [
     'btn',
     'btn-secondary',
@@ -22,15 +18,13 @@ const BackButton = ({
     classList.push('gallery__back--droppable-hover');
   }
 
-  const backBadge = badge
-    ? (
-      <Badge
-        className="gallery__back-badge"
-        status={badge.status}
-        message={badge.message}
-      />
-    )
-    : null;
+  const backBadge = badge ? (
+    <Badge
+      className="gallery__back-badge"
+      status={badge.status}
+      message={badge.message}
+    />
+  ) : null;
 
   const button = (
     <button

@@ -6,7 +6,10 @@ export default function droppable(Item) {
   function DroppableItem(props) {
     const { active } = useDndContext();
     const disableDrop = props.item.selected || props.item.id === active?.id;
-    const { setNodeRef, isOver } = useDroppable({ id: props.item.id, disabled: disableDrop });
+    const { setNodeRef, isOver } = useDroppable({
+      id: props.item.id,
+      disabled: disableDrop,
+    });
     const item = <Item isDropping={isOver} {...props} />;
 
     const setRef = (el) => {
@@ -18,7 +21,11 @@ export default function droppable(Item) {
       }
     };
 
-    return <div ref={setRef} className="gallery-item__droppable">{ item }</div>;
+    return (
+      <div ref={setRef} className="gallery-item__droppable">
+        {item}
+      </div>
+    );
   }
 
   DroppableItem.propTypes = {

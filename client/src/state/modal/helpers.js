@@ -34,9 +34,11 @@ export function findField(fieldName, fieldTree) {
 export default function isStashableField(fieldName, fieldTree) {
   const field = findField(fieldName, fieldTree);
 
-  return field
-    && field.type !== 'hidden'
-    && field.schemaType !== 'Structural'
-    && !field.readOnly
-    && !field.disabled;
+  return (
+    field &&
+    field.type !== 'hidden' &&
+    field.schemaType !== 'Structural' &&
+    !field.readOnly &&
+    !field.disabled
+  );
 }

@@ -19,9 +19,7 @@ export default {
       icon: 'trash',
       destructive: true,
       callback: null, // defined in <Gallery> for now
-      canApply: (items) => (
-        items.every(item => item && item.canDelete)
-      ),
+      canApply: (items) => items.every((item) => item && item.canDelete),
     },
     // Archive is the same as Delete just with a different label and icon
     // There is logic to choose which bulk-action to use in Gallery.js
@@ -31,9 +29,7 @@ export default {
       icon: 'box',
       destructive: true,
       callback: null, // defined in <Gallery> for now
-      canApply: (items) => (
-        items.every(item => item && item.canDelete)
-      ),
+      canApply: (items) => items.every((item) => item && item.canDelete),
     },
     {
       value: 'edit',
@@ -48,7 +44,7 @@ export default {
       value: 'move',
       label: i18n._t('AssetAdmin.BULK_ACTIONS_MOVE', 'Move'),
       icon: 'folder-move',
-      canApply: (items) => items.every(item => item && item.canEdit),
+      canApply: (items) => items.every((item) => item && item.canEdit),
       destructive: false,
       callback: null,
     },
@@ -58,10 +54,9 @@ export default {
       icon: 'rocket',
       destructive: false,
       callback: null, // defined in <Gallery> for now
-      canApply: (items) => (
-        items.some(item => item && item.modified) &&
-        items.every(item => item.canEdit && item.type !== 'folder')
-      ),
+      canApply: (items) =>
+        items.some((item) => item && item.modified) &&
+        items.every((item) => item.canEdit && item.type !== 'folder'),
       confirm: null,
     },
     {
@@ -70,10 +65,9 @@ export default {
       icon: 'cancel-circled',
       destructive: false,
       callback: null, // defined in <Gallery> for now
-      canApply: (items) => (
-        items.some(item => item.published) &&
-        items.every(item => item.canEdit && item.type !== 'folder')
-      ),
+      canApply: (items) =>
+        items.some((item) => item.published) &&
+        items.every((item) => item.canEdit && item.type !== 'folder'),
       confirm: null,
     },
     {

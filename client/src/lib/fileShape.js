@@ -17,7 +17,7 @@ const fileShape = PropTypes.shape({
   progress: PropTypes.number,
   visibility: PropTypes.string,
   hasRestrictedAccess: PropTypes.bool,
-  isTrackedFormUpload: PropTypes.bool
+  isTrackedFormUpload: PropTypes.bool,
 });
 
 export default fileShape;

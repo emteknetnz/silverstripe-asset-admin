@@ -1,4 +1,10 @@
-import React, { Children, cloneElement, useState, useEffect, useRef } from 'react';
+import React, {
+  Children,
+  cloneElement,
+  useState,
+  useEffect,
+  useRef,
+} from 'react';
 import PropTypes from 'prop-types';
 import { inject } from 'lib/Injector';
 import { formValueSelector } from 'redux-form';
@@ -22,7 +28,9 @@ const ProportionConstraintField = (_props) => {
   const childrenArray = Children.toArray(props.children);
 
   if (childrenArray.length !== 2) {
-    throw new Error('ProportionConstraintField must be passed two children -- one field for each value');
+    throw new Error(
+      'ProportionConstraintField must be passed two children -- one field for each value',
+    );
   }
 
   const [hasFocus, setHasFocus] = useState(false);
@@ -34,7 +42,9 @@ const ProportionConstraintField = (_props) => {
     // Let invalid values stand if the user is currently editing the fields
     if (!hasFocus) {
       // Make sure our initial dimensions are initialised to something sensible
-      const { current: { width } } = prevPropsRef.current;
+      const {
+        current: { width },
+      } = prevPropsRef.current;
       const value = parseInt(width, 10);
       if (!value || value <= 0) {
         // eslint-disable-next-line no-use-before-define
@@ -51,7 +61,7 @@ const ProportionConstraintField = (_props) => {
    */
   const handleChange = (childIndex, e, newValue) => {
     // If the new value can be converted to something sensible
-    const value = parseInt((newValue || (e.target && e.target.value)), 10);
+    const value = parseInt(newValue || (e.target && e.target.value), 10);
     if (value && value > 0) {
       // eslint-disable-next-line no-use-before-define
       syncFields(childIndex, value);
@@ -64,11 +74,16 @@ const ProportionConstraintField = (_props) => {
    * @param {Number} newValue
    */
   const syncFields = (childIndex, newValue) => {
-    const { children, active, onAutofill, data: { ratio } } = props;
+    const {
+      children,
+      active,
+      onAutofill,
+      data: { ratio },
+    } = props;
 
     // value depends on whether onChange triggered on a basic input
     // or a redux form input
-    const peerIndex = (childIndex === 0) ? 1 : 0;
+    const peerIndex = childIndex === 0 ? 1 : 0;
 
     const currentName = children[childIndex].props.name;
     const peerName = children[peerIndex].props.name;
@@ -125,15 +140,22 @@ const ProportionConstraintField = (_props) => {
    * @returns {number}
    */
   const defaultWidth = () => {
-    const { imageSizePresets, data: { originalWidth } } = props;
+    const {
+      imageSizePresets,
+      data: { originalWidth },
+    } = props;
 
     // Default to the default image size preset first. Then to the original width of the image.
     // If all else fail, default to 600
-    const defaultPreset = imageSizePresets && imageSizePresets.find(preset => preset.default);
-    const defaultWidthValue = (defaultPreset && defaultPreset.width) || originalWidth || 600;
+    const defaultPreset =
+      imageSizePresets && imageSizePresets.find((preset) => preset.default);
+    const defaultWidthValue =
+      (defaultPreset && defaultPreset.width) || originalWidth || 600;
 
     // Make sure our default width isn't wider than the natural width of the image
-    return originalWidth && originalWidth < defaultWidthValue ? originalWidth : defaultWidthValue;
+    return originalWidth && originalWidth < defaultWidthValue
+      ? originalWidth
+      : defaultWidthValue;
   };
 
   /**
@@ -148,27 +170,33 @@ const ProportionConstraintField = (_props) => {
     FieldGroup,
     data: { originalWidth, isRemoteFile },
     current: { width: currentWidth },
-    imageSizePresets } = props;
+    imageSizePresets,
+  } = props;
 
   return (
     <FieldGroup smallholder={false} {...props}>
-      {props.children.map((child, key) => (
-        cloneElement(child, {
-          // overload the children change handler
-          onChange: (e, newValue) => handleChange(key, e, newValue),
-          onBlur: (e) => handleBlur(key, e),
-          onFocus: () => handleFocus(),
-          // eslint-disable-next-line react/no-array-index-key
-          key,
-        }, child.props.children)
-      ))}
-      {!isRemoteFile && <ImageSizePresetList
-        originalWidth={parseInt(originalWidth, 10)}
-        currentWidth={currentWidth}
-        imageSizePresets={imageSizePresets}
-        onSelect={handlePresetSelect}
-      />
-        }
+      {props.children.map((child, key) =>
+        cloneElement(
+          child,
+          {
+            // overload the children change handler
+            onChange: (e, newValue) => handleChange(key, e, newValue),
+            onBlur: (e) => handleBlur(key, e),
+            onFocus: () => handleFocus(),
+            // eslint-disable-next-line react/no-array-index-key
+            key,
+          },
+          child.props.children,
+        ),
+      )}
+      {!isRemoteFile && (
+        <ImageSizePresetList
+          originalWidth={parseInt(originalWidth, 10)}
+          currentWidth={currentWidth}
+          imageSizePresets={imageSizePresets}
+          onSelect={handlePresetSelect}
+        />
+      )}
     </FieldGroup>
   );
 };
@@ -188,11 +216,13 @@ ProportionConstraintField.propTypes = {
     height: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   }).isRequired,
   FieldGroup: PropTypes.elementType.isRequired,
-  imageSizePresets: PropTypes.arrayOf(PropTypes.shape({
-    width: PropTypes.number,
-    text: PropTypes.string,
-    default: PropTypes.bool,
-  }))
+  imageSizePresets: PropTypes.arrayOf(
+    PropTypes.shape({
+      width: PropTypes.number,
+      text: PropTypes.string,
+      default: PropTypes.bool,
+    }),
+  ),
 };
 
 function mapStateToProps(state, { formid }) {
@@ -204,9 +234,9 @@ function mapStateToProps(state, { formid }) {
   return {
     current: {
       width: currentWidth ? parseInt(currentWidth, 10) : undefined,
-      heigth: currentHeight ? parseInt(currentHeight, 10) : undefined
+      heigth: currentHeight ? parseInt(currentHeight, 10) : undefined,
     },
-    imageSizePresets: state.assetAdmin.modal.imageSizePresets
+    imageSizePresets: state.assetAdmin.modal.imageSizePresets,
   };
 }
 
@@ -214,5 +244,5 @@ export { ProportionConstraintField as Component };
 
 export default compose(
   connect(mapStateToProps),
-  inject(['FieldGroup'])
+  inject(['FieldGroup']),
 )(ProportionConstraintField);

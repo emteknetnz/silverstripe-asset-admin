@@ -8,10 +8,11 @@ let resolveBackendGet;
 let rejectBackendGet;
 
 jest.mock('lib/Backend', () => ({
-  get: () => new Promise((resolve, reject) => {
-    resolveBackendGet = resolve;
-    rejectBackendGet = reject;
-  }),
+  get: () =>
+    new Promise((resolve, reject) => {
+      resolveBackendGet = resolve;
+      rejectBackendGet = reject;
+    }),
 }));
 
 const sectionConfigKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
@@ -23,8 +24,8 @@ window.ss.config = {
       endpoints: {
         readDescendantCounts: {
           url: 'test/endpoint/readDescendantCounts',
-        }
-      }
+        },
+      },
     },
   ],
 };
@@ -32,13 +33,14 @@ window.ss.config = {
 function createJsonError(message) {
   return {
     response: {
-      json: () => Promise.resolve({
-        errors: [
-          {
-            value: message
-          }
-        ],
-      }),
+      json: () =>
+        Promise.resolve({
+          errors: [
+            {
+              value: message,
+            },
+          ],
+        }),
     },
   };
 }
@@ -81,7 +83,7 @@ function makeProps(obj = {}) {
         },
       },
     },
-    ...obj
+    ...obj,
   };
 }
 
@@ -89,22 +91,30 @@ const setupTest = () => {
   onConfirm = jest.fn();
   onCancel = jest.fn();
   render(
-    <BulkDeleteConfirmation {...makeProps({
-      files,
-      onConfirm,
-      onCancel
-    })}
-    />
+    <BulkDeleteConfirmation
+      {...makeProps({
+        files,
+        onConfirm,
+        onCancel,
+      })}
+    />,
   );
 };
 
-const expectSuccess = async (buttonZeroText, buttonOneText, onConfirmCalls, onCancelCalls) => {
+const expectSuccess = async (
+  buttonZeroText,
+  buttonOneText,
+  onConfirmCalls,
+  onCancelCalls,
+) => {
   const modal = await screen.findByRole('dialog');
   // Wait a tick for the the modal to re-render
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(modal.style.display).toBe('block');
   // render().container() doesn't render anything, and queryByRole('button') doesn't find anything
-  const buttons = screen.getByText('Delete').parentNode.querySelectorAll('button');
+  const buttons = screen
+    .getByText('Delete')
+    .parentNode.querySelectorAll('button');
   expect(buttons.length).toBe(2);
   expect(buttons[0].textContent).toBe(buttonZeroText);
   expect(buttons[1].textContent).toBe(buttonOneText);
@@ -155,7 +165,7 @@ test('BulkDeleteConfirmation reject known error', async () => {
   rejectBackendGet(createJsonError('Unable to read descendant counts'));
   await screen.findByRole('dialog');
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('Unable to read descendant counts');
 });
 
@@ -164,6 +174,6 @@ test('BulkDeleteConfirmation reject unknown error', async () => {
   rejectBackendGet();
   await screen.findByRole('dialog');
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('An unknown error has occurred.');
 });

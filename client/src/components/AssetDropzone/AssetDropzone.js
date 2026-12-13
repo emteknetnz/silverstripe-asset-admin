@@ -32,10 +32,8 @@ const AssetDropzone = (_props) => {
   useEffect(() => {
     dropzone.current = new DropzoneLib(
       dropzoneRef.current,
-      Object.assign({},
-        getDefaultOptions(),
-        props.options
-      ));
+      Object.assign({}, getDefaultOptions(), props.options),
+    );
 
     // attach the name as a class to the hidden input for easier identification
     const { name } = props;
@@ -68,10 +66,11 @@ const AssetDropzone = (_props) => {
       if (dropzone.current) {
         dropzone.current.enable();
 
-        dropzone.current.options = Object.assign({},
+        dropzone.current.options = Object.assign(
+          {},
           getDefaultOptions(),
           dropzone.current.options,
-          props.options
+          props.options,
         );
       }
     }
@@ -124,34 +123,46 @@ const AssetDropzone = (_props) => {
       complete: handleUploadComplete,
 
       // The text used before any files are dropped
-      dictDefaultMessage: i18n._t('AssetAdmin.DROPZONE_DEFAULT_MESSAGE', 'Drop files here to upload'),
+      dictDefaultMessage: i18n._t(
+        'AssetAdmin.DROPZONE_DEFAULT_MESSAGE',
+        'Drop files here to upload',
+      ),
 
       // The text that replaces the default message text it the browser is not supported
       dictFallbackMessage: i18n._t(
         'AssetAdmin.DROPZONE_FALLBACK_MESSAGE',
-        'Your browser does not support drag\'n\'drop file uploads.'
+        "Your browser does not support drag'n'drop file uploads.",
       ),
 
       // The text that will be added before the fallback form
       // If null, no text will be added at all.
       dictFallbackText: i18n._t(
         'AssetAdmin.DROPZONE_FALLBACK_TEXT',
-        'Please use the fallback form below to upload your files like in the olden days.'
+        'Please use the fallback form below to upload your files like in the olden days.',
       ),
 
       // If the file doesn't match the file type.
-      dictInvalidFileType: i18n._t('AssetAdmin.DROPZONE_INVALID_FILE_TYPE', 'You can\'t upload files of this type.'),
+      dictInvalidFileType: i18n._t(
+        'AssetAdmin.DROPZONE_INVALID_FILE_TYPE',
+        "You can't upload files of this type.",
+      ),
 
       // If the server response was invalid.
-      dictResponseError: i18n._t('AssetAdmin.DROPZONE_RESPONSE_ERROR', 'Server responded with an error.'),
+      dictResponseError: i18n._t(
+        'AssetAdmin.DROPZONE_RESPONSE_ERROR',
+        'Server responded with an error.',
+      ),
 
       // If used, the text to be used for the cancel upload link.
-      dictCancelUpload: i18n._t('AssetAdmin.DROPZONE_CANCEL_UPLOAD', 'Cancel upload'),
+      dictCancelUpload: i18n._t(
+        'AssetAdmin.DROPZONE_CANCEL_UPLOAD',
+        'Cancel upload',
+      ),
 
       // If used, the text to be used for confirmation when cancelling upload.
       dictCancelUploadConfirmation: i18n._t(
         'AssetAdmin.DROPZONE_CANCEL_UPLOAD_CONFIRMATION',
-        'Are you sure you want to cancel this upload?'
+        'Are you sure you want to cancel this upload?',
       ),
 
       // If used, the text to be used to remove a file.
@@ -159,7 +170,10 @@ const AssetDropzone = (_props) => {
 
       // Displayed when the maxFiles have been exceeded
       // You can use {{maxFiles}} here, which will be replaced by the option.
-      dictMaxFilesExceeded: i18n._t('AssetAdmin.DROPZONE_MAX_FILES_EXCEEDED', 'You can not upload any more files.'),
+      dictMaxFilesExceeded: i18n._t(
+        'AssetAdmin.DROPZONE_MAX_FILES_EXCEEDED',
+        'You can not upload any more files.',
+      ),
 
       // When a file upload fails.
       error: handleError,
@@ -196,27 +210,28 @@ const AssetDropzone = (_props) => {
    */
   const getFileCategory = (fileType) => fileType.split('/')[0];
 
-  const getLoadPreview = (file) => new Promise((resolve) => {
-    const reader = new FileReader();
+  const getLoadPreview = (file) =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
 
-    reader.onload = (event) => {
-      // If the user uploads multiple large images, we could run into memory issues
-      // by simply using the `event.target.result` data URI as the thumbnail image.
-      //
-      // To get avoid this we're creating a canvas, using the dropzone thumbnail dimensions,
-      // and using the canvas data URI as the thumbnail image instead.
+      reader.onload = (event) => {
+        // If the user uploads multiple large images, we could run into memory issues
+        // by simply using the `event.target.result` data URI as the thumbnail image.
+        //
+        // To get avoid this we're creating a canvas, using the dropzone thumbnail dimensions,
+        // and using the canvas data URI as the thumbnail image instead.
 
-      if (getFileCategory(file.type) === 'image') {
-        const img = new Image();
+        if (getFileCategory(file.type) === 'image') {
+          const img = new Image();
 
-        resolve(loadImage(img, event.target.result));
-      } else {
-        resolve({});
-      }
-    };
+          resolve(loadImage(img, event.target.result));
+        } else {
+          resolve({});
+        }
+      };
 
-    reader.readAsDataURL(file);
-  });
+      reader.readAsDataURL(file);
+    });
 
   /**
    * JS Synonym for File::setName()
@@ -224,9 +239,8 @@ const AssetDropzone = (_props) => {
    * @param {String} filename
    * @returns {String}
    */
-  const getFileTitle = (filename) => filename
-    .replace(/[.][^.]+$/, '')
-    .replace(/-_/, ' ');
+  const getFileTitle = (filename) =>
+    filename.replace(/[.][^.]+$/, '').replace(/-_/, ' ');
 
   /**
    * Set the text displayed when a user tries to remove a file.
@@ -378,18 +392,25 @@ const AssetDropzone = (_props) => {
    */
   const handleAccept = (file, done) => {
     // check with parent if there are other forms of validation to be done
-    if (typeof propsRef.current.canFileUpload === 'function' && !propsRef.current.canFileUpload(file)) {
-      return done(i18n._t(
-        'AssetAdmin.DROPZONE_CANNOT_UPLOAD',
-        'Uploading not permitted.'
-      ));
+    if (
+      typeof propsRef.current.canFileUpload === 'function' &&
+      !propsRef.current.canFileUpload(file)
+    ) {
+      return done(
+        i18n._t(
+          'AssetAdmin.DROPZONE_CANNOT_UPLOAD',
+          'Uploading not permitted.',
+        ),
+      );
     }
 
     if (!propsRef.current.canUpload) {
-      return done(i18n._t(
-        'AssetAdmin.DROPZONE_CANNOT_UPLOAD',
-        'Uploading not permitted.'
-      ));
+      return done(
+        i18n._t(
+          'AssetAdmin.DROPZONE_CANNOT_UPLOAD',
+          'Uploading not permitted.',
+        ),
+      );
     }
 
     return done();
@@ -446,44 +467,47 @@ const AssetDropzone = (_props) => {
    * @param newSource (string)
    * @returns {Promise}
    */
-  const loadImage = (img, newSource) => new Promise((resolve) => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+  const loadImage = (img, newSource) =>
+    new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
 
-    // eslint-disable-next-line no-param-reassign
-    img.onload = () => {
-      // two times for retina
-      const previewWidth = propsRef.current.preview.width * 2;
-      const previewHeight = propsRef.current.preview.height * 2;
-      const ratio = img.naturalWidth / img.naturalHeight;
+      // eslint-disable-next-line no-param-reassign
+      img.onload = () => {
+        // two times for retina
+        const previewWidth = propsRef.current.preview.width * 2;
+        const previewHeight = propsRef.current.preview.height * 2;
+        const ratio = img.naturalWidth / img.naturalHeight;
 
-      if (img.naturalWidth < previewWidth
-        || img.naturalHeight < previewHeight) {
-        // image is smaller than preview, do not need to scale it down
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-      } else if (ratio < 1) {
-        // width is less than height, so use width as smallest value
-        canvas.width = previewWidth;
-        canvas.height = previewWidth / ratio;
-      } else {
-        // height is less than width, so use height as smallest value
-        canvas.width = previewHeight * ratio;
-        canvas.height = previewHeight;
-      }
+        if (
+          img.naturalWidth < previewWidth ||
+          img.naturalHeight < previewHeight
+        ) {
+          // image is smaller than preview, do not need to scale it down
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+        } else if (ratio < 1) {
+          // width is less than height, so use width as smallest value
+          canvas.width = previewWidth;
+          canvas.height = previewWidth / ratio;
+        } else {
+          // height is less than width, so use height as smallest value
+          canvas.width = previewHeight * ratio;
+          canvas.height = previewHeight;
+        }
 
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const thumbnailURL = canvas.toDataURL('image/png');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const thumbnailURL = canvas.toDataURL('image/png');
 
-      resolve({
-        width: img.naturalWidth,
-        height: img.naturalHeight,
-        thumbnailURL,
-      });
-    };
-    // eslint-disable-next-line no-param-reassign
-    img.src = newSource;
-  });
+        resolve({
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          thumbnailURL,
+        });
+      };
+      // eslint-disable-next-line no-param-reassign
+      img.src = newSource;
+    });
 
   /**
    * Event handler for failed uploads.
@@ -540,12 +564,12 @@ const AssetDropzone = (_props) => {
 
   return (
     <div className={className.join(' ')} ref={dropzoneRef}>
-      {props.uploadButton &&
-      <button {...buttonProps}>
-        <span className="font-icon-upload" aria-hidden="true" />
-        {i18n._t('AssetAdmin.DROPZONE_UPLOAD')}
-      </button>
-      }
+      {props.uploadButton && (
+        <button {...buttonProps}>
+          <span className="font-icon-upload" aria-hidden="true" />
+          {i18n._t('AssetAdmin.DROPZONE_UPLOAD')}
+        </button>
+      )}
       {props.children}
     </div>
   );

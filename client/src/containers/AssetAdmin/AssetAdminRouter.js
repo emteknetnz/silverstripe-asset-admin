@@ -12,7 +12,9 @@ import PropTypes from 'prop-types';
 
 const sectionConfigKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
 
-const actions = Object.keys(CONSTANTS.ACTIONS).map((key) => CONSTANTS.ACTIONS[key]);
+const actions = Object.keys(CONSTANTS.ACTIONS).map(
+  (key) => CONSTANTS.ACTIONS[key],
+);
 
 /**
  * Build URL from raw components
@@ -31,7 +33,10 @@ function buildUrl({ base, folderId, fileId, query, action }) {
 
   let url = null;
   if (fileId) {
-    url = joinUrlPaths(base, `show/${folderId}/${CONSTANTS.ACTIONS.EDIT_FILE}/${fileId}`);
+    url = joinUrlPaths(
+      base,
+      `show/${folderId}/${CONSTANTS.ACTIONS.EDIT_FILE}/${fileId}`,
+    );
   } else if (folderId) {
     url = joinUrlPaths(base, `show/${folderId}`);
   } else {
@@ -74,7 +79,12 @@ const AssetAdminRouter = ({
    * @param {String} action
    * @returns {String}
    */
-  const getUrl = (folderId = 0, fileId = null, query = {}, action = CONSTANTS.ACTIONS.EDIT_FILE) => {
+  const getUrl = (
+    folderId = 0,
+    fileId = null,
+    query = {},
+    action = CONSTANTS.ACTIONS.EDIT_FILE,
+  ) => {
     const newFolderId = parseInt(folderId || 0, 10);
     const newFileId = parseInt(fileId || 0, 10);
 
@@ -159,13 +169,10 @@ const AssetAdminRouter = ({
   const handleResetDetails = (folderId, fileId, query) => {
     const currentPathname = getUrl(folderId, fileId, query);
     const clearPathname = getUrl(folderId, null, query);
-    router.navigate(
-      clearPathname,
-      {
-        replace: true,
-        state: { reset: true, resetPath: currentPathname }
-      }
-    );
+    router.navigate(clearPathname, {
+      replace: true,
+      state: { reset: true, resetPath: currentPathname },
+    });
   };
 
   /**
@@ -189,28 +196,26 @@ const AssetAdminRouter = ({
   // If rendering during a details reset, navigate back to the appropriate location
   const locationState = router.location.state;
   if (locationState && locationState && locationState.reset) {
-    return (
-      <Navigate to={locationState.resetPath} replace />
-    );
+    return <Navigate to={locationState.resetPath} replace />;
   }
   // If there's no section config we have nothing to render
   if (!sectionConfig) {
     return null;
   }
   // Render the asset admin
-  return (
-    <AssetAdminComponent {...getSectionProps()} />
-  );
+  return <AssetAdminComponent {...getSectionProps()} />;
 };
 
 AssetAdminRouter.propTypes = {
   sectionConfig: configShape,
   router: routerPropTypes,
-  AssetAdminComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
+  AssetAdminComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };
 
 function mapStateToProps(state) {
-  const sectionConfig = state.config.sections.find((section) => section.name === sectionConfigKey);
+  const sectionConfig = state.config.sections.find(
+    (section) => section.name === sectionConfigKey,
+  );
 
   return {
     sectionConfig,

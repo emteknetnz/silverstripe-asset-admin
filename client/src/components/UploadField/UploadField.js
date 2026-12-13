@@ -36,7 +36,7 @@ const UploadField = (_props) => {
   const defaultProps = {
     value: { Files: [] },
     className: '',
-    getItemProps: itemProps => itemProps,
+    getItemProps: (itemProps) => itemProps,
   };
   const props = {
     ...defaultProps,
@@ -81,7 +81,9 @@ const UploadField = (_props) => {
       data,
       files,
       value: { Files: value },
-      actions: { uploadField: { setFormSchemaFilesHash, setFiles } }
+      actions: {
+        uploadField: { setFormSchemaFilesHash, setFiles },
+      },
     } = props;
 
     // Propegate redux state changes to redux-from value for this field
@@ -106,26 +108,28 @@ const UploadField = (_props) => {
 
     // If the value updates but there's no files entry for the value then we need to perform a "set
     // files" action... This can happen when the value (stored with redux-form) is updated
-    const { value: { Files: prevValue } } = prevProps;
+    const {
+      value: { Files: prevValue },
+    } = prevProps;
 
     if (
       // If the lengths match
-      value.length === prevValue.length
+      value.length === prevValue.length &&
       // AND there's no difference in the values
-      && value.filter(item => !prevValue.includes(item)).length === 0
+      value.filter((item) => !prevValue.includes(item)).length === 0
     ) {
       // Then nothing to do
       return;
     }
 
     // Now we need to check if the files array that we currently have suits the value
-    const fileIds = files.map(file => file.id);
+    const fileIds = files.map((file) => file.id);
 
     // This is a similar condition to above, just check the files array rather than the previous
     // value
     if (
-      fileIds.length === value.length
-      && fileIds.filter(fileId => !value.includes(fileId)).length === 0
+      fileIds.length === value.length &&
+      fileIds.filter((fileId) => !value.includes(fileId)).length === 0
     ) {
       return;
     }
@@ -145,9 +149,8 @@ const UploadField = (_props) => {
       return null;
     }
 
-    const filesCount = props.files.filter(file =>
-      file.id > 0
-      && (!file.message || file.message.type !== 'error')
+    const filesCount = props.files.filter(
+      (file) => file.id > 0 && (!file.message || file.message.type !== 'error'),
     ).length;
 
     const allowed = Math.max(maxFiles - filesCount, 0);
@@ -188,7 +191,9 @@ const UploadField = (_props) => {
    * @param {Object} xhr
    */
   const handleSending = (file, xhr) => {
-    props.actions.uploadField.updateQueuedFile(props.id, file._queuedId, { xhr });
+    props.actions.uploadField.updateQueuedFile(props.id, file._queuedId, {
+      xhr,
+    });
   };
 
   /**
@@ -198,7 +203,9 @@ const UploadField = (_props) => {
    * @param {Number} progress
    */
   const handleUploadProgress = (file, progress) => {
-    props.actions.uploadField.updateQueuedFile(props.id, file._queuedId, { progress });
+    props.actions.uploadField.updateQueuedFile(props.id, file._queuedId, {
+      progress,
+    });
   };
 
   /**
@@ -220,14 +227,15 @@ const UploadField = (_props) => {
   };
 
   const handleFailedUpload = (file, response) => {
-    const statusCodeMessage = file.xhr && file.xhr.status
-      ? getStatusCodeMessage(file.xhr.status, file.xhr)
-      : '';
+    const statusCodeMessage =
+      file.xhr && file.xhr.status
+        ? getStatusCodeMessage(file.xhr.status, file.xhr)
+        : '';
     props.actions.uploadField.failUpload(
       props.id,
       file._queuedId,
       response,
-      statusCodeMessage
+      statusCodeMessage,
     );
   };
 
@@ -326,7 +334,7 @@ const UploadField = (_props) => {
       handleReplace(event, null, files[0]);
       return;
     }
-    files.forEach(file => {
+    files.forEach((file) => {
       handleAddInsert(event, null, file);
     });
   };
@@ -342,10 +350,7 @@ const UploadField = (_props) => {
     const {
       id,
       actions: {
-        uploadField: {
-          addFile,
-          removeFile,
-        },
+        uploadField: { addFile, removeFile },
       },
     } = props;
 
@@ -364,9 +369,10 @@ const UploadField = (_props) => {
    *
    * @return {Boolean}
    */
-  const canEdit = () => !props.disabled
-    && !props.readOnly
-    && (props.data.canUpload || props.data.canAttach);
+  const canEdit = () =>
+    !props.disabled &&
+    !props.readOnly &&
+    (props.data.canUpload || props.data.canAttach);
 
   /**
    * Check if this field can upload files
@@ -422,9 +428,7 @@ const UploadField = (_props) => {
       if (props.files.length) {
         return null;
       }
-      return (
-        <p>{i18n._t('AssetAdmin.EMPTY', 'No files')}</p>
-      );
+      return <p>{i18n._t('AssetAdmin.EMPTY', 'No files')}</p>;
     }
 
     const securityID = props.securityId;
@@ -438,7 +442,7 @@ const UploadField = (_props) => {
           className="uploadfield__upload-button"
         >
           {i18n._t('AssetAdmin.UPLOADFIELD_UPLOAD_NEW', 'Upload new')}
-        </button>
+        </button>,
       );
     }
     if (canAttach()) {
@@ -446,7 +450,7 @@ const UploadField = (_props) => {
         options.push(
           <span key="uploadjoin" className="uploadfield__join">
             {i18n._t('AssetAdmin.OR', 'or')}
-          </span>
+          </span>,
         );
       }
       options.push(
@@ -457,7 +461,7 @@ const UploadField = (_props) => {
           className="uploadfield__add-button"
         >
           {i18n._t('AssetAdmin.UPLOADFIELD_CHOOSE_EXISTING', 'Choose existing')}
-        </button>
+        </button>,
       );
     }
 
@@ -480,7 +484,10 @@ const UploadField = (_props) => {
       >
         <div className="uploadfield__backdrop" />
         <span className="uploadfield__droptext">
-          <span className="uploadfield__dropicon font-icon-picture" aria-hidden="true"/>
+          <span
+            className="uploadfield__dropicon font-icon-picture"
+            aria-hidden="true"
+          />
           {options}
         </span>
       </AssetDropzone>
@@ -544,7 +551,8 @@ UploadField.propTypes = {
   id: PropTypes.string.isRequired,
   name: PropTypes.string.isRequired,
   onChange: PropTypes.func,
-  value: PropTypes.shape({ // PHP / posted value
+  value: PropTypes.shape({
+    // PHP / posted value
     Files: PropTypes.arrayOf(PropTypes.number),
   }),
   files: PropTypes.arrayOf(fileShape), // Authoritative redux state
@@ -570,13 +578,15 @@ function mapStateToProps(state, ownprops) {
   const id = ownprops.id;
   let files = [];
   let formSchemaFilesHash = null;
-  if (state.assetAdmin
-    && state.assetAdmin.uploadField
-    && state.assetAdmin.uploadField.fields
-    && state.assetAdmin.uploadField.fields[id]
+  if (
+    state.assetAdmin &&
+    state.assetAdmin.uploadField &&
+    state.assetAdmin.uploadField.fields &&
+    state.assetAdmin.uploadField.fields[id]
   ) {
     files = state.assetAdmin.uploadField.fields[id].files || [];
-    formSchemaFilesHash = state.assetAdmin.uploadField.fields[id].formSchemaFilesHash || null;
+    formSchemaFilesHash =
+      state.assetAdmin.uploadField.fields[id].formSchemaFilesHash || null;
   }
   const securityId = state.config.SecurityID;
   return { files, securityId, formSchemaFilesHash };
@@ -586,12 +596,15 @@ function mapDispatchToProps(dispatch) {
   return {
     actions: {
       uploadField: bindActionCreators(uploadFieldActions, dispatch),
-      modal: bindActionCreators(modalActions, dispatch)
+      modal: bindActionCreators(modalActions, dispatch),
     },
   };
 }
 
-const ConnectedUploadField = connect(mapStateToProps, mapDispatchToProps)(UploadField);
+const ConnectedUploadField = connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(UploadField);
 
 export { UploadField as Component, ConnectedUploadField };
 

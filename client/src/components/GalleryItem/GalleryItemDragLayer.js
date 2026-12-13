@@ -7,12 +7,15 @@ function GalleryItemDragLayer(props) {
   const { draggingItems, draggingItemProps } = props;
   const selectionCount = draggingItems.length;
   const shadows = [
-    selectionCount > 1
-      ? <div key="1" className="gallery-item__drag-shadow" />
-      : null,
-    selectionCount > 2
-      ? <div key="2" className="gallery-item__drag-shadow gallery-item__drag-shadow--second" />
-      : null,
+    selectionCount > 1 ? (
+      <div key="1" className="gallery-item__drag-shadow" />
+    ) : null,
+    selectionCount > 2 ? (
+      <div
+        key="2"
+        className="gallery-item__drag-shadow gallery-item__drag-shadow--second"
+      />
+    ) : null,
   ];
 
   return (
@@ -20,11 +23,13 @@ function GalleryItemDragLayer(props) {
       <div className="gallery-item__drag-layer-preview">
         {shadows}
         <GalleryItem {...draggingItemProps} isDragging />
-        {selectionCount > 1 && <Badge
-          className="gallery-item__drag-layer-count"
-          status="info"
-          message={`${selectionCount}`}
-        />}
+        {selectionCount > 1 && (
+          <Badge
+            className="gallery-item__drag-layer-count"
+            status="info"
+            message={`${selectionCount}`}
+          />
+        )}
       </div>
     </div>
   );

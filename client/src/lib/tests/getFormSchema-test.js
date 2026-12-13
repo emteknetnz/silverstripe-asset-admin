@@ -12,7 +12,7 @@ const config = {
     fileEditorLinkForm: { schemaUrl: 'file/link' },
     fileSelectForm: { schemaUrl: 'file/select' },
     fileEditForm: { schemaUrl: 'file/edit' },
-  }
+  },
 };
 
 function expectSchema(actual, schemaUrl, targetId) {
@@ -26,7 +26,7 @@ describe('getFormSchema', () => {
       expectSchema(
         getFormSchema({ config, viewAction: CREATE_FOLDER, folderId: 123 }),
         'folder/create',
-        123
+        123,
       );
     });
   });
@@ -40,26 +40,28 @@ describe('getFormSchema', () => {
       ['default', 'file/edit'],
     ];
 
-    types.forEach(
-      ([type, expectedSchemaUrl]) => {
-        it(type, () => {
-          expectSchema(
-            getFormSchema({ config, viewAction: EDIT_FILE, fileId: 321, type }),
-            expectedSchemaUrl,
-            321
-          );
-        });
-      }
-    );
+    types.forEach(([type, expectedSchemaUrl]) => {
+      it(type, () => {
+        expectSchema(
+          getFormSchema({ config, viewAction: EDIT_FILE, fileId: 321, type }),
+          expectedSchemaUrl,
+          321,
+        );
+      });
+    });
   });
 
   describe('invalid inputs', () => {
     it('bad action', () => {
-      expect(getFormSchema({ config, viewAction: 'nonsense', folderId: 123 })).toMatchObject({});
+      expect(
+        getFormSchema({ config, viewAction: 'nonsense', folderId: 123 }),
+      ).toMatchObject({});
     });
 
     it('file action without fileId', () => {
-      expect(getFormSchema({ config, viewAction: EDIT_FILE, folderId: 123 })).toMatchObject({});
+      expect(
+        getFormSchema({ config, viewAction: EDIT_FILE, folderId: 123 }),
+      ).toMatchObject({});
     });
   });
 });

@@ -17,19 +17,16 @@ const confirmationMessage = (
     let transKey = 'AssetAdmin.BULK_ACTIONS_DELETE_ITEMS_CONFIRM';
     let transDefault = [
       "You're about to delete %s file(s) which may be used in your site's content.",
-      'Carefully check the file usage on the files before deleting the file(s).'
+      'Carefully check the file usage on the files before deleting the file(s).',
     ].join(' ');
     if (filesAreVersioned && archiveFiles) {
       transKey = 'AssetAdmin.BULK_ACTIONS_ARCHIVE_ITEMS_CONFIRM';
       transDefault = [
         "You're about to archive %s file(s) which may be used in your site's content.",
-        'Carefully check the file usage on the files before archiving the file(s).'
+        'Carefully check the file usage on the files before archiving the file(s).',
       ].join(' ');
     }
-    return i18n.sprintf(
-      i18n._t(transKey, transDefault),
-      fileCount
-    );
+    return i18n.sprintf(i18n._t(transKey, transDefault), fileCount);
   } else if (topLevelFolderCount === 1) {
     let transKey = 'AssetAdmin.BULK_ACTIONS_DELETE_FOLDER_CONFIRM';
     let transDefault = 'Are you sure you want to delete this folder?';
@@ -59,12 +56,14 @@ const BulkDeleteMessage = ({
   archiveFiles,
 }) => {
   let transKey = 'AssetAdmin.BULK_ACTIONS_DELETE_WARNING';
-  let transDefault = 'Ensure files are removed from content areas prior to deleting them, otherwise they will '
-    + 'appear as broken links.';
+  let transDefault =
+    'Ensure files are removed from content areas prior to deleting them, otherwise they will ' +
+    'appear as broken links.';
   if (filesAreVersioned && archiveFiles) {
     transKey = 'AssetAdmin.BULK_ACTIONS_ARCHIVE_WARNING';
-    transDefault = 'Ensure files are removed from content areas prior to archiving them, otherwise they will '
-      + 'appear as broken links.';
+    transDefault =
+      'Ensure files are removed from content areas prior to archiving them, otherwise they will ' +
+      'appear as broken links.';
   }
   const message = confirmationMessage(
     topLevelFolderCount,
@@ -76,8 +75,9 @@ const BulkDeleteMessage = ({
   return (
     <>
       <p>{message}</p>
-      {(topLevelFileCount + descendantFileCount > 0) &&
-      <p>{i18n._t(transKey, transDefault)}</p>}
+      {topLevelFileCount + descendantFileCount > 0 && (
+        <p>{i18n._t(transKey, transDefault)}</p>
+      )}
     </>
   );
 };

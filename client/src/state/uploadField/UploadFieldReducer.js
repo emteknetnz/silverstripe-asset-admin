@@ -28,15 +28,12 @@ function uploadFieldReducer(state = initialState, action) {
     case ACTION_TYPES.UPLOADFIELD_ADD_FILE:
       return reduceField((field) => {
         // don't re-add
-        if (field.files.find(file => file.id === action.payload.file.id)) {
+        if (field.files.find((file) => file.id === action.payload.file.id)) {
           return field;
         }
         return {
           ...field,
-          files: [
-            ...field.files,
-            { ...fileStructure, ...action.payload.file },
-          ],
+          files: [...field.files, { ...fileStructure, ...action.payload.file }],
         };
       });
 
@@ -58,11 +55,15 @@ function uploadFieldReducer(state = initialState, action) {
 
     case ACTION_TYPES.UPLOADFIELD_REMOVE_FILE:
       return reduceField((field) => ({
-        files: field.files.filter((file) => !(
-          // Identify file either by queuedId or via record ID
-          (action.payload.file.queuedId && (file.queuedId === action.payload.file.queuedId))
-          || (action.payload.file.id && (file.id === action.payload.file.id))
-        )),
+        files: field.files.filter(
+          (file) =>
+            !(
+              // Identify file either by queuedId or via record ID
+              (action.payload.file.queuedId &&
+                file.queuedId === action.payload.file.queuedId) ||
+              (action.payload.file.id && file.id === action.payload.file.id)
+            ),
+        ),
       }));
 
     case ACTION_TYPES.UPLOADFIELD_UPLOAD_SUCCESS:

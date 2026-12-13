@@ -35,9 +35,7 @@ describe('queuedFilesReducer', () => {
 
     it('should remove successful uploads from the queue', () => {
       const initialState = {
-        items: [
-          fileSuccess,
-        ],
+        items: [fileSuccess],
       };
 
       const nextState = queuedFilesReducer(initialState, action);
@@ -47,10 +45,7 @@ describe('queuedFilesReducer', () => {
 
     it('should not remove pending uploads from the queue', () => {
       const initialState = {
-        items: [
-          fileSuccess,
-          filePending,
-        ],
+        items: [fileSuccess, filePending],
       };
 
       const nextState = queuedFilesReducer(initialState, action);
@@ -61,10 +56,7 @@ describe('queuedFilesReducer', () => {
 
     it('should not remove failed uploads from the queue', () => {
       const initialState = {
-        items: [
-          fileSuccess,
-          fileFailed,
-        ],
+        items: [fileSuccess, fileFailed],
       };
 
       const nextState = queuedFilesReducer(initialState, action);
@@ -77,10 +69,12 @@ describe('queuedFilesReducer', () => {
   describe('FAIL_UPLOAD', () => {
     const type = 'FAIL_UPLOAD';
     const initialState = {
-      items: [{
-        filename: 'unclepaul.png',
-        size: 123,
-      }],
+      items: [
+        {
+          filename: 'unclepaul.png',
+          size: 123,
+        },
+      ],
     };
 
     it('should set an error message', () => {

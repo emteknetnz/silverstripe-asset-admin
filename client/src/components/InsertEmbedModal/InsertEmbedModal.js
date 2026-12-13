@@ -21,7 +21,7 @@ const InsertEmbedModal = (_props) => {
     schemaUrl,
     targetUrl,
     onLoadingError,
-    FormBuilderModalComponent = FormBuilderModal
+    FormBuilderModalComponent = FormBuilderModal,
   } = _props;
 
   // Create a props object to pass to FormBuilderModal
@@ -41,11 +41,11 @@ const InsertEmbedModal = (_props) => {
   };
 
   /**
-    * Compares the current properties with received properties and determines if overrides need to be
-    * cleared or added.
-    *
-    * @param {object} obj
-    */
+   * Compares the current properties with received properties and determines if overrides need to be
+   * cleared or added.
+   *
+   * @param {object} obj
+   */
   const setOverrides = (obj) => {
     if (schemaUrl !== obj.schemaUrl) {
       clearOverrides();
@@ -78,12 +78,12 @@ const InsertEmbedModal = (_props) => {
   };
 
   /**
-    * Capture submission in the form and stop the default submit behaviour
-    *
-    * @param data
-    * @param action
-    * @returns {Promise}
-    */
+   * Capture submission in the form and stop the default submit behaviour
+   *
+   * @param data
+   * @param action
+   * @returns {Promise}
+   */
   const handleSubmit = (data, action) => {
     switch (action) {
       case 'action_addmedia': {
@@ -107,10 +107,10 @@ const InsertEmbedModal = (_props) => {
   };
 
   /**
-    * Generates the properties for the modal
-    *
-    * @returns {object}
-    */
+   * Generates the properties for the modal
+   *
+   * @returns {object}
+   */
   const getModalProps = () => {
     const modalProps = Object.assign(
       {
@@ -125,10 +125,10 @@ const InsertEmbedModal = (_props) => {
         className: `insert-embed-modal ${className}`,
         size: 'lg',
         onClosed,
-        title: ((targetUrl)
+        title: targetUrl
           ? i18n._t('AssetAdmin.EditTitle', 'Media from the web')
-          : i18n._t('AssetAdmin.CreateTitle', 'Insert new media from the web')),
-      }
+          : i18n._t('AssetAdmin.CreateTitle', 'Insert new media from the web'),
+      },
     );
     delete modalProps.sectionConfig;
     delete modalProps.onInsert;
@@ -174,17 +174,24 @@ InsertEmbedModal.propTypes = {
   schemaUrl: PropTypes.string.isRequired,
   targetUrl: PropTypes.string,
   onLoadingError: PropTypes.func,
-  FormBuilderModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
+  FormBuilderModalComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
 };
 
 function mapStateToProps(state, ownProps) {
-  const sectionConfig = state.config.sections.find((section) => section.name === sectionConfigKey);
+  const sectionConfig = state.config.sections.find(
+    (section) => section.name === sectionConfigKey,
+  );
 
   // get the schemaUrl to use as a key for overrides
   const targetUrl = ownProps.fileAttributes ? ownProps.fileAttributes.Url : '';
   const baseEditUrl = sectionConfig.form.remoteEditForm.schemaUrl;
 
-  const editUrl = targetUrl && joinUrlPaths(baseEditUrl, `/?embedurl=${encodeURIComponent(targetUrl)}`);
+  const editUrl =
+    targetUrl &&
+    joinUrlPaths(baseEditUrl, `/?embedurl=${encodeURIComponent(targetUrl)}`);
   const createUrl = sectionConfig.form.remoteCreateForm.schemaUrl;
 
   const schemaUrl = editUrl || createUrl;

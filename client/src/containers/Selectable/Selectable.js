@@ -1,4 +1,7 @@
-import { boxesIntersect, useSelectionContainer } from '@air/react-drag-to-select';
+import {
+  boxesIntersect,
+  useSelectionContainer,
+} from '@air/react-drag-to-select';
 import React, { useState, useRef } from 'react';
 import PropTypes from 'prop-types';
 
@@ -76,9 +79,10 @@ function Selectable(props) {
       // This needs to called on selection start to update the selectable items
       // in case items have been added or removed, or the viewport
       // has been resized
-      selectableItems.current = itemContainerRef.current.querySelectorAll('.gallery-item');
+      selectableItems.current =
+        itemContainerRef.current.querySelectorAll('.gallery-item');
       selectableItemCoords.current = [];
-      Array.from(selectableItems.current).forEach(item => {
+      Array.from(selectableItems.current).forEach((item) => {
         const { left, top, width, height } = item.getBoundingClientRect();
         selectableItemCoords.current.push({ left, top, width, height, item });
       });
@@ -94,7 +98,8 @@ function Selectable(props) {
       const scrollAwareBoxCoords = {
         ...boxCoords,
         top: boxCoords.top - offset.current.y + scrollableRef.current.scrollTop,
-        left: boxCoords.left - offset.current.x + scrollableRef.current.scrollLeft,
+        left:
+          boxCoords.left - offset.current.x + scrollableRef.current.scrollLeft,
       };
       const selectedIndexes = [];
       selectableItemCoords.current.forEach((itemCoords, index) => {
@@ -164,21 +169,20 @@ function Selectable(props) {
     position: 'relative',
     height: '100%',
   };
-  return <div
-    onMouseDown={(evt) => handleMouseDown(evt)}
-    ref={scrollableRef}
-    style={{ ...scrollableStyle }}
-  >
-    <div style={{ height: '100%' }}>
-      <DragSelection />
-      <div
-        ref={itemContainerRef}
-        style={{ height: '100%' }}
-      >
-        { props.children }
+  return (
+    <div
+      onMouseDown={(evt) => handleMouseDown(evt)}
+      ref={scrollableRef}
+      style={{ ...scrollableStyle }}
+    >
+      <div style={{ height: '100%' }}>
+        <DragSelection />
+        <div ref={itemContainerRef} style={{ height: '100%' }}>
+          {props.children}
+        </div>
       </div>
     </div>
-  </div>;
+  );
 }
 
 Selectable.propTypes = {

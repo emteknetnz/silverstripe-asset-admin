@@ -35,7 +35,7 @@ function makeProps(obj = {}) {
       imageLoad: () => null,
     },
     loadState: IMAGE_STATUS.DISABLED,
-    ...obj
+    ...obj,
   };
 }
 
@@ -43,18 +43,19 @@ test('GalleryItem handleCancelUpload() should call onRemoveErroredUpload when th
   const onRemoveErroredUpload = jest.fn();
   const onCancelUpload = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        message: {
-          type: 'error'
+    <GalleryItem
+      {...makeProps({
+        item: {
+          message: {
+            type: 'error',
+          },
+          queuedId: 1,
+          id: 0,
         },
-        queuedId: 1,
-        id: 0
-      },
-      onRemoveErroredUpload,
-      onCancelUpload
-    })}
-    />
+        onRemoveErroredUpload,
+        onCancelUpload,
+      })}
+    />,
   );
   const label = container.querySelector('.gallery-item__checkbox-label');
   fireEvent.click(label);
@@ -66,18 +67,19 @@ test('GalleryItem handleCancelUpload() should call onCancelUpload when there was
   const onRemoveErroredUpload = jest.fn();
   const onCancelUpload = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        message: {
-          type: 'not-an-error'
+    <GalleryItem
+      {...makeProps({
+        item: {
+          message: {
+            type: 'not-an-error',
+          },
+          queuedId: 1,
+          id: 0,
         },
-        queuedId: 1,
-        id: 0
-      },
-      onRemoveErroredUpload,
-      onCancelUpload
-    })}
-    />
+        onRemoveErroredUpload,
+        onCancelUpload,
+      })}
+    />,
   );
   const label = container.querySelector('.gallery-item__checkbox-label');
   fireEvent.click(label);
@@ -88,10 +90,11 @@ test('GalleryItem handleCancelUpload() should call onCancelUpload when there was
 test('GalleryItem handleActive() should call props.onActivate', () => {
   const onActivate = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onActivate
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onActivate,
+      })}
+    />,
   );
   fireEvent.click(container.querySelector('.gallery-item'));
   expect(onActivate).toHaveBeenCalled();
@@ -100,15 +103,16 @@ test('GalleryItem handleActive() should call props.onActivate', () => {
 test('GalleryItem handleSelect() should call props.onSelect', () => {
   const onSelect = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        id: 1,
-        canEdit: true
-      },
-      selectable: true,
-      onSelect
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          id: 1,
+          canEdit: true,
+        },
+        selectable: true,
+        onSelect,
+      })}
+    />,
   );
   const label = container.querySelector('.gallery-item__checkbox-label');
   fireEvent.click(label);
@@ -117,15 +121,16 @@ test('GalleryItem handleSelect() should call props.onSelect', () => {
 
 test('GalleryItem getThumbnailStyles() should return backgroundImage with the correct url if the item is a thumbnail', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image',
-        url: 'myUrl',
-        thumbnail: 'myThumbnailUrl',
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+          url: 'myUrl',
+          thumbnail: 'myThumbnailUrl',
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.style.backgroundImage).toBe('url(myThumbnailUrl)');
@@ -134,16 +139,17 @@ test('GalleryItem getThumbnailStyles() should return backgroundImage with the co
 
 test('GalleryItem getThumbnailStyles() should return backgroundImage with the correct url with vid if the item is a thumbnail has a version', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image',
-        url: 'myUrl',
-        thumbnail: 'myThumbnailUrl',
-        version: 123
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+          url: 'myUrl',
+          thumbnail: 'myThumbnailUrl',
+          version: 123,
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.style.backgroundImage).toBe('url(myThumbnailUrl?vid=123)');
@@ -152,17 +158,18 @@ test('GalleryItem getThumbnailStyles() should return backgroundImage with the co
 
 test('GalleryItem getThumbnailStyles() should return backgroundImage with the correct url without vid when cache busting is off', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      bustCache: false,
-      item: {
-        ...makeProps().item,
-        category: 'image',
-        url: 'myUrl',
-        thumbnail: 'myThumbnailUrl',
-        version: 123,
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        bustCache: false,
+        item: {
+          ...makeProps().item,
+          category: 'image',
+          url: 'myUrl',
+          thumbnail: 'myThumbnailUrl',
+          version: 123,
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.style.backgroundImage).toBe('url(myThumbnailUrl)');
@@ -171,33 +178,37 @@ test('GalleryItem getThumbnailStyles() should return backgroundImage with the co
 
 test('GalleryItem getThumbnailStyles() should return backgroundImage with the correct data-url when thumbnail is included in json response', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image',
-        url: 'myUrl',
-        thumbnail: 'data:image/jpeg;base64,0000',
-        version: 123
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+          url: 'myUrl',
+          thumbnail: 'data:image/jpeg;base64,0000',
+          version: 123,
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
-  expect(thumbnail.style.backgroundImage).toBe('url(data:image/jpeg;base64,0000)');
+  expect(thumbnail.style.backgroundImage).toBe(
+    'url(data:image/jpeg;base64,0000)',
+  );
   expect(thumbnail.classList).toContain('gallery-item__thumbnail--small');
 });
 
 test('GalleryItem getThumbnailStyles() should not return backgroundImage with no thumbnail can be found', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image',
-        url: 'myUrl',
-        thumbnail: '',
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+          url: 'myUrl',
+          thumbnail: '',
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.style.backgroundImage).toBe('');
@@ -206,16 +217,17 @@ test('GalleryItem getThumbnailStyles() should not return backgroundImage with no
 
 test('GalleryItem getThumbnailStyles() should not return backgroundImage if thumbnail failed to load', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      loadState: IMAGE_STATUS.FAILED,
-      item: {
-        ...makeProps().item,
-        category: 'image',
-        url: 'myUrl',
-        thumbnail: 'myThumbnailUrl',
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        loadState: IMAGE_STATUS.FAILED,
+        item: {
+          ...makeProps().item,
+          category: 'image',
+          url: 'myUrl',
+          thumbnail: 'myThumbnailUrl',
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.style.backgroundImage).toBe('');
@@ -225,102 +237,115 @@ test('GalleryItem getThumbnailStyles() should not return backgroundImage if thum
 
 test('GalleryItem getThumbnailStyles() should return an empty object if the item is not an image', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'notAnImage',
-        url: 'myUrl',
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'notAnImage',
+          url: 'myUrl',
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.style.backgroundImage).toBe('');
 });
 
 test('GalleryItem getThumbnailClassNames() should return small classes if the image is smaller than a thumbnail', () => {
-  const { container } = render(
-    <GalleryItem {...makeProps()}/>
-  );
+  const { container } = render(<GalleryItem {...makeProps()} />);
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.classList).toContain('gallery-item__thumbnail--small');
 });
 
 test('GalleryItem getThumbnailClassNames() should not return small classes if the image is larger than a thumbnail', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        width: 1000,
-        height: 1000
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          width: 1000,
+          height: 1000,
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.classList).not.toContain('gallery-item__thumbnail--small');
 });
 
-test('GalleryItem getItemClassNames() should return the file\'s category', () => {
+test("GalleryItem getItemClassNames() should return the file's category", () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image'
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+        },
+      })}
+    />,
   );
-  expect(container.querySelector('.gallery-item').classList).toContain('gallery-item--image');
+  expect(container.querySelector('.gallery-item').classList).toContain(
+    'gallery-item--image',
+  );
 });
 
 test('GalleryItem getItemClassNames() should return selected if the selected prop is true', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      selectable: true,
-      item: {
-        ...makeProps().item,
-        selected: true
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        selectable: true,
+        item: {
+          ...makeProps().item,
+          selected: true,
+        },
+      })}
+    />,
   );
-  expect(container.querySelector('.gallery-item').classList).toContain('gallery-item--selected');
+  expect(container.querySelector('.gallery-item').classList).toContain(
+    'gallery-item--selected',
+  );
 });
 
 test('GalleryItem getItemClassNames() should return not selected if the selected prop is true but not selectable', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      selectable: false,
-      item: {
-        ...makeProps().item,
-        selected: true
-      },
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        selectable: false,
+        item: {
+          ...makeProps().item,
+          selected: true,
+        },
+      })}
+    />,
   );
-  expect(container.querySelector('.gallery-item').classList).not.toContain('gallery-item--selected');
+  expect(container.querySelector('.gallery-item').classList).not.toContain(
+    'gallery-item--selected',
+  );
 });
 
 test('GalleryItem getItemClassNames() should return a "dropping" class when the item is marked as hovered over with an item drop', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      isDropping: true
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        isDropping: true,
+      })}
+    />,
   );
-  expect(container.querySelector('.gallery-item').classList).toContain('gallery-item--dropping');
+  expect(container.querySelector('.gallery-item').classList).toContain(
+    'gallery-item--dropping',
+  );
 });
 
 test('GalleryItem handleKeyDown() should trigger onSelect when the space key is pressed', () => {
   const onSelect = jest.fn();
   const onActivate = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: ' ' });
@@ -332,11 +357,12 @@ test('GalleryItem handleKeyDown() should trigger onActivate when the enter key i
   const onSelect = jest.fn();
   const onActivate = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: 'Enter' });
@@ -349,12 +375,13 @@ test('GalleryItem handleKeyDown() should trigger onNavigateKeyDown prop when the
   const onActivate = jest.fn();
   const onNavigateKeyDown = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate,
-      onNavigateKeyDown
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+        onNavigateKeyDown,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: 'ArrowLeft' });
@@ -368,12 +395,13 @@ test('GalleryItem handleKeyDown() should trigger onNavigateKeyDown prop when the
   const onActivate = jest.fn();
   const onNavigateKeyDown = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate,
-      onNavigateKeyDown
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+        onNavigateKeyDown,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: 'ArrowRight' });
@@ -387,12 +415,13 @@ test('GalleryItem handleKeyDown() should trigger onNavigateKeyDown prop when the
   const onActivate = jest.fn();
   const onNavigateKeyDown = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate,
-      onNavigateKeyDown
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+        onNavigateKeyDown,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: 'ArrowUp' });
@@ -406,12 +435,13 @@ test('GalleryItem handleKeyDown() should trigger onNavigateKeyDown prop when the
   const onActivate = jest.fn();
   const onNavigateKeyDown = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate,
-      onNavigateKeyDown
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+        onNavigateKeyDown,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: 'ArrowDown' });
@@ -425,12 +455,13 @@ test('GalleryItem handleKeyDown() should trigger onNavigateKeyDown prop when the
   const onActivate = jest.fn();
   const onNavigateKeyDown = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate,
-      onNavigateKeyDown
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+        onNavigateKeyDown,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: 'Home' });
@@ -444,12 +475,13 @@ test('GalleryItem handleKeyDown() should trigger onNavigateKeyDown prop when the
   const onActivate = jest.fn();
   const onNavigateKeyDown = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      onSelect,
-      onActivate,
-      onNavigateKeyDown
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        onSelect,
+        onActivate,
+        onNavigateKeyDown,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   fireEvent.keyDown(item, { key: 'End' });
@@ -460,16 +492,17 @@ test('GalleryItem handleKeyDown() should trigger onNavigateKeyDown prop when the
 
 test('GalleryItem should render error message when item has an error', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        message: {
-          type: 'error',
-          value: 'Upload failed'
-        }
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          message: {
+            type: 'error',
+            value: 'Upload failed',
+          },
+        },
+      })}
+    />,
   );
   const errorMessage = container.querySelector('.gallery-item__error-message');
   expect(errorMessage).not.toBeNull();
@@ -477,23 +510,22 @@ test('GalleryItem should render error message when item has an error', () => {
 });
 
 test('GalleryItem should not render error message when item has no error', () => {
-  const { container } = render(
-    <GalleryItem {...makeProps()}/>
-  );
+  const { container } = render(<GalleryItem {...makeProps()} />);
   const errorMessage = container.querySelector('.gallery-item__error-message');
   expect(errorMessage).toBeNull();
 });
 
 test('GalleryItem should display file missing error when file does not exist but is saved', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        exists: false,
-        id: 1
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          exists: false,
+          id: 1,
+        },
+      })}
+    />,
   );
   const errorMessage = container.querySelector('.gallery-item__error-message');
   expect(errorMessage).not.toBeNull();
@@ -502,15 +534,16 @@ test('GalleryItem should display file missing error when file does not exist but
 
 test('GalleryItem should render progress bar when uploading', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        queuedId: 1,
-        id: 0,
-        progress: 50
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          queuedId: 1,
+          id: 0,
+          progress: 50,
+        },
+      })}
+    />,
   );
   const progressBar = container.querySelector('.gallery-item__progress-bar');
   expect(progressBar).not.toBeNull();
@@ -519,15 +552,16 @@ test('GalleryItem should render progress bar when uploading', () => {
 
 test('GalleryItem should not render progress bar when upload is complete', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        queuedId: 1,
-        id: 1,
-        progress: 100
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          queuedId: 1,
+          id: 1,
+          progress: 100,
+        },
+      })}
+    />,
   );
   const progressBar = container.querySelector('.gallery-item__progress-bar');
   expect(progressBar).toBeNull();
@@ -535,52 +569,59 @@ test('GalleryItem should not render progress bar when upload is complete', () =>
 
 test('GalleryItem should render status flags for draft items', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        draft: true,
-        type: 'file'
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          draft: true,
+          type: 'file',
+        },
+      })}
+    />,
   );
   const statusFlags = container.querySelector('.gallery-item__status-flags');
   expect(statusFlags).not.toBeNull();
   const spans = statusFlags.querySelectorAll('span');
   expect(spans.length).toBeGreaterThan(0);
-  const draftFlag = Array.from(spans).find(span => span.classList.contains('gallery-item--draft'));
+  const draftFlag = Array.from(spans).find((span) =>
+    span.classList.contains('gallery-item--draft'),
+  );
   expect(draftFlag).not.toBeNull();
 });
 
 test('GalleryItem should render status flags for modified items', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        modified: true,
-        type: 'file'
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          modified: true,
+          type: 'file',
+        },
+      })}
+    />,
   );
   const statusFlags = container.querySelector('.gallery-item__status-flags');
   expect(statusFlags).not.toBeNull();
   const spans = statusFlags.querySelectorAll('span');
   expect(spans.length).toBeGreaterThan(0);
-  const modifiedFlag = Array.from(spans).find(span => span.classList.contains('gallery-item--modified'));
+  const modifiedFlag = Array.from(spans).find((span) =>
+    span.classList.contains('gallery-item--modified'),
+  );
   expect(modifiedFlag).not.toBeNull();
 });
 
 test('GalleryItem should not render status flags for folder type', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        draft: true,
-        type: 'folder'
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          draft: true,
+          type: 'folder',
+        },
+      })}
+    />,
   );
   const statusFlags = container.querySelector('.gallery-item__status-flags');
   const draftFlag = statusFlags.querySelector('[key="status-draft"]');
@@ -589,13 +630,14 @@ test('GalleryItem should not render status flags for folder type', () => {
 
 test('GalleryItem should render status icons for restricted access', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        hasRestrictedAccess: true
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          hasRestrictedAccess: true,
+        },
+      })}
+    />,
   );
   const statusIcons = container.querySelector('.gallery-item__status-icons');
   expect(statusIcons).not.toBeNull();
@@ -604,35 +646,35 @@ test('GalleryItem should render status icons for restricted access', () => {
 
 test('GalleryItem should render badge when provided', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      badge: {
-        status: 'warning',
-        message: 'Test badge'
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        badge: {
+          status: 'warning',
+          message: 'Test badge',
+        },
+      })}
+    />,
   );
   const badge = container.querySelector('.gallery-item__badge');
   expect(badge).not.toBeNull();
 });
 
 test('GalleryItem should not render badge when not provided', () => {
-  const { container } = render(
-    <GalleryItem {...makeProps()}/>
-  );
+  const { container } = render(<GalleryItem {...makeProps()} />);
   const badge = container.querySelector('.gallery-item__badge');
   expect(badge).toBeNull();
 });
 
 test('GalleryItem should apply folder class for folder type', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        type: 'folder'
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          type: 'folder',
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.classList).toContain('gallery-item__thumbnail--folder');
@@ -640,14 +682,15 @@ test('GalleryItem should apply folder class for folder type', () => {
 
 test('GalleryItem should apply no-preview class for images without thumbnail', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image',
-        thumbnail: ''
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+          thumbnail: '',
+        },
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.classList).toContain('gallery-item__thumbnail--no-preview');
@@ -655,14 +698,15 @@ test('GalleryItem should apply no-preview class for images without thumbnail', (
 
 test('GalleryItem should apply missing class when file is missing', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        exists: false,
-        id: 1
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          exists: false,
+          id: 1,
+        },
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.classList).toContain('gallery-item--missing');
@@ -670,10 +714,11 @@ test('GalleryItem should apply missing class when file is missing', () => {
 
 test('GalleryItem should apply selectable class when selectable', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      selectable: true
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        selectable: true,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.classList).toContain('gallery-item--selectable');
@@ -681,13 +726,14 @@ test('GalleryItem should apply selectable class when selectable', () => {
 
 test('GalleryItem should apply highlighted class when highlighted', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        highlighted: true
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          highlighted: true,
+        },
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.classList).toContain('gallery-item--highlighted');
@@ -695,15 +741,16 @@ test('GalleryItem should apply highlighted class when highlighted', () => {
 
 test('GalleryItem should apply error class when item has error', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        message: {
-          type: 'error'
-        }
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          message: {
+            type: 'error',
+          },
+        },
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.classList).toContain('gallery-item--error');
@@ -711,10 +758,11 @@ test('GalleryItem should apply error class when item has error', () => {
 
 test('GalleryItem should apply dragging class when dragging', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      isDragging: true
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        isDragging: true,
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.classList).toContain('gallery-item--dragging');
@@ -722,15 +770,16 @@ test('GalleryItem should apply dragging class when dragging', () => {
 
 test('GalleryItem should apply selected class when dragging even if not explicitly selected', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      selectable: true,
-      isDragging: true,
-      item: {
-        ...makeProps().item,
-        selected: false
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        selectable: true,
+        isDragging: true,
+        item: {
+          ...makeProps().item,
+          selected: false,
+        },
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.classList).toContain('gallery-item--selected');
@@ -738,15 +787,16 @@ test('GalleryItem should apply selected class when dragging even if not explicit
 
 test('GalleryItem should apply max-selected class when maxSelected and not selected', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      maxSelected: true,
-      selectable: true,
-      item: {
-        ...makeProps().item,
-        selected: false
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        maxSelected: true,
+        selectable: true,
+        item: {
+          ...makeProps().item,
+          selected: false,
+        },
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.classList).toContain('gallery-item--max-selected');
@@ -754,14 +804,15 @@ test('GalleryItem should apply max-selected class when maxSelected and not selec
 
 test('GalleryItem should disable checkbox when canEdit is false', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      selectable: true,
-      item: {
-        ...makeProps().item,
-        canEdit: false
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        selectable: true,
+        item: {
+          ...makeProps().item,
+          canEdit: false,
+        },
+      })}
+    />,
   );
   const checkbox = container.querySelector('.gallery-item__checkbox');
   expect(checkbox.disabled).toBe(true);
@@ -772,15 +823,16 @@ test('GalleryItem should disable checkbox when canEdit is false', () => {
 test('GalleryItem should not call onActivate if item is not saved', () => {
   const onActivate = jest.fn();
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        id: 0,
-        queuedId: 1
-      },
-      onActivate
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          id: 0,
+          queuedId: 1,
+        },
+        onActivate,
+      })}
+    />,
   );
   fireEvent.click(container.querySelector('.gallery-item'));
   expect(onActivate).not.toHaveBeenCalled();
@@ -788,13 +840,14 @@ test('GalleryItem should not call onActivate if item is not saved', () => {
 
 test('GalleryItem should show overlay for existing files', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        exists: true
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          exists: true,
+        },
+      })}
+    />,
   );
   const overlay = container.querySelector('.gallery-item--overlay');
   expect(overlay).not.toBeNull();
@@ -804,33 +857,35 @@ test('GalleryItem should show overlay for existing files', () => {
 
 test('GalleryItem should not show overlay for uploading files', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        queuedId: 1,
-        id: 0,
-        exists: false
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          queuedId: 1,
+          id: 0,
+          exists: false,
+        },
+      })}
+    />,
   );
   const overlay = container.querySelector('.gallery-item--overlay');
   expect(overlay).toBeNull();
 });
 
 test('GalleryItem should call updateStatusFlags if provided as item function', () => {
-  const updateStatusFlags = jest.fn(flags => flags);
+  const updateStatusFlags = jest.fn((flags) => flags);
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        updateStatusFlags,
-        draft: true,
-        type: 'file'
-      },
-      updateStatusFlags: (flags) => flags
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          updateStatusFlags,
+          draft: true,
+          type: 'file',
+        },
+        updateStatusFlags: (flags) => flags,
+      })}
+    />,
   );
   expect(updateStatusFlags).toHaveBeenCalled();
   const statusFlags = container.querySelector('.gallery-item__status-flags');
@@ -838,50 +893,53 @@ test('GalleryItem should call updateStatusFlags if provided as item function', (
 });
 
 test('GalleryItem should call updateProgressBar if provided', () => {
-  const updateProgressBar = jest.fn(progressBar => progressBar);
+  const updateProgressBar = jest.fn((progressBar) => progressBar);
   render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        queuedId: 1,
-        id: 0,
-        progress: 75
-      },
-      updateProgressBar
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          queuedId: 1,
+          id: 0,
+          progress: 75,
+        },
+        updateProgressBar,
+      })}
+    />,
   );
   expect(updateProgressBar).toHaveBeenCalled();
 });
 
 test('GalleryItem should call updateErrorMessage if provided', () => {
-  const updateErrorMessage = jest.fn(message => message);
+  const updateErrorMessage = jest.fn((message) => message);
   render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        message: {
-          type: 'error',
-          value: 'Test error'
-        }
-      },
-      updateErrorMessage
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          message: {
+            type: 'error',
+            value: 'Test error',
+          },
+        },
+        updateErrorMessage,
+      })}
+    />,
   );
   expect(updateErrorMessage).toHaveBeenCalled();
 });
 
 test('GalleryItem should apply loading class when loadState is LOADING', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image'
-      },
-      loadState: IMAGE_STATUS.LOADING
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+        },
+        loadState: IMAGE_STATUS.LOADING,
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.classList).toContain('gallery-item__thumbnail--loading');
@@ -889,14 +947,15 @@ test('GalleryItem should apply loading class when loadState is LOADING', () => {
 
 test('GalleryItem should apply loading class when loadState is WAITING', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        category: 'image'
-      },
-      loadState: IMAGE_STATUS.WAITING
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          category: 'image',
+        },
+        loadState: IMAGE_STATUS.WAITING,
+      })}
+    />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
   expect(thumbnail.classList).toContain('gallery-item__thumbnail--loading');
@@ -904,13 +963,14 @@ test('GalleryItem should apply loading class when loadState is WAITING', () => {
 
 test('GalleryItem should render item id in data-id attribute', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        id: 42
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          id: 42,
+        },
+      })}
+    />,
   );
   const item = container.querySelector('.gallery-item');
   expect(item.getAttribute('data-id')).toBe('42');
@@ -918,13 +978,14 @@ test('GalleryItem should render item id in data-id attribute', () => {
 
 test('GalleryItem should render title text', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        title: 'My Test File'
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          title: 'My Test File',
+        },
+      })}
+    />,
   );
   const title = container.querySelector('.gallery-item__title');
   expect(title.textContent).toContain('My Test File');
@@ -932,13 +993,14 @@ test('GalleryItem should render title text', () => {
 
 test('GalleryItem should render checkbox with correct id for saved item', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        id: 99
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          id: 99,
+        },
+      })}
+    />,
   );
   const checkbox = container.querySelector('.gallery-item__checkbox');
   expect(checkbox.id).toBe('item-99');
@@ -946,14 +1008,15 @@ test('GalleryItem should render checkbox with correct id for saved item', () => 
 
 test('GalleryItem should render checkbox with queued id for unsaved item', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        id: 0,
-        queuedId: 5
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          id: 0,
+          queuedId: 5,
+        },
+      })}
+    />,
   );
   const checkbox = container.querySelector('.gallery-item__checkbox');
   expect(checkbox.id).toBe('queued-5');
@@ -961,10 +1024,11 @@ test('GalleryItem should render checkbox with queued id for unsaved item', () =>
 
 test('GalleryItem should not show action button when not selectable and not uploading', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      selectable: false
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        selectable: false,
+      })}
+    />,
   );
   const label = container.querySelector('.gallery-item__checkbox-label');
   expect(label.getAttribute('onClick')).toBeNull();
@@ -972,15 +1036,16 @@ test('GalleryItem should not show action button when not selectable and not uplo
 
 test('GalleryItem should show cancel icon when uploading without error', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      item: {
-        ...makeProps().item,
-        queuedId: 1,
-        id: 0,
-        progress: 50
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        item: {
+          ...makeProps().item,
+          queuedId: 1,
+          id: 0,
+          progress: 50,
+        },
+      })}
+    />,
   );
   const icon = container.querySelector('.font-icon-cancel');
   expect(icon).not.toBeNull();
@@ -988,14 +1053,15 @@ test('GalleryItem should show cancel icon when uploading without error', () => {
 
 test('GalleryItem should show tick icon when selectable and can batch select', () => {
   const { container } = render(
-    <GalleryItem {...makeProps({
-      selectable: true,
-      item: {
-        ...makeProps().item,
-        canEdit: true
-      }
-    })}
-    />
+    <GalleryItem
+      {...makeProps({
+        selectable: true,
+        item: {
+          ...makeProps().item,
+          canEdit: true,
+        },
+      })}
+    />,
   );
   const icon = container.querySelector('.font-icon-tick');
   expect(icon).not.toBeNull();

@@ -30,13 +30,18 @@ export function stashFormValues(formIdentifier, schemaUrl) {
   return (dispatch, getState) => {
     const state = getState();
     const values = getIn(state.form.formState, `${formIdentifier}.values`);
-    const fieldSchema = getIn(state.form.formSchemas, `${schemaUrl}.schema.fields`);
+    const fieldSchema = getIn(
+      state.form.formSchemas,
+      `${schemaUrl}.schema.fields`,
+    );
 
     if (values) {
-      const fields = Object
-        .keys(values)
-        .filter(name => values[name] !== null && isStashableField(name, fieldSchema))
-        .map(name => ({ name, value: values[name] }));
+      const fields = Object.keys(values)
+        .filter(
+          (name) =>
+            values[name] !== null && isStashableField(name, fieldSchema),
+        )
+        .map((name) => ({ name, value: values[name] }));
 
       dispatch(setSchemaStateOverrides(schemaUrl, { fields }));
     }
@@ -49,10 +54,10 @@ export function stashFormValues(formIdentifier, schemaUrl) {
  * @param {string|undefined} nextType Possible type of the next next form
  */
 export function pushFormStackEntry(type, nextType = undefined) {
-  return ({
+  return {
     type: ACTION_TYPES.PUSH_FORM_SCHEMA,
     payload: { formSchema: { type, nextType } },
-  });
+  };
 }
 
 /**
@@ -61,10 +66,10 @@ export function pushFormStackEntry(type, nextType = undefined) {
  * @param {string|undefined} nextType Possible type of the next next form
  */
 export function initFormStack(type, nextType = undefined) {
-  return ({
+  return {
     type: ACTION_TYPES.INIT_FORM_SCHEMA_STACK,
     payload: { formSchema: { type, nextType } },
-  });
+  };
 }
 
 /**

@@ -13,13 +13,20 @@ describe('uploadFieldReducer', () => {
         myfield: {
           files: [
             Object.assign({}, fileStructure, { id: 5, name: 'MyFile.jpg' }),
-            Object.assign({}, fileStructure, { id: 6, name: 'AnotherFile.jpg' }),
+            Object.assign({}, fileStructure, {
+              id: 6,
+              name: 'AnotherFile.jpg',
+            }),
           ],
         },
         anotherfield: {
           files: [
             Object.assign({}, fileStructure, { id: 5, name: 'MyFile.jpg' }),
-            Object.assign({}, fileStructure, { queuedId: 'xyz', name: 'InProgressFile.jpg', progress: 10 }),
+            Object.assign({}, fileStructure, {
+              queuedId: 'xyz',
+              name: 'InProgressFile.jpg',
+              progress: 10,
+            }),
           ],
         },
       },
@@ -32,12 +39,17 @@ describe('uploadFieldReducer', () => {
         type: ACTION_TYPES.UPLOADFIELD_ADD_FILE,
         payload: {
           fieldId: 'myfield',
-          file: Object.assign({}, fileStructure, { id: 7, name: 'NewFile.jpg' }),
+          file: Object.assign({}, fileStructure, {
+            id: 7,
+            name: 'NewFile.jpg',
+          }),
         },
       });
       expect(nextState.fields.myfield.files.length).toBe(3);
       expect(nextState.fields.myfield.files[2].id).toBe(7);
-      expect(nextState.fields.anotherfield).toEqual(initialState.fields.anotherfield);
+      expect(nextState.fields.anotherfield).toEqual(
+        initialState.fields.anotherfield,
+      );
     });
   });
 
@@ -56,7 +68,9 @@ describe('uploadFieldReducer', () => {
       expect(nextState.fields.myfield.files.length).toBe(2);
       expect(nextState.fields.myfield.files[0].id).toBe(8);
       expect(nextState.fields.myfield.files[1].id).toBe(9);
-      expect(nextState.fields.anotherfield).toEqual(initialState.fields.anotherfield);
+      expect(nextState.fields.anotherfield).toEqual(
+        initialState.fields.anotherfield,
+      );
     });
   });
 
@@ -76,7 +90,9 @@ describe('uploadFieldReducer', () => {
       expect(nextState.fields.anotherfield.files.length).toBe(2);
       expect(nextState.fields.anotherfield.files[0].message).toBe(undefined);
       expect(nextState.fields.anotherfield.files[1].message.type).toBe('error');
-      expect(nextState.fields.anotherfield.files[1].message.value).toBe('An error occurred uploading this file');
+      expect(nextState.fields.anotherfield.files[1].message.value).toBe(
+        'An error occurred uploading this file',
+      );
       expect(nextState.fields.myfield).toEqual(initialState.fields.myfield);
     });
   });
@@ -126,7 +142,7 @@ describe('uploadFieldReducer', () => {
           queuedId: 'xyz',
           name: 'InProgressFile.jpg',
           title: 'In-Progress File',
-        })
+        }),
       );
       expect(nextState.fields.myfield).toEqual(initialState.fields.myfield);
     });

@@ -121,7 +121,7 @@ class ImageLoadActionHandler {
       return new Promise((resolve) => {
         this.handleTimeout(
           () => this.handleReset(url, resolve),
-          this.options.expiry * 1000
+          this.options.expiry * 1000,
         );
       });
     }
@@ -162,7 +162,7 @@ class ImageLoadActionHandler {
     const promise = new Promise((resolve) => {
       this.handleTimeout(
         () => resolve(this.loadImageLoop(url, retryAfter * 2)),
-        retryAfter * 1000
+        retryAfter * 1000,
       );
     });
     this.options.onRetry(url, retryAfter, promise);

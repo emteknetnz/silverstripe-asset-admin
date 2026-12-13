@@ -19,7 +19,7 @@ export function confirm(files) {
 export function deleting() {
   return {
     type: ACTION_TYPES.CONFIRM_DELETION_CONFIRM,
-    payload: { },
+    payload: {},
   };
 }
 
@@ -30,7 +30,7 @@ export function deleting() {
 export function cancel() {
   return {
     type: ACTION_TYPES.CONFIRM_DELETION_CANCEL,
-    payload: { },
+    payload: {},
   };
 }
 
@@ -41,7 +41,7 @@ export function cancel() {
 export function reset() {
   return {
     type: ACTION_TYPES.CONFIRM_DELETION_RESET,
-    payload: { },
+    payload: {},
   };
 }
 
@@ -52,6 +52,6 @@ export function reset() {
 export function modalClose() {
   return {
     type: ACTION_TYPES.CONFIRM_DELETION_MODAL_CLOSE,
-    payload: { },
+    payload: {},
   };
 }

@@ -136,10 +136,10 @@ const UploadFieldItem = (props) => {
 
     // Note: dimensions will be null if the back-end image is lost
     return (
-      height
-      && width
-      && height < CONSTANTS.SMALL_THUMBNAIL_HEIGHT
-      && width < CONSTANTS.SMALL_THUMBNAIL_WIDTH
+      height &&
+      width &&
+      height < CONSTANTS.SMALL_THUMBNAIL_HEIGHT &&
+      width < CONSTANTS.SMALL_THUMBNAIL_WIDTH
     );
   };
 
@@ -182,11 +182,15 @@ const UploadFieldItem = (props) => {
   const renderStatus = () => {
     if (props.item.draft) {
       return (
-        <span className="uploadfield-item__status">{i18n._t('File.DRAFT', 'Draft')}</span>
+        <span className="uploadfield-item__status">
+          {i18n._t('File.DRAFT', 'Draft')}
+        </span>
       );
     } else if (props.item.modified) {
       return (
-        <span className="uploadfield-item__status">{i18n._t('File.MODIFIED', 'Modified')}</span>
+        <span className="uploadfield-item__status">
+          {i18n._t('File.MODIFIED', 'Modified')}
+        </span>
       );
     }
     return null;
@@ -232,10 +236,20 @@ const UploadFieldItem = (props) => {
 
     if (!hasError() && props.item.queuedId) {
       if (complete()) {
-        const successText = i18n._t('AssetAdmin.DROPZONE_SUCCESS_UPLOAD', 'File uploaded');
+        const successText = i18n._t(
+          'AssetAdmin.DROPZONE_SUCCESS_UPLOAD',
+          'File uploaded',
+        );
         return (
-          <div className="uploadfield-item__complete" aria-label={successText} title={successText}>
-            <span className="uploadfield-item__complete-icon font-icon-check-mark-circle" aria-hidden="true" />
+          <div
+            className="uploadfield-item__complete"
+            aria-label={successText}
+            title={successText}
+          >
+            <span
+              className="uploadfield-item__complete-icon font-icon-check-mark-circle"
+              aria-hidden="true"
+            />
           </div>
         );
       }
@@ -314,7 +328,7 @@ const UploadFieldItem = (props) => {
     const attrs = {
       fileID: id,
       placement: 'top',
-      hasRestrictedAccess
+      hasRestrictedAccess,
     };
     return <FileStatusIcon {...attrs} />;
   };
@@ -329,7 +343,7 @@ const UploadFieldItem = (props) => {
       fileID: id,
       placement: 'top',
       isTrackedFormUpload,
-      hasRestrictedAccess
+      hasRestrictedAccess,
     };
     return <FileStatusIcon {...attrs} />;
   };
@@ -354,7 +368,8 @@ const UploadFieldItem = (props) => {
         </div>
         <div className="fill-width uploadfield-item__meta">
           <span className="uploadfield-item__specs">
-            {item.extension}{size}
+            {item.extension}
+            {size}
           </span>
           {renderStatus()}
           {item.hasRestrictedAccess && renderRestrictedAccess(item)}

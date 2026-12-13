@@ -55,14 +55,15 @@ const AssetAdminStateRouter = (props) => {
     newFolderIdArg = 0,
     newFileIdArg = null,
     newQueryArg = {},
-    newAction = CONSTANTS.ACTIONS.EDIT_FILE
+    newAction = CONSTANTS.ACTIONS.EDIT_FILE,
   ) => {
     const newFolderId = parseInt(newFolderIdArg || 0, 10);
     const newFileId = parseInt(newFileIdArg || 0, 10);
     const oldFolderId = getFolderId();
 
     // Remove pagination selector if already on first page, or changing folder (if folder is known)
-    const hasFolderChanged = newFolderId !== oldFolderId && oldFolderId !== null;
+    const hasFolderChanged =
+      newFolderId !== oldFolderId && oldFolderId !== null;
     const newQuery = Object.assign({}, newQueryArg);
     if (hasFolderChanged || newQuery.page <= 1) {
       delete newQuery.page;
@@ -92,8 +93,16 @@ const AssetAdminStateRouter = (props) => {
    * @param {object} newQuery
    * @param {string} newAction
    */
-  const handleBrowse = (newFolderId, newFileId, newQuery = {}, newAction = CONSTANTS.ACTIONS.EDIT_FILE) => {
-    if (newAction && Object.values(CONSTANTS.ACTIONS).indexOf(newAction) === -1) {
+  const handleBrowse = (
+    newFolderId,
+    newFileId,
+    newQuery = {},
+    newAction = CONSTANTS.ACTIONS.EDIT_FILE,
+  ) => {
+    if (
+      newAction &&
+      Object.values(CONSTANTS.ACTIONS).indexOf(newAction) === -1
+    ) {
       throw new Error(`Invalid action provided: ${newAction}`);
     }
 
@@ -127,18 +136,15 @@ const AssetAdminStateRouter = (props) => {
   };
 
   const getSectionProps = () => {
-    const newProps = Object.assign({},
-      props,
-      {
-        folderId: getFolderId(),
-        fileId: getFileId(),
-        viewAction: getViewAction(),
-        query,
-        getUrl,
-        onBrowse: handleBrowse,
-        resetFileDetails: handleResetDetails,
-      }
-    );
+    const newProps = Object.assign({}, props, {
+      folderId: getFolderId(),
+      fileId: getFileId(),
+      viewAction: getViewAction(),
+      query,
+      getUrl,
+      onBrowse: handleBrowse,
+      resetFileDetails: handleResetDetails,
+    });
 
     delete newProps.Component;
 
@@ -148,7 +154,7 @@ const AssetAdminStateRouter = (props) => {
   const sectionProps = getSectionProps();
   const AssetAdmin = props.Component;
 
-  return (<AssetAdmin {...sectionProps} />);
+  return <AssetAdmin {...sectionProps} />;
 };
 
 AssetAdminStateRouter.propTypes = {
@@ -162,15 +168,16 @@ AssetAdminStateRouter.propTypes = {
 function mapDispatchToProps(dispatch) {
   return {
     actions: {
-      resetFormStack: () => dispatch(resetFormStack())
+      resetFormStack: () => dispatch(resetFormStack()),
     },
   };
 }
 
 function stateRouter(AssetAdmin) {
   function mapStateToProps(state) {
-    const sectionConfig = state.config.sections
-      .find((section) => section.name === sectionConfigKey);
+    const sectionConfig = state.config.sections.find(
+      (section) => section.name === sectionConfigKey,
+    );
 
     return {
       Component: AssetAdmin,

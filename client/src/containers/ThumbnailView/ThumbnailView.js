@@ -2,7 +2,10 @@
 import i18n from 'i18n';
 import React, { useState, useEffect, useRef, useId } from 'react';
 import { inject } from 'lib/Injector';
-import { galleryViewPropTypes, galleryViewDefaultProps } from 'containers/Gallery/Gallery';
+import {
+  galleryViewPropTypes,
+  galleryViewDefaultProps,
+} from 'containers/Gallery/Gallery';
 import Paginator from 'components/Paginator/Paginator';
 import ResizeAware from 'components/ResizeAware/ResizeAware';
 import PropTypes from 'prop-types';
@@ -47,8 +50,11 @@ const ThumbnailView = (_props) => {
     if (!item) {
       return null;
     }
-    const itemRefs = item.type === 'folder' ? folderRefs.current : fileRefs.current;
-    const index = itemRefs.findIndex((itemRef) => focusItemsAreIdentical(item, itemRef));
+    const itemRefs =
+      item.type === 'folder' ? folderRefs.current : fileRefs.current;
+    const index = itemRefs.findIndex((itemRef) =>
+      focusItemsAreIdentical(item, itemRef),
+    );
     return { id: item.id, queuedId: item.queuedId, type: item.type, index };
   };
 
@@ -90,8 +96,11 @@ const ThumbnailView = (_props) => {
     const style = window.getComputedStyle(gallerySizeRef.current);
     const marginRight = parseFloat(style.marginRight);
     const marginLeft = parseFloat(style.marginLeft);
-    const totalItemWidth = gallerySizeRef.current.offsetWidth + marginRight + marginLeft;
-    const newItemsPerRow = Math.floor(gridRef.current.offsetWidth / totalItemWidth);
+    const totalItemWidth =
+      gallerySizeRef.current.offsetWidth + marginRight + marginLeft;
+    const newItemsPerRow = Math.floor(
+      gridRef.current.offsetWidth / totalItemWidth,
+    );
     setItemsPerRow(newItemsPerRow);
   };
 
@@ -107,7 +116,9 @@ const ThumbnailView = (_props) => {
     }
     // Check if there are any files in one array which aren't present in the other.
     // If there's no descrepencies, we return true.
-    return arrA.every(itemA => arrB.some(itemB => focusItemsAreIdentical(itemA, itemB)));
+    return arrA.every((itemA) =>
+      arrB.some((itemB) => focusItemsAreIdentical(itemA, itemB)),
+    );
   };
 
   /**
@@ -156,7 +167,11 @@ const ThumbnailView = (_props) => {
     }
     // If we changed page or are looking at a different folder, throw away the old refs
     // and reset focus, and skip the rest of the logic in this lifecycle event.
-    if (forceResetRefs || oldProps.page !== props.page || oldProps.folderId !== props.folderId) {
+    if (
+      forceResetRefs ||
+      oldProps.page !== props.page ||
+      oldProps.folderId !== props.folderId
+    ) {
       // If the files arrays are still identical, the navigation hasn't finished yet, so defer changes for now.
       if (fileArraysAreIdentical(oldProps.files, props.files)) {
         if (!forceResetRefs) {
@@ -177,7 +192,10 @@ const ThumbnailView = (_props) => {
       return;
     }
     // If we removed a file or folder, we have some tidy-up to do.
-    if (props.totalCount < oldProps.totalCount || props.files.length < oldProps.files.length) {
+    if (
+      props.totalCount < oldProps.totalCount ||
+      props.files.length < oldProps.files.length
+    ) {
       // If we have less files/folders than we used to, make sure to remove the extra refs
       // Note that all the refs are correct, there's just some extra old ones at the end of
       // the arrays.
@@ -189,7 +207,10 @@ const ThumbnailView = (_props) => {
         const oldFolders = oldProps.files.filter(folderFilter);
         const currentFolders = props.files.filter(folderFilter);
         if (currentFolders.length < oldFolders.length) {
-          folderRefs.current = folderRefs.current.slice(0, currentFolders.length);
+          folderRefs.current = folderRefs.current.slice(
+            0,
+            currentFolders.length,
+          );
         }
         const oldFiles = oldProps.files.filter(fileFilter);
         const currentFiles = props.files.filter(fileFilter);
@@ -204,12 +225,17 @@ const ThumbnailView = (_props) => {
           gridRef.current.focus();
           setFocusedItem(null);
         } else {
-          const current = props.files.find((item) => focusItemsAreIdentical(focusedItem, item));
+          const current = props.files.find((item) =>
+            focusItemsAreIdentical(focusedItem, item),
+          );
           if (!current) {
             setFocusedItem((oldFocusedItem) => {
               // This needs to be calculated within this callback to satisfy the linter, which doesn't like
               // setting new state based on old state outside of the callback.
-              let items = oldFocusedItem.type === 'folder' ? folderRefs.current : fileRefs.current;
+              let items =
+                oldFocusedItem.type === 'folder'
+                  ? folderRefs.current
+                  : fileRefs.current;
               let nextIndex = Math.min(items.length - 1, oldFocusedItem.index);
               if (items.length === 0) {
                 // If there are no more items in the old type, use the other type.
@@ -222,7 +248,11 @@ const ThumbnailView = (_props) => {
                 }
               }
               const newFocusItem = items[nextIndex];
-              return { ...newFocusItem, index: nextIndex, type: oldFocusedItem.type };
+              return {
+                ...newFocusItem,
+                index: nextIndex,
+                type: oldFocusedItem.type,
+              };
             });
           }
         }
@@ -230,8 +260,16 @@ const ThumbnailView = (_props) => {
     }
 
     // If we added a folder or file, move focus to the first new item
-    if (props.totalCount > oldProps.totalCount || props.files.length > oldProps.files.length) {
-      const newItems = props.files.filter((item) => !oldProps.files.find((oldItem) => focusItemsAreIdentical(item, oldItem)));
+    if (
+      props.totalCount > oldProps.totalCount ||
+      props.files.length > oldProps.files.length
+    ) {
+      const newItems = props.files.filter(
+        (item) =>
+          !oldProps.files.find((oldItem) =>
+            focusItemsAreIdentical(item, oldItem),
+          ),
+      );
       const newItem = newItems[0];
       if (newItem) {
         setAllowedToSetFocus(true);
@@ -243,8 +281,14 @@ const ThumbnailView = (_props) => {
     // There's a brief period where the file has both a queuedID and a regular ID - and then it
     // drops the queuedID. We need to make sure we catch the ID so we can retain focus on the
     // item.
-    if (focusedItem?.queuedId && !focusedItem.id && props.totalCount === oldProps.totalCount) {
-      const current = props.files.find((item) => focusItemsAreIdentical(focusedItem, item));
+    if (
+      focusedItem?.queuedId &&
+      !focusedItem.id &&
+      props.totalCount === oldProps.totalCount
+    ) {
+      const current = props.files.find((item) =>
+        focusItemsAreIdentical(focusedItem, item),
+      );
       if (current && current.id !== focusedItem.id) {
         setFocusedItem(getFocusDataFromItem(current));
         // It is important that focus change only happens if a different file already has its form open.
@@ -264,7 +308,9 @@ const ThumbnailView = (_props) => {
     if (oldProps.openFileId && !props.openFileId) {
       let itemToFocus = null;
       if (focusedItem) {
-        itemToFocus = gridRef.current.querySelector('.gallery-item[tabindex="0"]');
+        itemToFocus = gridRef.current.querySelector(
+          '.gallery-item[tabindex="0"]',
+        );
       }
       if (!itemToFocus) {
         itemToFocus = gridRef.current.querySelector('.gallery-item');
@@ -290,7 +336,7 @@ const ThumbnailView = (_props) => {
       maxItemsPerPage: props.limit,
       currentPage: props.page,
       onChangePage: handleSetPage,
-      title: i18n._t('AssetAdmin.FILES')
+      title: i18n._t('AssetAdmin.FILES'),
     };
     return <Paginator {...paginationProps} />;
   };
@@ -354,7 +400,7 @@ const ThumbnailView = (_props) => {
           nextIndex = items.length - 1;
         } else {
           // Last item in the current row
-          nextIndex = Math.min((row * itemsPerRow) - 1, items.length - 1);
+          nextIndex = Math.min(row * itemsPerRow - 1, items.length - 1);
         }
         break;
       default:
@@ -365,7 +411,11 @@ const ThumbnailView = (_props) => {
     event.preventDefault();
 
     // Traverse to the correct file from the folders grid
-    if (nextIndex >= items.length && itemType === 'folder' && files.length !== 0) {
+    if (
+      nextIndex >= items.length &&
+      itemType === 'folder' &&
+      files.length !== 0
+    ) {
       items = files;
       nextType = 'file';
       if (event.key === 'ArrowDown') {
@@ -382,8 +432,9 @@ const ThumbnailView = (_props) => {
       if (event.key === 'ArrowUp') {
         // Calculate the correct index of the folder in the last row in the current column
         nextIndex = Math.min(
-          Math.floor((folders.length - 1) / itemsPerRow) * itemsPerRow + columnIndex,
-          folders.length - 1
+          Math.floor((folders.length - 1) / itemsPerRow) * itemsPerRow +
+            columnIndex,
+          folders.length - 1,
         );
       } else {
         nextIndex = folders.length - 1;
@@ -423,7 +474,10 @@ const ThumbnailView = (_props) => {
     // If we haven't set the index for the focused item yet, set it now that we know it.
     // This is important if we remove the item later e.g. deleting a file/folder.
     if (focusedItem?.index === undefined) {
-      pendingFocusedItemUpdates.current.push((oldFocusedItem) => ({ ...oldFocusedItem, index }));
+      pendingFocusedItemUpdates.current.push((oldFocusedItem) => ({
+        ...oldFocusedItem,
+        index,
+      }));
     }
     let itemProps = {
       sectionConfig,
@@ -433,15 +487,20 @@ const ThumbnailView = (_props) => {
       selectedFiles,
       badge,
       canDrag: props.canDrag,
-      onNavigateKeyDown: (event) => handleNavigateKeyDown(event, index, item.type),
+      onNavigateKeyDown: (event) =>
+        handleNavigateKeyDown(event, index, item.type),
       tabIndex: isFocusedItem ? 0 : -1,
       isFocused: allowedToSetFocus && isFocusedItem,
-      onClick: () => { setFocusedItem(getFocusDataFromItem(item)); },
+      onClick: () => {
+        setFocusedItem(getFocusDataFromItem(item));
+      },
     };
     // All gallery items are the same width, so we only need one item for size checking
     let sizeRef = null;
     if (index === 0) {
-      sizeRef = (el) => { gallerySizeRef.current = el; };
+      sizeRef = (el) => {
+        gallerySizeRef.current = el;
+      };
       // If there is an opened item or an item has already been explicitly given focus,
       // that item has focus.
       // Otherwise if there are folders, the first folder will be the tabbable item.
@@ -458,7 +517,8 @@ const ThumbnailView = (_props) => {
         // There may not be enough folders to fill out an entire last row,
         // so we have to figure out how many folders there would be if they
         // did fill it out to get the correct row/column values for the file.
-        const numMaxFolders = Math.ceil((folders.length) / itemsPerRow) * itemsPerRow;
+        const numMaxFolders =
+          Math.ceil(folders.length / itemsPerRow) * itemsPerRow;
         realIndex = index + numMaxFolders;
       }
       itemProps.colIndex = (realIndex % itemsPerRow) + 1;
@@ -473,17 +533,17 @@ const ThumbnailView = (_props) => {
       const { onOpenFolder, onOpenFile } = props;
       itemProps = {
         ...itemProps,
-        onActivate: (item.type === 'folder') ? onOpenFolder : onOpenFile,
+        onActivate: item.type === 'folder' ? onOpenFolder : onOpenFile,
       };
     }
 
     // Handlers for selecting an item
     if (selectableItems && (selectableFolders || item.type !== 'folder')) {
-      const maxSelected = (
+      const maxSelected =
         ![null, 1].includes(props.maxFilesSelect) &&
-        props.selectedFiles.length >= props.maxFilesSelect
-      );
-      const onSelect = (props.maxFilesSelect === 1) ? itemProps.onActivate : props.onSelect;
+        props.selectedFiles.length >= props.maxFilesSelect;
+      const onSelect =
+        props.maxFilesSelect === 1 ? itemProps.onActivate : props.onSelect;
       itemProps = { ...itemProps, selectable: true, onSelect, maxSelected };
     }
 
@@ -504,27 +564,33 @@ const ThumbnailView = (_props) => {
       pendingFocusedItemUpdates.current.push(getFocusDataFromItem(item));
     }
 
-    return <FileComponent {...itemProps}/>;
+    return <FileComponent {...itemProps} />;
   };
 
   // filter files and folders
   const folders = props.files.filter(folderFilter);
   const files = props.files.filter(fileFilter);
   const className = 'gallery__main-view--tile';
-  const totalPages = props.totalCount <= props.limit ? 1 : Math.ceil(props.totalCount / props.limit);
+  const totalPages =
+    props.totalCount <= props.limit
+      ? 1
+      : Math.ceil(props.totalCount / props.limit);
   const paginationText = i18n.inject(
     i18n._t('Admin.PAGE_OF_PAGES', 'Page {current} of {total}'),
     {
       current: props.page,
       total: totalPages,
-    }
+    },
   );
   const thisPageText = i18n.inject(
-    i18n._t('AssetAdmin.NUM_ITEMS_THIS_PAGE', '{numFolders} folders and {numFiles} files on this page'),
+    i18n._t(
+      'AssetAdmin.NUM_ITEMS_THIS_PAGE',
+      '{numFolders} folders and {numFiles} files on this page',
+    ),
     {
       numFiles: files.length || '0',
       numFolders: folders.length || '0',
-    }
+    },
   );
   // Values of -1 tell assistive technologies we don't know yet how many rows/cols there are.
   let numRows = -1;
@@ -561,24 +627,31 @@ const ThumbnailView = (_props) => {
       aria-describedby={gridID}
       tabIndex={-1}
     >
-      <span id={gridID} className="visually-hidden">{`${paginationText}, ${thisPageText}`}</span>
+      <span
+        id={gridID}
+        className="visually-hidden"
+      >{`${paginationText}, ${thisPageText}`}</span>
       <ResizeAware onResize={updateItemsPerRow}>
         <div className="gallery__folders">
-          {folders.map((item, index) => <div role="row">{renderItem(item, index, folders)}</div>)}
+          {folders.map((item, index) => (
+            <div role="row">{renderItem(item, index, folders)}</div>
+          ))}
         </div>
 
         <div className="gallery__files">
-          {files.map((item, index) => <div role="row">{renderItem(item, index, folders)}</div>)}
+          {files.map((item, index) => (
+            <div role="row">{renderItem(item, index, folders)}</div>
+          ))}
         </div>
       </ResizeAware>
 
-      {props.files.length === 0 && !props.loading &&
-        <p className="gallery__no-item-notice">{i18n._t('AssetAdmin.NOITEMSFOUND')}</p>
-      }
+      {props.files.length === 0 && !props.loading && (
+        <p className="gallery__no-item-notice">
+          {i18n._t('AssetAdmin.NOITEMSFOUND')}
+        </p>
+      )}
 
-      <div className="gallery__load">
-        {renderPagination()}
-      </div>
+      <div className="gallery__load">{renderPagination()}</div>
     </div>
   );
 };
@@ -593,7 +666,7 @@ const injector = inject(
   ['GalleryItemFile', 'GalleryItemFolder'],
   (GalleryItemFile, GalleryItemFolder) => ({
     File: GalleryItemFile,
-    Folder: GalleryItemFolder
+    Folder: GalleryItemFolder,
   }),
   () => 'AssetAdmin.Gallery.ThumbnailView',
 );

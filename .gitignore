@@ -9,3 +9,7 @@ coverage/
 artifacts/
 coverage/
 /.yarn/
+/client/dist/
+/node_modules/
+.eslintcache
+.stylelintcache

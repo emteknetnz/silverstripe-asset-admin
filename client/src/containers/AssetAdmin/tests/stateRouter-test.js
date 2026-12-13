@@ -26,7 +26,7 @@ function makeProps(obj = {}) {
       renderedFileIds.push(props.fileId);
       return <div />;
     },
-    ...obj
+    ...obj,
   };
 }
 
@@ -55,7 +55,9 @@ test('AssetAdminStateRouter handleResetDetails remounts the editor on the same f
 
 test('AssetAdminStateRouter handleResetDetails does not reset the form stack', () => {
   const resetFormStack = jest.fn();
-  render(<AssetAdminStateRouter {...makeProps({ actions: { resetFormStack } })} />);
+  render(
+    <AssetAdminStateRouter {...makeProps({ actions: { resetFormStack } })} />,
+  );
   act(() => {
     capturedProps.onBrowse(5, 10, {});
   });
@@ -108,12 +110,16 @@ test('AssetAdminStateRouter onBrowse defaults query and action', () => {
 
 test('AssetAdminStateRouter onBrowse throws on an invalid action', () => {
   render(<AssetAdminStateRouter {...makeProps()} />);
-  expect(() => capturedProps.onBrowse(6, 11, {}, 'bogus')).toThrow('Invalid action provided: bogus');
+  expect(() => capturedProps.onBrowse(6, 11, {}, 'bogus')).toThrow(
+    'Invalid action provided: bogus',
+  );
 });
 
 test('AssetAdminStateRouter onBrowse resets the form stack only when the file changes', () => {
   const resetFormStack = jest.fn();
-  render(<AssetAdminStateRouter {...makeProps({ actions: { resetFormStack } })} />);
+  render(
+    <AssetAdminStateRouter {...makeProps({ actions: { resetFormStack } })} />,
+  );
   act(() => {
     capturedProps.onBrowse(5, 10, {});
   });
@@ -129,17 +135,23 @@ test('AssetAdminStateRouter getUrl builds urls for folders and files', () => {
   expect(capturedProps.getUrl()).toBe('admin/assets');
   expect(capturedProps.getUrl(5)).toBe('admin/assets/show/5');
   expect(capturedProps.getUrl(5, 10)).toBe('admin/assets/show/5/edit/10');
-  expect(capturedProps.getUrl(5, 10, { q: 'a' })).toBe('admin/assets/show/5/edit/10?q=a');
+  expect(capturedProps.getUrl(5, 10, { q: 'a' })).toBe(
+    'admin/assets/show/5/edit/10?q=a',
+  );
 });
 
 test('AssetAdminStateRouter getUrl removes page when on first page or when the folder changes', () => {
   render(<AssetAdminStateRouter {...makeProps()} />);
   expect(capturedProps.getUrl(5, 0, { page: 1 })).toBe('admin/assets/show/5');
-  expect(capturedProps.getUrl(5, 0, { page: 3 })).toBe('admin/assets/show/5?page=3');
+  expect(capturedProps.getUrl(5, 0, { page: 3 })).toBe(
+    'admin/assets/show/5?page=3',
+  );
   expect(capturedProps.getUrl(6, 0, { page: 3 })).toBe('admin/assets/show/6');
 });
 
 test('AssetAdminStateRouter getUrl keeps page when the current folder is not known', () => {
   render(<AssetAdminStateRouter {...makeProps({ folderId: null })} />);
-  expect(capturedProps.getUrl(6, 0, { page: 3 })).toBe('admin/assets/show/6?page=3');
+  expect(capturedProps.getUrl(6, 0, { page: 3 })).toBe(
+    'admin/assets/show/6?page=3',
+  );
 });

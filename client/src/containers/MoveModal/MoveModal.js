@@ -4,10 +4,7 @@ import { compose } from 'redux';
 import i18n from 'i18n';
 import CONSTANTS from 'constants/index';
 import PropTypes from 'prop-types';
-import {
-  deactivateModal,
-  setFileBadge,
-} from 'state/gallery/GalleryActions';
+import { deactivateModal, setFileBadge } from 'state/gallery/GalleryActions';
 import { display as displayToast } from 'state/toasts/ToastsActions';
 import FormBuilderModal from 'components/FormBuilderModal/FormBuilderModal';
 import configShape from 'lib/configShape';
@@ -29,37 +26,54 @@ const MoveModal = ({
 }) => {
   const handleSubmit = ({ FolderID }) => {
     let url = sectionConfig.endpoints.move.url;
-    return backend.post(url, {
-      ids: selectedFiles,
-      folderID: FolderID,
-    }, {
-      'X-SecurityID': Config.get('SecurityID')
-    })
+    return backend
+      .post(
+        url,
+        {
+          ids: selectedFiles,
+          folderID: FolderID,
+        },
+        {
+          'X-SecurityID': Config.get('SecurityID'),
+        },
+      )
       .then(() => {
         url = `${sectionConfig.endpoints.read.url}/${FolderID}`;
         return backend.get(url);
       })
-      .then(response => response.json())
-      .then(responseJson => {
+      .then((response) => response.json())
+      .then((responseJson) => {
         if (typeof onSuccess === 'function') {
           onSuccess(responseJson.id, selectedFiles);
         }
-        setBadge(responseJson.id, `${selectedFiles.length}`, 'success', CONSTANTS.MOVE_SUCCESS_DURATION);
+        setBadge(
+          responseJson.id,
+          `${selectedFiles.length}`,
+          'success',
+          CONSTANTS.MOVE_SUCCESS_DURATION,
+        );
         setNotice(
           i18n.sprintf(
             i18n._t('AssetAdmin.MOVED_ITEMS_TO', 'Moved %s item(s) to %s'),
             selectedFiles.length,
-            responseJson.name
+            responseJson.name,
           ),
-          [{
-            label: i18n._t('AssetAdmin.GO_TO_FOLDER', 'Go to folder'),
-            onClick: () => onOpenFolder(responseJson.id)
-          }]
+          [
+            {
+              label: i18n._t('AssetAdmin.GO_TO_FOLDER', 'Go to folder'),
+              onClick: () => onOpenFolder(responseJson.id),
+            },
+          ],
         );
         onClosed();
       })
       .catch(() => {
-        setError(i18n._t('AssetAdmin.FAILED_MOVE', 'There was an error moving the selected items.'));
+        setError(
+          i18n._t(
+            'AssetAdmin.FAILED_MOVE',
+            'There was an error moving the selected items.',
+          ),
+        );
       });
   };
   const { schemaUrl } = sectionConfig.form.moveForm;
@@ -100,7 +114,7 @@ function mapStateToProps(state) {
     selectedFiles,
     title: i18n.sprintf(
       i18n._t('AssetAdmin.MOVE_ITEMS_TO', 'Move %s item(s) to...'),
-      selectedFiles.length
+      selectedFiles.length,
     ),
   };
 }
@@ -124,6 +138,4 @@ function mapDispatchToProps(dispatch) {
 
 export { MoveModal as Component };
 
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-)(MoveModal);
+export default compose(connect(mapStateToProps, mapDispatchToProps))(MoveModal);

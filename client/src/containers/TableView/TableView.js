@@ -7,7 +7,10 @@ import moment from 'moment';
 import Paginator from 'components/Paginator/Paginator';
 import FileStatusIcon from 'components/FileStatusIcon/FileStatusIcon';
 import VersionedBadge from 'components/VersionedBadge/VersionedBadge';
-import { galleryViewPropTypes, galleryViewDefaultProps } from 'containers/Gallery/Gallery';
+import {
+  galleryViewPropTypes,
+  galleryViewDefaultProps,
+} from 'containers/Gallery/Gallery';
 import {
   createColumnHelper,
   flexRender,
@@ -76,7 +79,9 @@ function TableView(_props) {
     }
     // Check if there are any files in one array which aren't present in the other.
     // If there's no descrepencies, we return true.
-    return arrA.every(itemA => arrB.some(itemB => filesAreIdentical(itemA, itemB)));
+    return arrA.every((itemA) =>
+      arrB.some((itemB) => filesAreIdentical(itemA, itemB)),
+    );
   }
 
   // IMPORTANT
@@ -86,7 +91,10 @@ function TableView(_props) {
     const prevProps = prevPropsRef.current;
     // If we changed page or are looking at a different folder, throw away the old refs
     // and reset focus, and skip the rest of the logic in this lifecycle event.
-    if (prevProps.page !== props.page || prevProps.folderId !== props.folderId) {
+    if (
+      prevProps.page !== props.page ||
+      prevProps.folderId !== props.folderId
+    ) {
       // If the files arrays are still identical, the navigation hasn't finished yet, so defer changes for now.
       if (fileArraysAreIdentical(prevProps.files, props.files)) {
         return;
@@ -114,7 +122,10 @@ function TableView(_props) {
     }
 
     // If we removed a file or folder, we have some tidy-up to do.
-    if (props.totalCount < prevProps.totalCount || props.files.length < prevProps.files.length) {
+    if (
+      props.totalCount < prevProps.totalCount ||
+      props.files.length < prevProps.files.length
+    ) {
       // If we have less files/folders than we used to, make sure to remove the extra refs
       // Note that all the refs are correct, there's just some extra old ones at the end of
       // the arrays.
@@ -148,9 +159,15 @@ function TableView(_props) {
     }
 
     // If we added a folder or file, move focus to the first new item
-    if (props.totalCount > prevProps.totalCount || props.files.length > prevProps.files.length) {
+    if (
+      props.totalCount > prevProps.totalCount ||
+      props.files.length > prevProps.files.length
+    ) {
       // The index in the table should be the same as the index in the files array
-      const newRowIndex = props.files.findIndex((item) => !prevProps.files.some((oldItem) => filesAreIdentical(item, oldItem)));
+      const newRowIndex = props.files.findIndex(
+        (item) =>
+          !prevProps.files.some((oldItem) => filesAreIdentical(item, oldItem)),
+      );
       if (newRowIndex > -1) {
         setRovingRowIndex(newRowIndex);
         setRovingColIndex(null);
@@ -170,12 +187,15 @@ function TableView(_props) {
     // Note we're relying on the index in the table being the same as the index in the files array.
     const prevFocusedItem = prevProps.files[rovingRowIndex] ?? null;
     const currentFocusedItem = props.files[rovingRowIndex] ?? null;
-    if (rovingRowIndex !== null
-      && prevFocusedItem?.queuedId
-      && props.totalCount === prevProps.totalCount
-      && !filesAreIdentical(prevFocusedItem, currentFocusedItem)
+    if (
+      rovingRowIndex !== null &&
+      prevFocusedItem?.queuedId &&
+      props.totalCount === prevProps.totalCount &&
+      !filesAreIdentical(prevFocusedItem, currentFocusedItem)
     ) {
-      const newRowIndex = props.files.findIndex((item) => filesAreIdentical(prevFocusedItem, item));
+      const newRowIndex = props.files.findIndex((item) =>
+        filesAreIdentical(prevFocusedItem, item),
+      );
       if (newRowIndex > -1 && newRowIndex !== rovingRowIndex) {
         // Note we don't reset the cell index, since we're just keeping the roving tabindex on the same record when the record moves.
         setRovingRowIndex(newRowIndex);
@@ -183,7 +203,10 @@ function TableView(_props) {
         // It is important that focus change only happens if a different file already has its form open.
         // Otherwise, we have a race condition between moving focus into the newly opened form for the new item
         // and keeping focus on the newly uploaded file.
-        if (prevProps.openFileId && prevProps.openFileId !== prevFocusedItem?.id) {
+        if (
+          prevProps.openFileId &&
+          prevProps.openFileId !== prevFocusedItem?.id
+        ) {
           setDoSetFocus(true);
         }
       }
@@ -206,7 +229,12 @@ function TableView(_props) {
     }
 
     prevPropsRef.current = getPropsToTrack();
-  }, [...Object.values(getPropsToTrack()), rovingColIndex, rovingRowIndex, doSetFocus]);
+  }, [
+    ...Object.values(getPropsToTrack()),
+    rovingColIndex,
+    rovingRowIndex,
+    doSetFocus,
+  ]);
 
   function columnIsSortable(columnId) {
     return ['title', 'lastEdited'].includes(columnId);
@@ -303,7 +331,7 @@ function TableView(_props) {
         }
         break;
       default:
-        // no-op
+      // no-op
     }
   }
 
@@ -367,7 +395,7 @@ function TableView(_props) {
         }
         break;
       default:
-        // no-op
+      // no-op
     }
   }
 
@@ -396,7 +424,7 @@ function TableView(_props) {
         setDoSetFocus(true);
         break;
       default:
-        // no-op
+      // no-op
     }
   }
 
@@ -560,7 +588,9 @@ function TableView(_props) {
         });
       }
     }
-    flags = flags.map(({ ...attributes }) => <VersionedBadge {...attributes} />);
+    flags = flags.map(({ ...attributes }) => (
+      <VersionedBadge {...attributes} />
+    ));
     return flags ? <span>{flags}</span> : null;
   }
 
@@ -568,7 +598,10 @@ function TableView(_props) {
    * Renders the progressbar for a given row
    */
   function renderProgressBar(rowData) {
-    if (!rowData.queuedId || (rowData.message && rowData.message.type === 'error')) {
+    if (
+      !rowData.queuedId ||
+      (rowData.message && rowData.message.type === 'error')
+    ) {
       return null;
     }
     if (rowData.id > 0) {
@@ -594,7 +627,7 @@ function TableView(_props) {
     const attrs = {
       fileID: rowData.id,
       placement: 'top',
-      hasRestrictedAccess
+      hasRestrictedAccess,
     };
     return <FileStatusIcon {...attrs} />;
   }
@@ -605,7 +638,7 @@ function TableView(_props) {
       fileID: rowData.id,
       placement: 'top',
       isTrackedFormUpload,
-      hasRestrictedAccess
+      hasRestrictedAccess,
     };
     return <FileStatusIcon {...attrs} />;
   }
@@ -615,14 +648,16 @@ function TableView(_props) {
    */
   function renderTitle(rowData) {
     const progress = renderProgressBar(rowData);
-    return <div className="fill-width">
-      <div className="flexbox-area-grow">
-        <span>{rowData.title}</span>
-        {rowData.hasRestrictedAccess && renderRestrictedAccess(rowData)}
-        {rowData.isTrackedFormUpload && renderTrackedFormUpload(rowData)}
+    return (
+      <div className="fill-width">
+        <div className="flexbox-area-grow">
+          <span>{rowData.title}</span>
+          {rowData.hasRestrictedAccess && renderRestrictedAccess(rowData)}
+          {rowData.isTrackedFormUpload && renderTrackedFormUpload(rowData)}
+        </div>
+        {progress}
       </div>
-      {progress}
-    </div>;
+    );
   }
 
   /**
@@ -632,7 +667,10 @@ function TableView(_props) {
     if (rowIsUploading(rowData)) {
       return null;
     }
-    if (!props.selectableItems || !(props.selectableFolders || rowData.type !== 'folder')) {
+    if (
+      !props.selectableItems ||
+      !(props.selectableFolders || rowData.type !== 'folder')
+    ) {
       return null;
     }
     const checkboxProps = {
@@ -644,15 +682,19 @@ function TableView(_props) {
       // row, so we shouldn't also announce a checkbox to them.
       'aria-hidden': true,
     };
-    const maxSelected = (
+    const maxSelected =
       ![null, 1].includes(props.maxFilesSelect) &&
-      props.selectedFiles.length >= props.maxFilesSelect
-    );
+      props.selectedFiles.length >= props.maxFilesSelect;
     const labelClassNames = classNames({
       'gallery__table-row__checkbox': true,
-      'gallery__table-row__checkbox--disabled': maxSelected && !rowData.selected,
+      'gallery__table-row__checkbox--disabled':
+        maxSelected && !rowData.selected,
     });
-    return <span className={labelClassNames}><span {...checkboxProps} /></span>;
+    return (
+      <span className={labelClassNames}>
+        <span {...checkboxProps} />
+      </span>
+    );
   }
 
   /**
@@ -665,12 +707,14 @@ function TableView(_props) {
     }
     moment.locale(i18n.detectLocale());
     const momentInstance = moment(rowData.lastEdited);
-    return <time
-      aria-label={momentInstance.format('LLL')}
-      dateTime={momentInstance.format('YYYY-MM-DD[T]HH:mm')}
-    >
-      {momentInstance.format('L LT')}
-    </time>;
+    return (
+      <time
+        aria-label={momentInstance.format('LLL')}
+        dateTime={momentInstance.format('YYYY-MM-DD[T]HH:mm')}
+      >
+        {momentInstance.format('L LT')}
+      </time>
+    );
   }
 
   /**
@@ -693,7 +737,14 @@ function TableView(_props) {
     if (!errorMsg && category === 'image' && url) {
       styles.backgroundImage = `url("${url}")`;
     }
-    return <div title={errorMsg} aria-label={errorMsg} className={thumbnailClassNames} style={styles} />;
+    return (
+      <div
+        title={errorMsg}
+        aria-label={errorMsg}
+        className={thumbnailClassNames}
+        style={styles}
+      />
+    );
   }
 
   /**
@@ -738,7 +789,10 @@ function TableView(_props) {
       return '-1';
     }
     // If we're focused on a cell, only that cell should have the roving tabindex.
-    return (rovingRowIndex === cell.row.index && rovingColIndex === getColumnIndex(cell)) ? '0' : '-1';
+    return rovingRowIndex === cell.row.index &&
+      rovingColIndex === getColumnIndex(cell)
+      ? '0'
+      : '-1';
   }
 
   /**
@@ -760,7 +814,9 @@ function TableView(_props) {
     const rowData = row.original;
     return classNames({
       'gallery__table-row': true,
-      'gallery__table-row--selectable': props.selectableItems && (props.selectableFolders || rowData.type !== 'folder'),
+      'gallery__table-row--selectable':
+        props.selectableItems &&
+        (props.selectableFolders || rowData.type !== 'folder'),
       'gallery__table-row--highlighted': rowData.highlighted,
       'gallery__table-row--selected': rowData.selected,
     });
@@ -828,10 +884,18 @@ function TableView(_props) {
     if (columnIsSortable(header.column.id)) {
       // The "font-icon-" class is intentional. It adds the necessary CSS for adding an icon.
       // The actual icon itself is added through explicit CSS depending on how the column's sorted.
-      return <button onClick={() => handleSort(header)} className="btn gallery__table-column__sort-button">
-        <span className="gallery__table-column__label">{label}</span>
-        <span className="gallery__table-column__sort-icon font-icon-" aria-hidden="true" />
-      </button>;
+      return (
+        <button
+          onClick={() => handleSort(header)}
+          className="btn gallery__table-column__sort-button"
+        >
+          <span className="gallery__table-column__label">{label}</span>
+          <span
+            className="gallery__table-column__sort-icon font-icon-"
+            aria-hidden="true"
+          />
+        </button>
+      );
     }
     return label;
   }
@@ -841,34 +905,53 @@ function TableView(_props) {
    */
   function renderCellContent(cell) {
     const rowData = cell.row.original;
-    let editableText = rowData.canEdit ? null : `${i18n._t('AssetAdmin.NOT_EDITABLE', 'not editable')},`;
+    let editableText = rowData.canEdit
+      ? null
+      : `${i18n._t('AssetAdmin.NOT_EDITABLE', 'not editable')},`;
     let uploadText = null;
     const uploading = rowIsUploading(rowData);
     if (uploading) {
       editableText = null;
       uploadText = rowHasError(rowData)
-        ? i18n._t('AssetAdmin.UPLOAD_FAILED_INSTRUCTION', 'upload failed, press enter to remove')
-        : i18n._t('AssetAdmin.UPLOADING_INSTRUCTION', 'uploading, press enter to cancel');
+        ? i18n._t(
+            'AssetAdmin.UPLOAD_FAILED_INSTRUCTION',
+            'upload failed, press enter to remove',
+          )
+        : i18n._t(
+            'AssetAdmin.UPLOADING_INSTRUCTION',
+            'uploading, press enter to cancel',
+          );
       uploadText += ',';
     }
-    return <>
-      {cell.column.id === 'thumbnail' && <span className="visually-hidden">
-        {rowData.category && i18n._t(`AssetAdmin.CATEGORY_${rowData.category.toUpperCase()}`, rowData.category)},&nbsp;
-        {editableText}&nbsp;
-        {uploadText}&nbsp;
-      </span>}
-      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-    </>;
+    return (
+      <>
+        {cell.column.id === 'thumbnail' && (
+          <span className="visually-hidden">
+            {rowData.category &&
+              i18n._t(
+                `AssetAdmin.CATEGORY_${rowData.category.toUpperCase()}`,
+                rowData.category,
+              )}
+            ,&nbsp;
+            {editableText}&nbsp;
+            {uploadText}&nbsp;
+          </span>
+        )}
+        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+      </>
+    );
   }
 
   function renderPaginator() {
-    return <Paginator
-      totalItems={props.totalCount}
-      maxItemsPerPage={props.limit}
-      currentPage={props.page}
-      onChangePage={(page) => handleSetPage(page)}
-      title={i18n._t('AssetAdmin.FILES')}
-    />;
+    return (
+      <Paginator
+        totalItems={props.totalCount}
+        maxItemsPerPage={props.limit}
+        currentPage={props.page}
+        onChangePage={(page) => handleSetPage(page)}
+        title={i18n._t('AssetAdmin.FILES')}
+      />
+    );
   }
 
   const gridDescriptionID = `asset-admin-grid-${useId()}`;
@@ -911,18 +994,20 @@ function TableView(_props) {
       });
     }
     return columnConf;
-  // props.selectedFiles is used in renderSelect so should really be a dependency here,
-  // however adding it causes the table to be reconstructed whenever an item is selected.
-  // That causes problems with screen readers and keyboard navigation:
-  // 1. After selecting an item with the "Space" key, there is a lag before your next key input will be processed
-  // 2. If you press "Space" to select and item and then just wait, it will re-announce the item you're focused on,
-  //    because it's an entirely new DOM element so to the screen reader it thinks your focus was moved.
+    // props.selectedFiles is used in renderSelect so should really be a dependency here,
+    // however adding it causes the table to be reconstructed whenever an item is selected.
+    // That causes problems with screen readers and keyboard navigation:
+    // 1. After selecting an item with the "Space" key, there is a lag before your next key input will be processed
+    // 2. If you press "Space" to select and item and then just wait, it will re-announce the item you're focused on,
+    //    because it's an entirely new DOM element so to the screen reader it thinks your focus was moved.
   }, [props.selectableItems, props.selectableFolders, props.maxFilesSelect]);
 
   const columnHelper = createColumnHelper();
   const table = useReactTable({
     data: props.files,
-    columns: columnConfig.map(config => columnHelper.accessor(row => row, config)),
+    columns: columnConfig.map((config) =>
+      columnHelper.accessor((row) => row, config),
+    ),
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -930,94 +1015,129 @@ function TableView(_props) {
   if (props.files.length === 0) {
     if (!props.loading) {
       // Show a "no items" notice if there are no items to display
-      return <p role="region" ref={gridRef} tabIndex={-1} className="gallery__no-item-notice">{i18n._t('AssetAdmin.NOITEMSFOUND')}</p>;
+      return (
+        <p
+          role="region"
+          ref={gridRef}
+          tabIndex={-1}
+          className="gallery__no-item-notice"
+        >
+          {i18n._t('AssetAdmin.NOITEMSFOUND')}
+        </p>
+      );
     }
   } else {
     const folders = props.files.filter(folderFilter);
     const files = props.files.filter(fileFilter);
-    const totalPages = props.totalCount <= props.limit ? 1 : Math.ceil(props.totalCount / props.limit);
+    const totalPages =
+      props.totalCount <= props.limit
+        ? 1
+        : Math.ceil(props.totalCount / props.limit);
     const paginationText = i18n.inject(
       i18n._t('Admin.PAGE_OF_PAGES', 'Page {current} of {total}'),
       {
         current: props.page,
         total: totalPages,
-      }
+      },
     );
     const thisPageText = i18n.inject(
-      i18n._t('AssetAdmin.NUM_ITEMS_THIS_PAGE', '{numFolders} folders and {numFiles} files on this page'),
+      i18n._t(
+        'AssetAdmin.NUM_ITEMS_THIS_PAGE',
+        '{numFolders} folders and {numFiles} files on this page',
+      ),
       {
         numFiles: files.length || '0',
         numFolders: folders.length || '0',
-      }
+      },
     );
-    return <table
-      ref={gridRef}
-      role="grid"
-      // There are 4 columns with data
-      // we skip the thumbnail column as it's purely presentational
-      // we skip the checkbox column as that's activated on the row as a whole.
-      aria-colcount={4}
-      aria-multiselectable="true"
-      aria-describedby={gridDescriptionID}
-      tabIndex={-1}
-      className="gallery__table table table-hover"
-      onKeyDown={(event) => handleKeyDown(null, null, event)}
-    >
-      <caption id={gridDescriptionID} className="visually-hidden">{`${paginationText}, ${thisPageText}`}</caption>
-      <thead>
-        {table.getHeaderGroups().map(headerGroup => (
-          <tr key={headerGroup.id}>
-            {headerGroup.headers.map(header => (
-              <th
-                key={header.id}
-                className={getCellClassName(header, true)}
-                aria-sort={getSortOrder(header.column.id)}
-                role={getCellRole(header.column.id, true)}
-              >
-                {renderHeaderContent(header)}
-              </th>
-            ))}
+    return (
+      <table
+        ref={gridRef}
+        role="grid"
+        // There are 4 columns with data
+        // we skip the thumbnail column as it's purely presentational
+        // we skip the checkbox column as that's activated on the row as a whole.
+        aria-colcount={4}
+        aria-multiselectable="true"
+        aria-describedby={gridDescriptionID}
+        tabIndex={-1}
+        className="gallery__table table table-hover"
+        onKeyDown={(event) => handleKeyDown(null, null, event)}
+      >
+        <caption
+          id={gridDescriptionID}
+          className="visually-hidden"
+        >{`${paginationText}, ${thisPageText}`}</caption>
+        <thead>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <th
+                  key={header.id}
+                  className={getCellClassName(header, true)}
+                  aria-sort={getSortOrder(header.column.id)}
+                  role={getCellRole(header.column.id, true)}
+                >
+                  {renderHeaderContent(header)}
+                </th>
+              ))}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {table.getRowModel().rows.map((row) => (
+            <tr
+              // Don't use row.id as the key here because that will reuse the same row element
+              // for different records, which can confuse screen readers.
+              key={row.original.key}
+              className={getTrClassName(row)}
+              // aria-selected must be explicitly ommitted if the item isn't selectable.
+              aria-selected={
+                props.selectable && row.original.canEdit
+                  ? row.original.selected
+                  : null
+              }
+              aria-current={
+                row.original.highlighted && props.openFileId === row.original.id
+                  ? 'page'
+                  : null
+              }
+              tabIndex={getRowTabIndex(
+                row,
+                props.files.some((item) => item.id === props.openFileId),
+              )}
+              onKeyDown={(event) => handleKeyDown(row, null, event)}
+              ref={(el) => {
+                rowRefs.current[row.index] = el;
+              }}
+              // tr gets the "row" role implicitly, but adding it explicitly helps some screen readers.
+              role="row"
+            >
+              {row.getVisibleCells().map((cell) => (
+                <td
+                  tabIndex={getCellTabIndex(cell)}
+                  role={getCellRole(cell.column.id)}
+                  key={cell.id}
+                  onClick={(evt) => handleCellClick(row, cell, evt)}
+                  className={getCellClassName(cell, false)}
+                  onKeyDown={(event) => handleKeyDown(row, cell, event)}
+                  ref={(el) => {
+                    setCellRef(cell, el);
+                  }}
+                >
+                  {renderCellContent(cell)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={columnConfig.length}>{renderPaginator()}</td>
           </tr>
-        ))}
-      </thead>
-      <tbody>
-        {table.getRowModel().rows.map(row => (
-          <tr
-            // Don't use row.id as the key here because that will reuse the same row element
-            // for different records, which can confuse screen readers.
-            key={row.original.key}
-            className={getTrClassName(row)}
-            // aria-selected must be explicitly ommitted if the item isn't selectable.
-            aria-selected={(props.selectable && row.original.canEdit) ? row.original.selected : null}
-            aria-current={(row.original.highlighted && props.openFileId === row.original.id) ? 'page' : null}
-            tabIndex={getRowTabIndex(row, props.files.some((item) => item.id === props.openFileId))}
-            onKeyDown={(event) => handleKeyDown(row, null, event)}
-            ref={(el) => { rowRefs.current[row.index] = el; }}
-            // tr gets the "row" role implicitly, but adding it explicitly helps some screen readers.
-            role="row"
-          >
-            {row.getVisibleCells().map(cell => (
-              <td
-                tabIndex={getCellTabIndex(cell)}
-                role={getCellRole(cell.column.id)}
-                key={cell.id}
-                onClick={(evt) => handleCellClick(row, cell, evt)}
-                className={getCellClassName(cell, false)}
-                onKeyDown={(event) => handleKeyDown(row, cell, event)}
-                ref={(el) => { setCellRef(cell, el); }}
-              >
-                {renderCellContent(cell)}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colSpan={columnConfig.length}>{renderPaginator()}</td>
-        </tr>
-      </tfoot>
-    </table>;
+        </tfoot>
+      </table>
+    );
   }
 }
 

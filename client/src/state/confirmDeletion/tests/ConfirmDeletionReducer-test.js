@@ -16,10 +16,10 @@ const files = [
 describe('Confirm Deletion State Reducers', () => {
   describe(ACTION_TYPES.CONFIRM_DELETION_ASK, () => {
     it('Asking to confirm deletion', () => {
-      const actualNewState = reducer(
-        initialState,
-        { type: ACTION_TYPES.CONFIRM_DELETION_ASK, payload: { files } }
-      );
+      const actualNewState = reducer(initialState, {
+        type: ACTION_TYPES.CONFIRM_DELETION_ASK,
+        payload: { files },
+      });
       expect(actualNewState.showConfirmation).toBe(true);
       expect(actualNewState.transition).toBe(TRANSITIONS.NO_TRANSITION);
       expect(actualNewState.files).toBe(files);
@@ -30,9 +30,9 @@ describe('Confirm Deletion State Reducers', () => {
         {
           showConfirmation: true,
           transition: TRANSITIONS.CANCELING,
-          files: [{ id: 5, title: 'monkey.jpg', type: FILE }]
+          files: [{ id: 5, title: 'monkey.jpg', type: FILE }],
         },
-        { type: ACTION_TYPES.CONFIRM_DELETION_ASK, payload: { files } }
+        { type: ACTION_TYPES.CONFIRM_DELETION_ASK, payload: { files } },
       );
       expect(actualNewState.showConfirmation).toBe(true);
       expect(actualNewState.transition).toBe(TRANSITIONS.NO_TRANSITION);
@@ -43,8 +43,12 @@ describe('Confirm Deletion State Reducers', () => {
   describe(ACTION_TYPES.CONFIRM_DELETION_CONFIRM, () => {
     it('User as confirm deletion', () => {
       const actualNewState = reducer(
-        { showConfirmation: true, transition: TRANSITIONS.NO_TRANSITION, files },
-        { type: ACTION_TYPES.CONFIRM_DELETION_CONFIRM, payload: { } }
+        {
+          showConfirmation: true,
+          transition: TRANSITIONS.NO_TRANSITION,
+          files,
+        },
+        { type: ACTION_TYPES.CONFIRM_DELETION_CONFIRM, payload: {} },
       );
       expect(actualNewState.showConfirmation).toBe(true);
       expect(actualNewState.transition).toBe(TRANSITIONS.DELETING);
@@ -53,8 +57,12 @@ describe('Confirm Deletion State Reducers', () => {
 
     it('User confirm deletion, but the modal is already gone', () => {
       const actualNewState = reducer(
-        { showConfirmation: false, transition: TRANSITIONS.NO_TRANSITION, files },
-        { type: ACTION_TYPES.CONFIRM_DELETION_CONFIRM, payload: { } }
+        {
+          showConfirmation: false,
+          transition: TRANSITIONS.NO_TRANSITION,
+          files,
+        },
+        { type: ACTION_TYPES.CONFIRM_DELETION_CONFIRM, payload: {} },
       );
       expect(actualNewState.showConfirmation).toBe(false);
       expect(actualNewState.transition).toBe(TRANSITIONS.NO_TRANSITION);
@@ -63,10 +71,14 @@ describe('Confirm Deletion State Reducers', () => {
   });
 
   describe(ACTION_TYPES.CONFIRM_DELETION_CANCEL, () => {
-    it('User doesn\'t want to delete anymore', () => {
+    it("User doesn't want to delete anymore", () => {
       const actualNewState = reducer(
-        { showConfirmation: true, transition: TRANSITIONS.NO_TRANSITION, files },
-        { type: ACTION_TYPES.CONFIRM_DELETION_CANCEL, payload: { } }
+        {
+          showConfirmation: true,
+          transition: TRANSITIONS.NO_TRANSITION,
+          files,
+        },
+        { type: ACTION_TYPES.CONFIRM_DELETION_CANCEL, payload: {} },
       );
       expect(actualNewState.showConfirmation).toBe(true);
       expect(actualNewState.transition).toBe(TRANSITIONS.CANCELING);
@@ -74,10 +86,10 @@ describe('Confirm Deletion State Reducers', () => {
     });
 
     it('Cancel after reset', () => {
-      const actualNewState = reducer(
-        initialState,
-        { type: ACTION_TYPES.CONFIRM_DELETION_CANCEL, payload: { } }
-      );
+      const actualNewState = reducer(initialState, {
+        type: ACTION_TYPES.CONFIRM_DELETION_CANCEL,
+        payload: {},
+      });
       expect(actualNewState.showConfirmation).toBe(false);
       expect(actualNewState.transition).toBe(TRANSITIONS.NO_TRANSITION);
       expect(actualNewState.files).toEqual([]);
@@ -85,10 +97,14 @@ describe('Confirm Deletion State Reducers', () => {
   });
 
   describe(ACTION_TYPES.CONFIRM_DELETION_CANCEL, () => {
-    it('User doesn\'t want to delete anymore', () => {
+    it("User doesn't want to delete anymore", () => {
       const actualNewState = reducer(
-        { showConfirmation: true, transition: TRANSITIONS.NO_TRANSITION, files },
-        { type: ACTION_TYPES.CONFIRM_DELETION_CANCEL, payload: { } }
+        {
+          showConfirmation: true,
+          transition: TRANSITIONS.NO_TRANSITION,
+          files,
+        },
+        { type: ACTION_TYPES.CONFIRM_DELETION_CANCEL, payload: {} },
       );
       expect(actualNewState.showConfirmation).toBe(true);
       expect(actualNewState.transition).toBe(TRANSITIONS.CANCELING);
@@ -96,10 +112,10 @@ describe('Confirm Deletion State Reducers', () => {
     });
 
     it('Cancel after reset', () => {
-      const actualNewState = reducer(
-        initialState,
-        { type: ACTION_TYPES.CONFIRM_DELETION_CANCEL, payload: { } }
-      );
+      const actualNewState = reducer(initialState, {
+        type: ACTION_TYPES.CONFIRM_DELETION_CANCEL,
+        payload: {},
+      });
       expect(actualNewState.showConfirmation).toBe(false);
       expect(actualNewState.transition).toBe(TRANSITIONS.NO_TRANSITION);
       expect(actualNewState.files).toEqual([]);
@@ -108,17 +124,17 @@ describe('Confirm Deletion State Reducers', () => {
 
   describe(ACTION_TYPES.CONFIRM_DELETION_RESET, () => {
     it('Reset bring evertything back to initial state', () => {
-      const actualNewState = reducer(
-        initialState,
-        { type: ACTION_TYPES.CONFIRM_DELETION_RESET, payload: { } }
-      );
+      const actualNewState = reducer(initialState, {
+        type: ACTION_TYPES.CONFIRM_DELETION_RESET,
+        payload: {},
+      });
       expect(actualNewState).toBe(initialState);
     });
 
     it('Reset udpates unset files as well', () => {
       const actualNewState = reducer(
         { showConfirmation: true, transition: TRANSITIONS.DELETING, files },
-        { type: ACTION_TYPES.CONFIRM_DELETION_RESET, payload: { } }
+        { type: ACTION_TYPES.CONFIRM_DELETION_RESET, payload: {} },
       );
       expect(actualNewState).toBe(initialState);
     });
@@ -126,10 +142,10 @@ describe('Confirm Deletion State Reducers', () => {
 
   describe(ACTION_TYPES.CONFIRM_DELETION_MODAL_CLOSE, () => {
     it('Modal close after delete request is done', () => {
-      const actualNewState = reducer(
-        initialState,
-        { type: ACTION_TYPES.CONFIRM_DELETION_MODAL_CLOSE, payload: { } }
-      );
+      const actualNewState = reducer(initialState, {
+        type: ACTION_TYPES.CONFIRM_DELETION_MODAL_CLOSE,
+        payload: {},
+      });
       expect(actualNewState.showConfirmation).toBe(false);
       expect(actualNewState.transition).toBe(TRANSITIONS.NO_TRANSITION);
       expect(actualNewState.files).toEqual([]);
@@ -138,7 +154,7 @@ describe('Confirm Deletion State Reducers', () => {
     it('Modal close before delete request is done', () => {
       const actualNewState = reducer(
         { showConfirmation: true, transition: TRANSITIONS.DELETING, files },
-        { type: ACTION_TYPES.CONFIRM_DELETION_MODAL_CLOSE, payload: { } }
+        { type: ACTION_TYPES.CONFIRM_DELETION_MODAL_CLOSE, payload: {} },
       );
       expect(actualNewState.showConfirmation).toBe(false);
       expect(actualNewState.transition).toBe(TRANSITIONS.NO_TRANSITION);

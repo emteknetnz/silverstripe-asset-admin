@@ -20,23 +20,27 @@ const AssetAdminBreadcrumb = ({
   getUrl,
   onBrowse,
   onFolderIcon,
-  PlainBreadcrumbComponent = PlainBreadcrumb
+  PlainBreadcrumbComponent = PlainBreadcrumb,
 }) => {
   // Simple wrapper method around onBrowse that suppress the event
-  const handleClick = (...args) => (event) => {
-    event.preventDefault();
-    onBrowse(...args);
-  };
+  const handleClick =
+    (...args) =>
+    (event) => {
+      event.preventDefault();
+      onBrowse(...args);
+    };
 
   // Simple wrapper around getURL to make sure a callback has been provided
   const hrefBuilder = (...args) => getUrl && getUrl(...args);
 
   // Set root breadcrumb
-  const breadcrumbs = [{
-    text: i18n._t('AssetAdmin.FILES', 'Files'),
-    href: hrefBuilder(0, null, query),
-    onClick: handleClick(0, null, query),
-  }];
+  const breadcrumbs = [
+    {
+      text: i18n._t('AssetAdmin.FILES', 'Files'),
+      href: hrefBuilder(0, null, query),
+      onClick: handleClick(0, null, query),
+    },
+  ];
 
   if (folder && folder.id) {
     // Add ancestor folders
@@ -45,7 +49,7 @@ const AssetAdminBreadcrumb = ({
         breadcrumbs.push({
           text: parent.title,
           href: hrefBuilder(parent.id, null, query),
-          onClick: handleClick(parent.id, null, query)
+          onClick: handleClick(parent.id, null, query),
         });
       });
     }
@@ -60,23 +64,21 @@ const AssetAdminBreadcrumb = ({
         },
         'aria-label': i18n._t('AssetAdmin.EDIT_FOLDER', 'Edit folder'),
         title: i18n._t('AssetAdmin.EDIT_FOLDER', 'Edit folder'),
-      }
+      },
     ];
 
     if (folder.hasRestrictedAccess) {
-      icons.push(
-        {
-          nodeName: 'FileStatusIcon',
-          hasRestrictedAccess: true,
-        }
-      );
+      icons.push({
+        nodeName: 'FileStatusIcon',
+        hasRestrictedAccess: true,
+      });
     }
 
     breadcrumbs.push({
       text: folder.title,
       href: hrefBuilder(folder.id, null, query),
       onClick: handleClick(folder.id, null, query),
-      icons
+      icons,
     });
   }
 
@@ -109,7 +111,10 @@ AssetAdminBreadcrumb.propTypes = {
     canView: PropTypes.bool,
     canEdit: PropTypes.bool,
   }),
-  PlainBreadcrumbComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
+  PlainBreadcrumbComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
 };
 
 export default AssetAdminBreadcrumb;

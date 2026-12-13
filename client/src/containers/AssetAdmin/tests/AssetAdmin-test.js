@@ -11,8 +11,8 @@ jest.mock('lib/getFormSchema', () => ({
   __esModule: true,
   default: () => ({
     schemaUrl: 'mySchemaUrl',
-    targetId: 'myTargetId'
-  })
+    targetId: 'myTargetId',
+  }),
 }));
 
 let resolveBackendGet;
@@ -24,17 +24,19 @@ let lastBackendPostEndpoint;
 let lastBackendPostData;
 
 jest.mock('lib/Backend', () => ({
-  get: (endpoint) => new Promise((resolve, reject) => {
-    resolveBackendGet = resolve;
-    rejectBackendGet = reject;
-    lastBackendGetEndpoint = endpoint;
-  }),
-  post: (endpoint, data) => new Promise((resolve, reject) => {
-    resolveBackendPost = resolve;
-    rejectBackendPost = reject;
-    lastBackendPostEndpoint = endpoint;
-    lastBackendPostData = data;
-  }),
+  get: (endpoint) =>
+    new Promise((resolve, reject) => {
+      resolveBackendGet = resolve;
+      rejectBackendGet = reject;
+      lastBackendGetEndpoint = endpoint;
+    }),
+  post: (endpoint, data) =>
+    new Promise((resolve, reject) => {
+      resolveBackendPost = resolve;
+      rejectBackendPost = reject;
+      lastBackendPostEndpoint = endpoint;
+      lastBackendPostData = data;
+    }),
 }));
 
 window.ss.config = {
@@ -44,7 +46,7 @@ window.ss.config = {
       name: 'SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen',
       endpoints: {
         read: 'test/endpoint/read',
-      }
+      },
     },
   ],
 };
@@ -94,13 +96,14 @@ afterEach(() => {
 function createJsonError(message) {
   return {
     response: {
-      json: () => Promise.resolve({
-        errors: [
-          {
-            value: message
-          }
-        ],
-      }),
+      json: () =>
+        Promise.resolve({
+          errors: [
+            {
+              value: message,
+            },
+          ],
+        }),
     },
   };
 }
@@ -108,8 +111,7 @@ function createJsonError(message) {
 function makeProps(obj = {}) {
   return {
     client: {
-      dataId: () => null
-        .mockReturnValue({ id: 1 }),
+      dataId: () => null.mockReturnValue({ id: 1 }),
     },
     dialog: true,
     sectionConfig: {
@@ -199,44 +201,56 @@ function makeProps(obj = {}) {
       },
     },
     showSearch: true,
-    EditorComponent: ({ onSubmit }) => <div data-testid="test-editor" onClick={() => onSubmit(...nextParams)}/>,
-    GalleryComponent: ({ onPublish, onUnpublish, onSuccessfulUploadQueue, files }) => <div
-      data-testid="test-gallery"
-      onClick={() => {
-        if (nextAction === 'publish') {
-          onPublish(...nextParams);
-        } else if (nextAction === 'unpublish') {
-          onUnpublish(...nextParams);
-        } else if (nextAction === 'successfulupload') {
-          onSuccessfulUploadQueue(...nextParams);
-        } else if (nextAction === 'files') {
-          lastReturn = files;
-        }
-      }}
-    />,
-    SearchComponent: ({ onSearch }) => <div data-testid="test-search" onClick={() => onSearch(...nextParams)}/>,
-    BulkDeleteConfirmationComponent: ({ onConfirm }) => <div data-testid="test-bulk-delete-confirmation" onClick={() => onConfirm(...nextParams)}/>,
-    ...obj
+    EditorComponent: ({ onSubmit }) => (
+      <div data-testid="test-editor" onClick={() => onSubmit(...nextParams)} />
+    ),
+    GalleryComponent: ({
+      onPublish,
+      onUnpublish,
+      onSuccessfulUploadQueue,
+      files,
+    }) => (
+      <div
+        data-testid="test-gallery"
+        onClick={() => {
+          if (nextAction === 'publish') {
+            onPublish(...nextParams);
+          } else if (nextAction === 'unpublish') {
+            onUnpublish(...nextParams);
+          } else if (nextAction === 'successfulupload') {
+            onSuccessfulUploadQueue(...nextParams);
+          } else if (nextAction === 'files') {
+            lastReturn = files;
+          }
+        }}
+      />
+    ),
+    SearchComponent: ({ onSearch }) => (
+      <div data-testid="test-search" onClick={() => onSearch(...nextParams)} />
+    ),
+    BulkDeleteConfirmationComponent: ({ onConfirm }) => (
+      <div
+        data-testid="test-bulk-delete-confirmation"
+        onClick={() => onConfirm(...nextParams)}
+      />
+    ),
+    ...obj,
   };
 }
 
 test('AssetAdmin refetchFolder reject known error', async () => {
-  render(
-    <AssetAdmin {...makeProps()} />
-  );
+  render(<AssetAdmin {...makeProps()} />);
   rejectBackendGet(createJsonError('Cannot read files'));
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('Cannot read files');
 });
 
 test('AssetAdmin refetchFolder reject unknown error', async () => {
-  render(
-    <AssetAdmin {...makeProps()} />
-  );
+  render(<AssetAdmin {...makeProps()} />);
   rejectBackendGet();
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('An unknown error has occurred.');
 });
 
@@ -244,24 +258,28 @@ test('AssetAdmin handleSubmitEditor should call the onSubmitEditor property when
   const onSubmitEditor = jest.fn(() => Promise.resolve(null));
   const paramSubmit = jest.fn(() => Promise.resolve(null));
   render(
-    <AssetAdmin {...makeProps({
-      onSubmitEditor
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        onSubmitEditor,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const editor = await screen.findByTestId('test-editor');
   nextParams = [{}, 'action_test', paramSubmit];
   fireEvent.click(editor);
-  expect(onSubmitEditor).toBeCalledWith({}, 'action_test', paramSubmit, undefined);
+  expect(onSubmitEditor).toBeCalledWith(
+    {},
+    'action_test',
+    paramSubmit,
+    undefined,
+  );
   expect(paramSubmit).not.toBeCalled();
 });
 
 test('AssetAdmin handleSubmitEditor should call the paramSubmit given when no onSubmitEditor is supplied', async () => {
   const paramSubmit = jest.fn(() => Promise.resolve(null));
-  render(
-    <AssetAdmin {...makeProps()}/>
-  );
+  render(<AssetAdmin {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   const editor = await screen.findByTestId('test-editor');
   nextParams = [{}, 'action_test', paramSubmit];
@@ -272,22 +290,25 @@ test('AssetAdmin handleSubmitEditor should call the paramSubmit given when no on
 test('AssetAdmin handleBrowse should clear selected files when folder changes', async () => {
   const deselectFiles = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 2,
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
-        }
-      }
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 2,
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const search = await screen.findByTestId('test-search');
-  nextParams = [{
-    currentFolderOnly: false
-  }];
+  nextParams = [
+    {
+      currentFolderOnly: false,
+    },
+  ];
   fireEvent.click(search);
   expect(deselectFiles.mock.calls.length).toBe(2);
 });
@@ -295,32 +316,35 @@ test('AssetAdmin handleBrowse should clear selected files when folder changes', 
 test('AssetAdmin handleBrowse should not clear selected', async () => {
   const deselectFiles = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 2,
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
-        }
-      }
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 2,
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const search = await screen.findByTestId('test-search');
-  nextParams = [{
-    currentFolderOnly: true
-  }];
+  nextParams = [
+    {
+      currentFolderOnly: true,
+    },
+  ];
   fireEvent.click(search);
   expect(deselectFiles.mock.calls.length).toBe(1);
 });
 
 const setupHandleDeleteTest = async () => {
-  render(
-    <AssetAdmin {...makeProps()}/>
-  );
+  render(<AssetAdmin {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
-  const confirmation = await screen.findByTestId('test-bulk-delete-confirmation');
+  const confirmation = await screen.findByTestId(
+    'test-bulk-delete-confirmation',
+  );
   nextParams = [[1]];
   fireEvent.click(confirmation);
 };
@@ -336,7 +360,7 @@ test('AssetAdmin handleDelete reject known error', async () => {
   await setupHandleDeleteTest();
   rejectBackendPost(createJsonError('Cannot delete files'));
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('Cannot delete files');
 });
 
@@ -344,47 +368,48 @@ test('AssetAdmin handleDelete reject unknown error', async () => {
   await setupHandleDeleteTest();
   rejectBackendPost();
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('An unknown error has occurred.');
 });
 
 test('AssetAdmin handleDelete should remove the file from the queued files list', async () => {
   const removeQueuedFile = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: [
-          {
-            id: 2,
-            queuedId: 2
-          },
-        ]
-      },
-      actions: {
-        ...makeProps().actions,
+    <AssetAdmin
+      {...makeProps({
         queuedFiles: {
-          ...makeProps().actions.queuedFiles,
-          removeQueuedFile
-        }
-      },
-    })}
-    />
+          items: [
+            {
+              id: 2,
+              queuedId: 2,
+            },
+          ],
+        },
+        actions: {
+          ...makeProps().actions,
+          queuedFiles: {
+            ...makeProps().actions.queuedFiles,
+            removeQueuedFile,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
-  const confirmation = await screen.findByTestId('test-bulk-delete-confirmation');
+  const confirmation = await screen.findByTestId(
+    'test-bulk-delete-confirmation',
+  );
   nextParams = [[2]];
   fireEvent.click(confirmation);
   resolveBackendPost();
   // wait for the next tick to ensure that the post request has completed
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(removeQueuedFile.mock.calls.length).toBe(1);
   expect(removeQueuedFile.mock.calls[0][0]).toEqual(2);
 });
 
 const setupDoPublishTest = async () => {
-  render(
-    <AssetAdmin {...makeProps()}/>
-  );
+  render(<AssetAdmin {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'publish';
@@ -403,7 +428,7 @@ test('AssetAdmin doPublish reject known error', async () => {
   await setupDoPublishTest();
   rejectBackendPost(createJsonError('Cannot publish files'));
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('Cannot publish files');
 });
 
@@ -411,16 +436,14 @@ test('AssetAdmin doPublish reject unknown error', async () => {
   await setupDoPublishTest();
   rejectBackendPost();
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('An unknown error has occurred.');
 });
 
 const setupReadLiveOwnerCountsTest = async () => {
   // simulate confirming window.confirm() dialog
   global.confirm = jest.fn(() => true);
-  render(
-    <AssetAdmin {...makeProps()}/>
-  );
+  render(<AssetAdmin {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'unpublish';
@@ -432,7 +455,7 @@ test('AssetAdmin readLiveOwnerCounts reject known error', async () => {
   await setupReadLiveOwnerCountsTest();
   rejectBackendGet(createJsonError('Cannot read live owner counts'));
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('Cannot read live owner counts');
 });
 
@@ -440,7 +463,7 @@ test('AssetAdmin readLiveOwnerCounts reject unknown error', async () => {
   await setupReadLiveOwnerCountsTest();
   rejectBackendGet();
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('An unknown error has occurred.');
 });
 
@@ -458,12 +481,14 @@ const setupDoUnpublishTest = async () => {
         id: 2,
         count: 1,
         message: 'ipsum',
-      }
-    ]
+      },
+    ],
   });
-  expect(lastBackendGetEndpoint).toBe('test/endpoint/readLiveOwnerCounts?ids[]=1&ids[]=2');
+  expect(lastBackendGetEndpoint).toBe(
+    'test/endpoint/readLiveOwnerCounts?ids[]=1&ids[]=2',
+  );
   // wait for the next tick to ensure that the post request has fired
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
 };
 
 test('AssetAdmin doUnpublish should unpublish a file', async () => {
@@ -477,7 +502,7 @@ test('AssetAdmin doUnpublish reject known error', async () => {
   await setupDoUnpublishTest();
   rejectBackendPost(createJsonError('Cannot unpublish files'));
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('Cannot unpublish files');
 });
 
@@ -485,24 +510,25 @@ test('AssetAdmin doUnpublish reject unknown error', async () => {
   await setupDoUnpublishTest();
   rejectBackendPost();
   // sleep for 0 seconds to get the next tick
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(lastToastErrorMessage).toBe('An unknown error has occurred.');
 });
 
 test('AssetAdmin handleUploadQueue should not refresh if no file is open', async () => {
   const read = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      fileId: 0,
-      actions: {
-        ...makeProps().actions,
-        files: {
-          ...makeProps().actions.files,
-          read
-        }
-      },
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        fileId: 0,
+        actions: {
+          ...makeProps().actions,
+          files: {
+            ...makeProps().actions.files,
+            read,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
@@ -513,13 +539,14 @@ test('AssetAdmin handleUploadQueue should not refresh if no file is open', async
 
 test('AssetAdmin getFiles no files provided', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: []
-      },
-      folderId: 99
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        queuedFiles: {
+          items: [],
+        },
+        folderId: 99,
+      })}
+    />,
   );
   resolveBackendGet({
     json: () => ({
@@ -539,154 +566,171 @@ test('AssetAdmin getFiles no files provided', async () => {
 
 test('AssetAdmin getFiles some files in a folder', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      files: [
-        { id: 1, name: 'file one', type: 'image/jpeg', parent: { id: 99 } },
-        { id: 2, name: 'file two', type: 'image/jpeg', parent: { id: 99 } }
-      ],
-      queuedFiles: {
-        items: []
-      },
-      folderId: 99
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        files: [
+          { id: 1, name: 'file one', type: 'image/jpeg', parent: { id: 99 } },
+          { id: 2, name: 'file two', type: 'image/jpeg', parent: { id: 99 } },
+        ],
+        queuedFiles: {
+          items: [],
+        },
+        folderId: 99,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
-  expect(lastReturn.map(f => f.id)).toStrictEqual([1, 2]);
+  expect(lastReturn.map((f) => f.id)).toStrictEqual([1, 2]);
 });
 
 test('AssetAdmin getFiles some files in a folder', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: [
-          { id: 3, name: 'file three', type: 'image/jpeg', parent: { id: 99 } },
-          { id: 4, name: 'file four', type: 'image/jpeg', parent: { id: 99 } }
-        ]
-      },
-      folderId: 99
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        queuedFiles: {
+          items: [
+            {
+              id: 3,
+              name: 'file three',
+              type: 'image/jpeg',
+              parent: { id: 99 },
+            },
+            {
+              id: 4,
+              name: 'file four',
+              type: 'image/jpeg',
+              parent: { id: 99 },
+            },
+          ],
+        },
+        folderId: 99,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
-  expect(lastReturn.map(f => f.id)).toStrictEqual([3, 4, 1, 2]);
+  expect(lastReturn.map((f) => f.id)).toStrictEqual([3, 4, 1, 2]);
 });
 
 test('AssetAdmin getFiles upload error e.g. invalid file extension', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: [
-          {
-            id: 0,
-            name: 'invalid file attempted to upload',
-            type: 'alien/artifact',
-            parent: { id: 0 },
-            message: { type: 'error', value: 'Invalid file extension' },
-            uploadedToFolderId: 99,
-          },
-        ]
-      },
-      folderId: 99
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        queuedFiles: {
+          items: [
+            {
+              id: 0,
+              name: 'invalid file attempted to upload',
+              type: 'alien/artifact',
+              parent: { id: 0 },
+              message: { type: 'error', value: 'Invalid file extension' },
+              uploadedToFolderId: 99,
+            },
+          ],
+        },
+        folderId: 99,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
-  expect(lastReturn.map(f => f.id)).toStrictEqual([0, 1, 2]);
+  expect(lastReturn.map((f) => f.id)).toStrictEqual([0, 1, 2]);
 });
 
 test('AssetAdmin getFiles upload in progress', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: [
-          {
-            id: 0,
-            name: 'file uploading',
-            type: 'image/jpeg',
-            parent: { id: 0 },
-            uploadedToFolderId: 99,
-          },
-        ]
-      },
-      folderId: 99
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        queuedFiles: {
+          items: [
+            {
+              id: 0,
+              name: 'file uploading',
+              type: 'image/jpeg',
+              parent: { id: 0 },
+              uploadedToFolderId: 99,
+            },
+          ],
+        },
+        folderId: 99,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
-  expect(lastReturn.map(f => f.id)).toStrictEqual([0, 1, 2]);
+  expect(lastReturn.map((f) => f.id)).toStrictEqual([0, 1, 2]);
 });
 
 test('AssetAdmin getFiles upload in progress to root folder', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: [
-          {
-            id: 0,
-            name: 'file uploading',
-            type: 'image/jpeg',
-            parent: { id: 0 },
-            uploadedToFolderId: 0,
-          },
-        ]
-      },
-      folderId: 0
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        queuedFiles: {
+          items: [
+            {
+              id: 0,
+              name: 'file uploading',
+              type: 'image/jpeg',
+              parent: { id: 0 },
+              uploadedToFolderId: 0,
+            },
+          ],
+        },
+        folderId: 0,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
-  expect(lastReturn.map(f => f.id)).toStrictEqual([0, 1, 2]);
+  expect(lastReturn.map((f) => f.id)).toStrictEqual([0, 1, 2]);
 });
 
 test('AssetAdmin viewing a folder after uploading to a different folder', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: [
-          {
-            id: 0,
-            name: 'file uploaded',
-            type: 'image/jpeg',
-            parent: { id: 0 },
-            uploadedToFolderId: 77,
-          },
-        ]
-      }
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        queuedFiles: {
+          items: [
+            {
+              id: 0,
+              name: 'file uploaded',
+              type: 'image/jpeg',
+              parent: { id: 0 },
+              uploadedToFolderId: 77,
+            },
+          ],
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
-  expect(lastReturn.map(f => f.id)).toStrictEqual([1, 2]);
+  expect(lastReturn.map((f) => f.id)).toStrictEqual([1, 2]);
 });
 
 test('AssetAdmin getFiles should separate folders and files', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: []
-      },
-      folderId: 99
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        queuedFiles: {
+          items: [],
+        },
+        folderId: 99,
+      })}
+    />,
   );
   resolveBackendGet({
     json: () => ({
@@ -706,7 +750,7 @@ test('AssetAdmin getFiles should separate folders and files', async () => {
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
-  expect(lastReturn.map(f => f.id)).toStrictEqual([2, 4, 1, 3]);
+  expect(lastReturn.map((f) => f.id)).toStrictEqual([2, 4, 1, 3]);
 });
 
 test('AssetAdmin handleSort should update query and refetch', async () => {
@@ -715,50 +759,63 @@ test('AssetAdmin handleSort should update query and refetch', async () => {
     <div data-testid="test-gallery" onClick={() => onSort && onSort('title')} />
   );
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      fileId: 10,
-      query: {
-        sort: 'name',
-        limit: 20,
-        page: 2,
-      },
-      onBrowse,
-      GalleryComponent: GalleryMock
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        fileId: 10,
+        query: {
+          sort: 'name',
+          limit: 20,
+          page: 2,
+        },
+        onBrowse,
+        GalleryComponent: GalleryMock,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   fireEvent.click(gallery);
-  expect(onBrowse).toHaveBeenCalledWith(5, 10, expect.objectContaining({
-    sort: 'title',
-  }));
+  expect(onBrowse).toHaveBeenCalledWith(
+    5,
+    10,
+    expect.objectContaining({
+      sort: 'title',
+    }),
+  );
 });
 
 test('AssetAdmin handleViewChange should update query', async () => {
   const onBrowse = jest.fn();
   const GalleryMock = ({ onViewChange }) => (
-    <div data-testid="test-gallery" onClick={() => onViewChange && onViewChange('tile')} />
+    <div
+      data-testid="test-gallery"
+      onClick={() => onViewChange && onViewChange('tile')}
+    />
   );
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      fileId: 10,
-      query: {
-        view: 'table',
-      },
-      onBrowse,
-      GalleryComponent: GalleryMock
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        fileId: 10,
+        query: {
+          view: 'table',
+        },
+        onBrowse,
+        GalleryComponent: GalleryMock,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   fireEvent.click(gallery);
-  expect(onBrowse).toHaveBeenCalledWith(5, 10, expect.objectContaining({
-    view: 'tile',
-  }));
+  expect(onBrowse).toHaveBeenCalledWith(
+    5,
+    10,
+    expect.objectContaining({
+      view: 'tile',
+    }),
+  );
 });
 
 test('AssetAdmin handleSetPage should update query and refetch', async () => {
@@ -767,51 +824,63 @@ test('AssetAdmin handleSetPage should update query and refetch', async () => {
     <div data-testid="test-gallery" onClick={() => onSetPage && onSetPage(3)} />
   );
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      fileId: 10,
-      query: {
-        page: 1,
-      },
-      onBrowse,
-      GalleryComponent: GalleryMock
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        fileId: 10,
+        query: {
+          page: 1,
+        },
+        onBrowse,
+        GalleryComponent: GalleryMock,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   fireEvent.click(gallery);
-  expect(onBrowse).toHaveBeenCalledWith(5, 10, expect.objectContaining({
-    page: 3,
-  }));
+  expect(onBrowse).toHaveBeenCalledWith(
+    5,
+    10,
+    expect.objectContaining({
+      page: 3,
+    }),
+  );
 });
 
 test('AssetAdmin handleImageEdited should refresh the current record rather than navigate', async () => {
   const onBrowse = jest.fn();
   const resetFileDetails = jest.fn();
   const EditorMock = ({ onImageEdited }) => (
-    <div data-testid="test-editor" onClick={() => onImageEdited && onImageEdited()} />
+    <div
+      data-testid="test-editor"
+      onClick={() => onImageEdited && onImageEdited()}
+    />
   );
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      fileId: 10,
-      query: {
-        sort: 'name',
-        page: 2,
-      },
-      onBrowse,
-      resetFileDetails,
-      EditorComponent: EditorMock
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        fileId: 10,
+        query: {
+          sort: 'name',
+          page: 2,
+        },
+        onBrowse,
+        resetFileDetails,
+        EditorComponent: EditorMock,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const editor = await screen.findByTestId('test-editor');
   fireEvent.click(editor);
   // The edited pixels are on the record already open, so its detail data is re-fetched in place -
   // there is no new file to navigate to.
-  expect(resetFileDetails).toHaveBeenCalledWith(5, 10, { sort: 'name', page: 2 });
+  expect(resetFileDetails).toHaveBeenCalledWith(5, 10, {
+    sort: 'name',
+    page: 2,
+  });
   expect(onBrowse).not.toHaveBeenCalled();
 });
 
@@ -819,17 +888,18 @@ test('AssetAdmin handleBackButtonClick should navigate to parent folder', async 
   const deselectFiles = jest.fn();
   const onBrowse = jest.fn();
   const { container } = render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      onBrowse,
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
-        }
-      }
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        onBrowse,
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet({
     json: () => ({
@@ -856,19 +926,20 @@ test('AssetAdmin handleBackButtonClick should navigate to parent folder', async 
 test('AssetAdmin should render with search filters', async () => {
   const deselectFiles = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      query: {
-        filter: { name: 'test' }
-      },
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
-        }
-      }
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        query: {
+          filter: { name: 'test' },
+        },
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet({
     json: () => ({
@@ -894,26 +965,27 @@ test('AssetAdmin handleClearSearch should close search and navigate to folder', 
     <div data-testid="test-search" onClick={() => onHide && onHide()} />
   );
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      showSearch: true,
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        showSearch: true,
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+          displaySearch: {
+            closeSearch,
+            toggleSearch: jest.fn(),
+          },
+          queuedFiles: {
+            ...makeProps().actions.queuedFiles,
+            purgeUploadQueue,
+          },
         },
-        displaySearch: {
-          closeSearch,
-          toggleSearch: jest.fn(),
-        },
-        queuedFiles: {
-          ...makeProps().actions.queuedFiles,
-          purgeUploadQueue
-        }
-      },
-      SearchComponent: SearchMock
-    })}
-    />
+        SearchComponent: SearchMock,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const search = await screen.findByTestId('test-search');
@@ -928,35 +1000,42 @@ test('AssetAdmin handleDoSearch should reset to search results', async () => {
   const purgeUploadQueue = jest.fn();
   const onBrowse = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      query: {
-        view: 'table',
-      },
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        query: {
+          view: 'table',
         },
-        queuedFiles: {
-          ...makeProps().actions.queuedFiles,
-          purgeUploadQueue
-        }
-      },
-      onBrowse
-    })}
-    />
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+          queuedFiles: {
+            ...makeProps().actions.queuedFiles,
+            purgeUploadQueue,
+          },
+        },
+        onBrowse,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const search = await screen.findByTestId('test-search');
-  nextParams = [{
-    name: 'test',
-    currentFolderOnly: false
-  }];
+  nextParams = [
+    {
+      name: 'test',
+      currentFolderOnly: false,
+    },
+  ];
   fireEvent.click(search);
   expect(deselectFiles.mock.calls.length).toBe(2);
   expect(purgeUploadQueue).toHaveBeenCalled();
-  expect(onBrowse).toHaveBeenCalledWith(0, null, expect.objectContaining({ view: 'table' }));
+  expect(onBrowse).toHaveBeenCalledWith(
+    0,
+    null,
+    expect.objectContaining({ view: 'table' }),
+  );
 });
 
 test('AssetAdmin handleDoSearch with currentFolderOnly should search in current folder', async () => {
@@ -964,28 +1043,31 @@ test('AssetAdmin handleDoSearch with currentFolderOnly should search in current 
   const purgeUploadQueue = jest.fn();
   const onBrowse = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+          queuedFiles: {
+            ...makeProps().actions.queuedFiles,
+            purgeUploadQueue,
+          },
         },
-        queuedFiles: {
-          ...makeProps().actions.queuedFiles,
-          purgeUploadQueue
-        }
-      },
-      onBrowse
-    })}
-    />
+        onBrowse,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const search = await screen.findByTestId('test-search');
-  nextParams = [{
-    name: 'test',
-    currentFolderOnly: true
-  }];
+  nextParams = [
+    {
+      name: 'test',
+      currentFolderOnly: true,
+    },
+  ];
   fireEvent.click(search);
   expect(onBrowse).toHaveBeenCalledWith(5, null, expect.any(Object));
 });
@@ -994,29 +1076,33 @@ test('AssetAdmin handleMoveFilesSuccess should remove files from queue and refet
   const removeQueuedFile = jest.fn();
   const deselectFiles = jest.fn();
   const GalleryMock = ({ onMoveFilesSuccess }) => (
-    <div data-testid="test-gallery" onClick={() => onMoveFilesSuccess && onMoveFilesSuccess(5, [1, 2])} />
+    <div
+      data-testid="test-gallery"
+      onClick={() => onMoveFilesSuccess && onMoveFilesSuccess(5, [1, 2])}
+    />
   );
   render(
-    <AssetAdmin {...makeProps({
-      queuedFiles: {
-        items: [
-          { id: 1, queuedId: 'q1' },
-          { id: 2, queuedId: 'q2' },
-        ]
-      },
-      actions: {
-        ...makeProps().actions,
-        gallery: {
-          deselectFiles
-        },
+    <AssetAdmin
+      {...makeProps({
         queuedFiles: {
-          ...makeProps().actions.queuedFiles,
-          removeQueuedFile
-        }
-      },
-      GalleryComponent: GalleryMock
-    })}
-    />
+          items: [
+            { id: 1, queuedId: 'q1' },
+            { id: 2, queuedId: 'q2' },
+          ],
+        },
+        actions: {
+          ...makeProps().actions,
+          gallery: {
+            deselectFiles,
+          },
+          queuedFiles: {
+            ...makeProps().actions.queuedFiles,
+            removeQueuedFile,
+          },
+        },
+        GalleryComponent: GalleryMock,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
@@ -1028,10 +1114,11 @@ test('AssetAdmin handleMoveFilesSuccess should remove files from queue and refet
 
 test('AssetAdmin getFolderId should return prop folderId when set', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 99
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 99,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-gallery');
@@ -1040,10 +1127,11 @@ test('AssetAdmin getFolderId should return prop folderId when set', async () => 
 
 test('AssetAdmin getFolderId should return state folder id when prop is null', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      folderId: null
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: null,
+      })}
+    />,
   );
   resolveBackendGet({
     json: () => ({
@@ -1063,11 +1151,12 @@ test('AssetAdmin getFolderId should return state folder id when prop is null', a
 test('AssetAdmin handleSubmitEditor with action_insert in select mode should call onInsertMany', async () => {
   const onInsertMany = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      type: 'select',
-      onInsertMany
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        type: 'select',
+        onInsertMany,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const editor = await screen.findByTestId('test-editor');
@@ -1078,94 +1167,102 @@ test('AssetAdmin handleSubmitEditor with action_insert in select mode should cal
 
 test('AssetAdmin handleSubmitEditor with action_createfolder in admin mode should open new folder', async () => {
   const onBrowse = jest.fn();
-  const submitFn = jest.fn(() => Promise.resolve({
-    record: {
-      id: 99,
-      parent: { id: 5 }
-    }
-  }));
+  const submitFn = jest.fn(() =>
+    Promise.resolve({
+      record: {
+        id: 99,
+        parent: { id: 5 },
+      },
+    }),
+  );
   render(
-    <AssetAdmin {...makeProps({
-      type: 'admin',
-      folderId: 5,
-      onBrowse
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        type: 'admin',
+        folderId: 5,
+        onBrowse,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const editor = await screen.findByTestId('test-editor');
   nextParams = [{}, 'action_createfolder', submitFn];
   fireEvent.click(editor);
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(submitFn).toHaveBeenCalled();
 });
 
 test('AssetAdmin handleSubmitEditor with action_createfolder in select mode should open containing folder', async () => {
   const onBrowse = jest.fn();
-  const submitFn = jest.fn(() => Promise.resolve({
-    record: {
-      id: 99,
-      parent: { id: 5 }
-    }
-  }));
+  const submitFn = jest.fn(() =>
+    Promise.resolve({
+      record: {
+        id: 99,
+        parent: { id: 5 },
+      },
+    }),
+  );
   render(
-    <AssetAdmin {...makeProps({
-      type: 'select',
-      folderId: 5,
-      onBrowse
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        type: 'select',
+        folderId: 5,
+        onBrowse,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const editor = await screen.findByTestId('test-editor');
   nextParams = [{}, 'action_createfolder', submitFn];
   fireEvent.click(editor);
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(submitFn).toHaveBeenCalled();
 });
 
 test('AssetAdmin handleSubmitEditor with action_save should handle file move', async () => {
   const onBrowse = jest.fn();
-  const submitFn = jest.fn(() => Promise.resolve({
-    record: {
-      id: 10,
-      parent: { id: 99 }
-    }
-  }));
+  const submitFn = jest.fn(() =>
+    Promise.resolve({
+      record: {
+        id: 10,
+        parent: { id: 99 },
+      },
+    }),
+  );
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      fileId: 10,
-      onBrowse
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        fileId: 10,
+        onBrowse,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   const editor = await screen.findByTestId('test-editor');
   nextParams = [{ ID: '10' }, 'action_save', submitFn];
   fireEvent.click(editor);
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(submitFn).toHaveBeenCalled();
 });
 
 test('AssetAdmin findFile should find file by id', async () => {
-  render(
-    <AssetAdmin {...makeProps()}/>
-  );
+  render(<AssetAdmin {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   const gallery = await screen.findByTestId('test-gallery');
   nextAction = 'files';
   fireEvent.click(gallery);
   const files = lastReturn;
-  expect(files.find(f => f.id === 1)).toEqual({ id: 1 });
+  expect(files.find((f) => f.id === 1)).toEqual({ id: 1 });
 });
 
 test('AssetAdmin createEndpoint should include security token by default', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      securityId: 'test-security-id'
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        securityId: 'test-security-id',
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-gallery');
@@ -1174,10 +1271,11 @@ test('AssetAdmin createEndpoint should include security token by default', async
 
 test('AssetAdmin createEndpoint should exclude security token when requested', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      securityId: 'test-security-id'
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        securityId: 'test-security-id',
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-gallery');
@@ -1186,15 +1284,16 @@ test('AssetAdmin createEndpoint should exclude security token when requested', a
 
 test('AssetAdmin refetchFolder with query parameters', async () => {
   render(
-    <AssetAdmin {...makeProps({
-      folderId: 5,
-      query: {
-        sort: 'name',
-        page: 2,
-        limit: 20,
-      }
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        folderId: 5,
+        query: {
+          sort: 'name',
+          page: 2,
+          limit: 20,
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-gallery');
@@ -1205,16 +1304,12 @@ test('AssetAdmin refetchFolder with query parameters', async () => {
 });
 
 test('AssetAdmin should not render when folder is null', () => {
-  const { container } = render(
-    <AssetAdmin {...makeProps()}/>
-  );
+  const { container } = render(<AssetAdmin {...makeProps()} />);
   expect(container.firstChild).toBeNull();
 });
 
 test('AssetAdmin should render with folder data', async () => {
-  render(
-    <AssetAdmin {...makeProps()}/>
-  );
+  render(<AssetAdmin {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-gallery');
   expect(screen.getByTestId('test-gallery')).not.toBeNull();
@@ -1224,25 +1319,24 @@ test('AssetAdmin resetFile with fileId should call resetFileDetails', async () =
   const resetFileDetails = jest.fn();
   const removeQueuedFile = jest.fn();
   render(
-    <AssetAdmin {...makeProps({
-      fileId: 1,
-      folderId: 5,
-      query: { view: 'table' },
-      resetFileDetails,
-      queuedFiles: {
-        items: [
-          { id: 1, queuedId: 'q1' }
-        ]
-      },
-      actions: {
-        ...makeProps().actions,
+    <AssetAdmin
+      {...makeProps({
+        fileId: 1,
+        folderId: 5,
+        query: { view: 'table' },
+        resetFileDetails,
         queuedFiles: {
-          ...makeProps().actions.queuedFiles,
-          removeQueuedFile
-        }
-      }
-    })}
-    />
+          items: [{ id: 1, queuedId: 'q1' }],
+        },
+        actions: {
+          ...makeProps().actions,
+          queuedFiles: {
+            ...makeProps().actions.queuedFiles,
+            removeQueuedFile,
+          },
+        },
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-gallery');
@@ -1251,29 +1345,34 @@ test('AssetAdmin resetFile with fileId should call resetFileDetails', async () =
   const gallery = screen.getByTestId('test-gallery');
   fireEvent.click(gallery);
   resolveBackendPost();
-  await new Promise(resolve => setTimeout(resolve, 10));
+  await new Promise((resolve) => setTimeout(resolve, 10));
   resolveBackendGet(makeReadFileResponse());
-  await new Promise(resolve => setTimeout(resolve, 10));
+  await new Promise((resolve) => setTimeout(resolve, 10));
   expect(resetFileDetails).toHaveBeenCalledWith(5, 1, { view: 'table' });
 });
 
 test('AssetAdmin should render the toolbar actions next to the search toggle', async () => {
-  const ToolbarActionsComponent = jest.fn(() => <div data-testid="test-toolbar-actions" />);
+  const ToolbarActionsComponent = jest.fn(() => (
+    <div data-testid="test-toolbar-actions" />
+  ));
   render(
-    <AssetAdmin {...makeProps({
-      type: 'select',
-      folderId: 5,
-      fileId: 12,
-      ToolbarActionsComponent,
-    })}
-    />
+    <AssetAdmin
+      {...makeProps({
+        type: 'select',
+        folderId: 5,
+        fileId: 12,
+        ToolbarActionsComponent,
+      })}
+    />,
   );
   resolveBackendGet(makeReadFileResponse());
   await screen.findByTestId('test-toolbar-actions');
   expect(ToolbarActionsComponent).toHaveBeenLastCalledWith(
     { type: 'select', folderId: 5, fileId: 12 },
-    expect.anything()
+    expect.anything(),
   );
   const toolbarExtra = document.querySelector('.asset-admin__toolbar-extra');
-  expect(toolbarExtra.contains(screen.getByTestId('test-toolbar-actions'))).toBe(true);
+  expect(
+    toolbarExtra.contains(screen.getByTestId('test-toolbar-actions')),
+  ).toBe(true);
 });

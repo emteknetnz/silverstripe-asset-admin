@@ -34,11 +34,12 @@ const BulkDeleteConfirmation = ({
   useEffect(() => {
     const sectionKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
     const config = Config.getSection(sectionKey);
-    const fileIDs = files.map(fild => fild.id);
-    const qs = fileIDs.map(id => `ids[]=${id}`).join('&');
+    const fileIDs = files.map((fild) => fild.id);
+    const qs = fileIDs.map((id) => `ids[]=${id}`).join('&');
     const url = `${config.endpoints.readDescendantCounts.url}?${qs}`;
     setIsLoading(true);
-    backend.get(url)
+    backend
+      .get(url)
       .then(async (response) => {
         const responseJson = await response.json();
         setIsLoading(false);
@@ -51,29 +52,42 @@ const BulkDeleteConfirmation = ({
   }, [files]);
 
   let body = null;
-  const transKey = filesAreVersioned && archiveFiles ? 'AssetAdmin.ARCHIVE' : 'AssetAdmin.DELETE';
+  const transKey =
+    filesAreVersioned && archiveFiles
+      ? 'AssetAdmin.ARCHIVE'
+      : 'AssetAdmin.DELETE';
   const transDefault = filesAreVersioned && archiveFiles ? 'Archive' : 'Delete';
   let deleteModalActions = [
     {
       label: i18n._t(transKey, transDefault),
       handler: () => onConfirm(files.map(({ id }) => id)),
-      color: 'danger'
+      color: 'danger',
     },
     {
       label: i18n._t('AssetAdmin.CANCEL', 'Cancel'),
       handler: onCancel,
-    }
+    },
   ];
 
   // Decide what message and action to show users
   if (isLoading) {
     body = <LoadingComponent />;
   } else {
-    const topLevelFolderCount = fileCounts.filter(r => r.type === 'folder').length;
-    const topLevelFileCount = fileCounts.filter(r => r.type === 'file').length;
+    const topLevelFolderCount = fileCounts.filter(
+      (r) => r.type === 'folder',
+    ).length;
+    const topLevelFileCount = fileCounts.filter(
+      (r) => r.type === 'file',
+    ).length;
     const descendantFileCount = fileCounts.reduce((t, r) => t + r.count, 0);
 
-    const bodyProps = { topLevelFolderCount, topLevelFileCount, descendantFileCount, filesAreVersioned, archiveFiles };
+    const bodyProps = {
+      topLevelFolderCount,
+      topLevelFileCount,
+      descendantFileCount,
+      filesAreVersioned,
+      archiveFiles,
+    };
     body = <BulkDeleteMessage {...bodyProps} />;
 
     if (topLevelFileCount + descendantFileCount > 0) {
@@ -81,13 +95,13 @@ const BulkDeleteConfirmation = ({
         {
           label: i18n._t('AssetAdmin.CANCEL', 'Cancel'),
           handler: onCancel,
-          color: 'primary'
+          color: 'primary',
         },
         {
           label: i18n._t(transKey, transDefault),
           handler: () => onConfirm(files.map(({ id }) => id)),
           color: 'danger',
-        }
+        },
       ];
     }
   }
@@ -95,17 +109,21 @@ const BulkDeleteConfirmation = ({
   // If we're in the process of canceling/deleting results, we set isOpen to false.
   // This allows the modal to smoothly transition out.
   // We tell the modal to call the `reset` action when it's done closing.
-  const isOpen = ![TRANSITIONS.CANCELING, TRANSITIONS.DELETING].includes(transition);
+  const isOpen = ![TRANSITIONS.CANCELING, TRANSITIONS.DELETING].includes(
+    transition,
+  );
 
-  return (<DeletionModal
-    body={body}
-    isOpen={isOpen}
-    actions={deleteModalActions}
-    onCancel={onCancel}
-    onClosed={onModalClose}
-    filesAreVersioned={filesAreVersioned}
-    archiveFiles={archiveFiles}
-  />);
+  return (
+    <DeletionModal
+      body={body}
+      isOpen={isOpen}
+      actions={deleteModalActions}
+      onCancel={onCancel}
+      onClosed={onModalClose}
+      filesAreVersioned={filesAreVersioned}
+      archiveFiles={archiveFiles}
+    />
+  );
 };
 
 BulkDeleteConfirmation.propTypes = {
@@ -128,21 +146,20 @@ BulkDeleteConfirmation.propTypes = {
  * you will get `['1234': 10]`.
  */
 const ConnectedModal = compose(
-  inject(
-    ['Loading'],
-    (Loading) => ({ LoadingComponent: Loading }),
-  ),
+  inject(['Loading'], (Loading) => ({ LoadingComponent: Loading })),
 )(BulkDeleteConfirmation);
 
 /**
  * Decide whether to render the Deletion Modal based on the information in the redux store.
  * This avoid firing off an XHR request for nothing.
  */
-const ConditionalModal = ({ showConfirmation, files, ...props }) => (
-  showConfirmation && files.length > 0 ? <ConnectedModal {...props} files={files} /> : null
-);
+const ConditionalModal = ({ showConfirmation, files, ...props }) =>
+  showConfirmation && files.length > 0 ? (
+    <ConnectedModal {...props} files={files} />
+  ) : null;
 
-const mapStateToProps = ({ assetAdmin: { confirmDeletion } }) => confirmDeletion;
+const mapStateToProps = ({ assetAdmin: { confirmDeletion } }) =>
+  confirmDeletion;
 const mapDispatchToProps = (dispatch) => ({
   onCancel: () => dispatch(confirmDeletionActions.cancel()),
   onModalClose: () => dispatch(confirmDeletionActions.modalClose()),
@@ -152,8 +169,8 @@ const mapDispatchToProps = (dispatch) => ({
   },
 });
 
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-)(ConditionalModal);
+export default compose(connect(mapStateToProps, mapDispatchToProps))(
+  ConditionalModal,
+);
 
 export { BulkDeleteConfirmation as Component };

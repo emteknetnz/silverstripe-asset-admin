@@ -16,25 +16,25 @@ export function loadImage(url, options) {
 
     // Only process new urls, or urls that have been reset
     const state = getState();
-    const currentFile = state.assetAdmin.imageLoad.files.find((file) => file.url === url);
+    const currentFile = state.assetAdmin.imageLoad.files.find(
+      (file) => file.url === url,
+    );
     if (currentFile) {
       return null;
     }
 
     const loadOptions = {
       ...options,
-      onStatusChange: (statusURL, status) => (
+      onStatusChange: (statusURL, status) =>
         dispatch({
           type: IMAGE_LOAD.SET_STATUS,
           payload: { status, url: statusURL },
-        })
-      ),
-      onReset: (statusURL) => (
+        }),
+      onReset: (statusURL) =>
         dispatch({
           type: IMAGE_LOAD.RESET,
           payload: { url: statusURL },
-        })
-      ),
+        }),
     };
 
     // Pass to handler

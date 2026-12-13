@@ -3,13 +3,25 @@ import React, { useCallback, useState } from 'react';
 import classnames from 'classnames';
 import GalleryItemDragLayer from 'components/GalleryItem/GalleryItemDragLayer';
 import PropTypes from 'prop-types';
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import { snapCenterToCursor } from '@dnd-kit/modifiers';
 
 /**
  * Provides drag-and-drop capabilities to the gallery
  */
-function GalleryDND({ className, selectedFiles, onDragStartEnd, onDropFiles, children }) {
+function GalleryDND({
+  className,
+  selectedFiles,
+  onDragStartEnd,
+  onDropFiles,
+  children,
+}) {
   const [dragging, setDragging] = useState(false);
   const [draggingItemID, setDraggingItemID] = useState(null);
   const [draggingItemProps, setDraggingItemProps] = useState(null);
@@ -20,8 +32,8 @@ function GalleryDND({ className, selectedFiles, onDragStartEnd, onDropFiles, chi
     // The activation constraint allows clicking and small twitches without starting a "drag".
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 10
-      }
+        distance: 10,
+      },
     }),
   );
 
@@ -57,10 +69,24 @@ function GalleryDND({ className, selectedFiles, onDragStartEnd, onDropFiles, chi
   const dropAnimationDuration = lastDropSuccess ? 0 : 250;
 
   return (
-    <div className={classnames(className, { 'gallery__main--dragging': dragging })}>
-      <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} modifiers={[snapCenterToCursor]}>
+    <div
+      className={classnames(className, { 'gallery__main--dragging': dragging })}
+    >
+      <DndContext
+        sensors={sensors}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        modifiers={[snapCenterToCursor]}
+      >
         {children}
-        <DragOverlay dropAnimation={{ duration: dropAnimationDuration }}>{dragging && <GalleryItemDragLayer draggingItemProps={draggingItemProps} draggingItems={draggingItems} />}</DragOverlay>
+        <DragOverlay dropAnimation={{ duration: dropAnimationDuration }}>
+          {dragging && (
+            <GalleryItemDragLayer
+              draggingItemProps={draggingItemProps}
+              draggingItems={draggingItems}
+            />
+          )}
+        </DragOverlay>
       </DndContext>
     </div>
   );

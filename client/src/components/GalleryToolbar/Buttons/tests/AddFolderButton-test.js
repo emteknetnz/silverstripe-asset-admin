@@ -6,11 +6,12 @@ import Component from '../AddFolderButton';
 test('AddFolderButton renders button with correct id', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   expect(button).not.toBeNull();
@@ -19,11 +20,12 @@ test('AddFolderButton renders button with correct id', () => {
 test('AddFolderButton renders button with correct CSS classes', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   expect(button.classList.contains('btn')).toBe(true);
@@ -34,11 +36,12 @@ test('AddFolderButton renders button with correct CSS classes', () => {
 test('AddFolderButton renders button with type button', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   expect(button.type).toBe('button');
@@ -47,11 +50,12 @@ test('AddFolderButton renders button with type button', () => {
 test('AddFolderButton renders icon with folder-add class', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const icon = container.querySelector('.font-icon-folder-add');
   expect(icon).not.toBeNull();
@@ -62,11 +66,12 @@ test('AddFolderButton renders icon with folder-add class', () => {
 test('AddFolderButton renders button text content', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const textSpan = container.querySelector('.btn__text.btn__title');
   expect(textSpan).not.toBeNull();
@@ -75,11 +80,12 @@ test('AddFolderButton renders button text content', () => {
 test('AddFolderButton calls onCreateFolder when clicked and canEdit is true', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   fireEvent.click(button);
@@ -89,11 +95,12 @@ test('AddFolderButton calls onCreateFolder when clicked and canEdit is true', ()
 test('AddFolderButton does not call onCreateFolder when canEdit is false', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: false,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: false,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   expect(button.disabled).toBe(true);
@@ -102,11 +109,12 @@ test('AddFolderButton does not call onCreateFolder when canEdit is false', () =>
 test('AddFolderButton button is disabled when canEdit is false', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: false,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: false,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   expect(button.disabled).toBe(true);
@@ -117,11 +125,12 @@ test('AddFolderButton button is disabled when canEdit is false', () => {
 test('AddFolderButton button is enabled when canEdit is true', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   expect(button.disabled).toBe(false);
@@ -130,11 +139,12 @@ test('AddFolderButton button is enabled when canEdit is true', () => {
 test('AddFolderButton handles multiple clicks correctly', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   fireEvent.click(button);
@@ -146,11 +156,12 @@ test('AddFolderButton handles multiple clicks correctly', () => {
 test('AddFolderButton prevents default event behavior', () => {
   const onCreateFolder = jest.fn();
   const { container } = render(
-    <Component {...{
-      canEdit: true,
-      onCreateFolder
-    }}
-    />
+    <Component
+      {...{
+        canEdit: true,
+        onCreateFolder,
+      }}
+    />,
   );
   const button = container.querySelector('button#add-folder-button');
   const event = new MouseEvent('click', { bubbles: true });
