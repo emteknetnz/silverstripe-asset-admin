@@ -13,7 +13,7 @@
   },
   "author": "SilverStripe Ltd",
   "engines": {
-    "node": "^18.x"
+    "node": ">=24"
   },
   "scripts": {
     "build": "yarn && yarn lint && yarn test && rm -rf client/dist && NODE_ENV=production webpack --mode production --bail --progress",
@@ -28,7 +28,6 @@
     "lint-js-fix": "eslint client/src --fix",
     "lint-sass": "stylelint client/src"
   },
-  "packageManager": "yarn@4.18.0+sha512.fcb8716fe7cd0eece141ffc18b92193a9df9204c1ba83189c288835223fc0bbe64af473bab0d5e9927a7daeb5caf2bb07eb2787cc9338ca040ea125f2a1f2f7e",
   "jest": {
     "testEnvironment": "jsdom",
     "roots": [
@@ -48,26 +47,6 @@
       ".*": "babel-jest"
     }
   },
-  "devDependencies": {
-    "@babel/core": "^7.23.9",
-    "@silverstripe/eslint-config": "^2.1.0",
-    "@silverstripe/webpack-config": "^3.1",
-    "@storybook/addon-actions": "^7.0.18",
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/react": "^16.1.0",
-    "babel-core": "^6.26.3",
-    "babel-jest": "^29.3.0",
-    "babel-runtime": "^6.26.0",
-    "copy-webpack-plugin": "^11.0.0",
-    "eslint": "^8.26.0",
-    "jest-cli": "^29.3.0",
-    "jest-environment-jsdom": "^29.3.1",
-    "modernizr": "^3.12.0",
-    "stylelint": "~16.12.0",
-    "terser-webpack-plugin": "^5.3.6",
-    "webpack": "^5.74.0",
-    "webpack-cli": "^5.0.0"
-  },
   "dependencies": {
     "@air/react-drag-to-select": "^5.0.10",
     "@deltablot/dropzone": "^7.2.0",
@@ -75,6 +54,7 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@popperjs/core": "^2.11.6",
+    "@silverstripe/admin": "workspace:*",
     "@tanstack/react-table": "^8.21.2",
     "bootstrap": "^5.2.0",
     "classnames": "^2.3.2",
@@ -95,11 +75,7 @@
     "redux-form": "^8.3.10",
     "redux-logger": "^3.0.6",
     "redux-thunk": "^3.1.0",
-    "url": "^0.11.0",
-    "webpack-sources": "^3.2.3"
-  },
-  "resolutions": {
-    "colors": "1.4.0"
+    "url": "^0.11.0"
   },
   "browserslist": [
     "defaults"
