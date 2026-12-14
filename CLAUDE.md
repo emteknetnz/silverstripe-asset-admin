@@ -8,7 +8,7 @@ This module is the file and image admin. Its screens are rebuilt on the REST API
 
 ## Old code that remains
 
-keep 5, port 20, rewrite 50, delete 5 (80 files in all). The folders are `client/src/boot`, `components`, `constants`, `containers`, `entwine`, `lib`, `state`, `transforms` and `types`. `keep` files are converted in E0f. Epics for the rest: delete E2 5; port E4 2, E6 18; rewrite E4 1, E6 49. Import admin pieces from `@silverstripe/admin`, never from admin's source paths.
+keep 5, port 20, rewrite 50, delete 5 (80 files in all). The folders are `client/src/boot`, `components`, `constants`, `containers`, `entwine`, `lib`, `state`, `transforms` and `types`. The `keep` files are strict TypeScript since E0f. Epics for the rest: delete E2 5; port E4 2, E6 18; rewrite E4 1, E6 49. Import admin pieces from `@silverstripe/admin`, never from admin's source paths.
 
 ## Skills
 
