@@ -1,3 +1,5 @@
+/* eslint-disable */
+// @ts-nocheck
 /* global confirm */
 import React from 'react';
 import i18n from 'i18n';

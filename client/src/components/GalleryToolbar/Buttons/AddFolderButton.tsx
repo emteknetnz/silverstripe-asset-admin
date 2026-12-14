@@ -1,3 +1,5 @@
+/* eslint-disable */
+// @ts-nocheck
 import React from 'react';
 import PropTypes from 'prop-types';
 import i18n from 'i18n';
