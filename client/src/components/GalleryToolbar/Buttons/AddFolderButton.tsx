@@ -1,20 +1,18 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
-import i18n from 'i18n';
+import type { MouseEvent } from 'react';
+import { _t } from '@silverstripe/admin';
+
+export type AddFolderButtonProps = {
+    canEdit: boolean;
+    onCreateFolder: () => void;
+};
 
 /**
  * Gallery Toolbar add folder button.
- *
- * @returns {XML} button
  */
-const AddFolderButton = ({ canEdit, onCreateFolder }) => {
-    const handleCreateFolder = (event) => {
+const AddFolderButton = ({ canEdit, onCreateFolder }: AddFolderButtonProps) => {
+    const handleCreateFolder = (event: MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
-        if (typeof onCreateFolder === 'function') {
-            onCreateFolder();
-        }
+        onCreateFolder();
     };
 
     return (
@@ -30,15 +28,10 @@ const AddFolderButton = ({ canEdit, onCreateFolder }) => {
                 aria-hidden="true"
             />
             <span className="btn__text btn__title">
-                {i18n._t('AssetAdmin.ADD_NEW_FOLDER_BUTTON')}
+                {_t('AssetAdmin.ADD_NEW_FOLDER_BUTTON', 'Add new folder')}
             </span>
         </button>
     );
-};
-
-AddFolderButton.propTypes = {
-    canEdit: PropTypes.bool.isRequired,
-    onCreateFolder: PropTypes.func.isRequired,
 };
 
 export default AddFolderButton;

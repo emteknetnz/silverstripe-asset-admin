@@ -1,14 +1,8 @@
-/* eslint-disable */
-// @ts-nocheck
-/* global confirm */
-import React from 'react';
-import i18n from 'i18n';
-import Button from 'components/Button/Button';
-import BackButton from 'components/Button/BackButton';
-import PropTypes from 'prop-types';
+import type { MouseEvent, ReactNode } from 'react';
+import { BackButton, Button, _t } from '@silverstripe/admin';
 import classnames from 'classnames';
 
-const handle = (handler) => (e) => {
+const handle = (handler?: () => void) => (e: MouseEvent) => {
     e.preventDefault();
     if (handler) {
         handler();
@@ -43,24 +37,42 @@ export const buttonStates = {
     ONLY_BACK,
     ONLY_CANCEL,
     NONE,
+} as const;
+
+export type ButtonState = (typeof buttonStates)[keyof typeof buttonStates];
+
+export type EditorHeaderProps = {
+    onCancel?: () => void;
+    onDetails?: () => void;
+    showButton?: ButtonState;
+    children?: ReactNode;
 };
 
 /**
  * Wraps the form headers with some buttons to switch between different form.
  */
-const EditorHeader = ({ onCancel, onDetails, showButton, children }) => {
+const EditorHeader = ({
+    onCancel,
+    onDetails,
+    showButton,
+    children,
+}: EditorHeaderProps) => {
     const cancelHandler = handle(onCancel);
 
-    const showBack = [ALWAYS_BACK, SWITCH, ONLY_BACK].indexOf(showButton) >= 0;
+    const showBack =
+        showButton !== undefined &&
+        [ALWAYS_BACK, SWITCH, ONLY_BACK].includes(showButton);
     const showCancel =
-        [ALWAYS_CANCEL, SWITCH, ONLY_CANCEL].indexOf(showButton) >= 0;
+        showButton !== undefined &&
+        [ALWAYS_CANCEL, SWITCH, ONLY_CANCEL].includes(showButton);
 
     const backClassName = classnames(
         'editor-header__back-button',
         'btn--icon-xl',
         {
             'editor-header__back-button--md-below':
-                [SWITCH, ONLY_BACK].indexOf(showButton) >= 0,
+                showButton !== undefined &&
+                [SWITCH, ONLY_BACK].includes(showButton),
         },
     );
 
@@ -69,7 +81,8 @@ const EditorHeader = ({ onCancel, onDetails, showButton, children }) => {
         'btn--icon-xl',
         {
             'editor-header__cancel-button--lg-above':
-                [SWITCH, ONLY_CANCEL].indexOf(showButton) >= 0,
+                showButton !== undefined &&
+                [SWITCH, ONLY_CANCEL].includes(showButton),
         },
     );
 
@@ -86,7 +99,7 @@ const EditorHeader = ({ onCancel, onDetails, showButton, children }) => {
                     className="editor-header__edit"
                     outline
                 >
-                    {i18n._t('AssetAdmin.DETAILS', 'Details')}
+                    {_t('AssetAdmin.DETAILS', 'Details')}
                 </Button>
             )}
             {showCancel && (
@@ -97,21 +110,12 @@ const EditorHeader = ({ onCancel, onDetails, showButton, children }) => {
                         noText
                         onClick={cancelHandler}
                     >
-                        {i18n._t('AssetAdmin.CANCEL')}
+                        {_t('AssetAdmin.CANCEL', 'Cancel')}
                     </Button>
                 </div>
             )}
         </div>
     );
-};
-
-EditorHeader.propTypes = {
-    onCancel: PropTypes.func,
-    onDetails: PropTypes.func,
-    showButton: PropTypes.oneOf(
-        Object.keys(buttonStates).map((state) => buttonStates[state]),
-    ),
-    children: PropTypes.node,
 };
 
 export default EditorHeader;

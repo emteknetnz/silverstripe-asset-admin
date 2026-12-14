@@ -1,15 +1,13 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import i18n from 'i18n';
-import PropTypes from 'prop-types';
+import { _t } from '@silverstripe/admin';
+
+export type UploadButtonProps = {
+    canEdit: boolean;
+};
 
 /**
  * Gallery Toolbar upload button.
- *
- * @returns {XML} button
  */
-const UploadButton = ({ canEdit }) => (
+const UploadButton = ({ canEdit }: UploadButtonProps) => (
     <button
         id="upload-button"
         className="btn btn-secondary btn--icon-xl"
@@ -18,13 +16,9 @@ const UploadButton = ({ canEdit }) => (
     >
         <span className="font-icon-upload btn__icon" aria-hidden="true" />
         <span className="btn__text btn__title">
-            {i18n._t('AssetAdmin.DROPZONE_UPLOAD')}
+            {_t('AssetAdmin.DROPZONE_UPLOAD', 'Upload')}
         </span>
     </button>
 );
-
-UploadButton.propTypes = {
-    canEdit: PropTypes.bool.isRequired,
-};
 
 export default UploadButton;

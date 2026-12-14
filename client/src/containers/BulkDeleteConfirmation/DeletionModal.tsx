@@ -1,19 +1,30 @@
-/* eslint-disable */
-// @ts-nocheck
-import i18n from 'i18n';
-import React from 'react';
-import PropTypes from 'prop-types';
+import type { MouseEventHandler, ReactNode } from 'react';
 import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from 'reactstrap';
-import ModalCloseButton from 'components/Modal/ModalCloseButton';
+import { ModalCloseButton, _t } from '@silverstripe/admin';
+
+export type DeletionModalAction = {
+    label: string;
+    handler?: MouseEventHandler<HTMLButtonElement>;
+    color?: string;
+};
+
+export type DeletionModalProps = {
+    isOpen: boolean;
+    body: ReactNode;
+    onCancel: () => void;
+    actions?: DeletionModalAction[];
+    filesAreVersioned: boolean;
+    archiveFiles: boolean;
+};
 
 const DeletionModal = ({
     isOpen,
     body,
     onCancel,
-    actions,
+    actions = [],
     filesAreVersioned,
     archiveFiles,
-}) => {
+}: DeletionModalProps) => {
     let transKey = 'AssetAdmin.CONFIRM_FILE_DELETION';
     let transDefault = 'Confirm deletion';
     if (filesAreVersioned && archiveFiles) {
@@ -26,7 +37,7 @@ const DeletionModal = ({
                 toggle={onCancel}
                 close={<ModalCloseButton onClosed={onCancel} />}
             >
-                {i18n._t(transKey, transDefault)}
+                {_t(transKey, transDefault)}
             </ModalHeader>
             <ModalBody>{body}</ModalBody>
             <ModalFooter>
@@ -38,21 +49,6 @@ const DeletionModal = ({
             </ModalFooter>
         </Modal>
     );
-};
-
-DeletionModal.propTypes = {
-    isOpen: PropTypes.bool.isRequired,
-    body: PropTypes.node.isRequired,
-    onCancel: PropTypes.func.isRequired,
-    actions: PropTypes.arrayOf(
-        PropTypes.shape({
-            label: PropTypes.string.isRequired,
-            handler: PropTypes.func,
-            color: PropTypes.string,
-        }),
-    ),
-    filesAreVersioned: PropTypes.bool.isRequired,
-    archiveFiles: PropTypes.bool.isRequired,
 };
 
 export default DeletionModal;

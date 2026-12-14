@@ -1,19 +1,23 @@
-/* eslint-disable */
-// @ts-nocheck
-import i18n from 'i18n';
-import React from 'react';
-import PropTypes from 'prop-types';
+import { _t, sprintf } from '@silverstripe/admin';
+
+export type BulkDeleteMessageProps = {
+    topLevelFolderCount?: number;
+    topLevelFileCount?: number;
+    descendantFileCount?: number;
+    filesAreVersioned: boolean;
+    archiveFiles: boolean;
+};
 
 /**
  * Choose which message to delete confirmation message to display.
  */
 const confirmationMessage = (
-    topLevelFolderCount,
-    topLevelFileCount,
-    descendantFileCount,
-    filesAreVersioned,
-    archiveFiles,
-) => {
+    topLevelFolderCount: number,
+    topLevelFileCount: number,
+    descendantFileCount: number,
+    filesAreVersioned: boolean,
+    archiveFiles: boolean,
+): string => {
     const fileCount = topLevelFileCount + descendantFileCount;
     if (fileCount > 0) {
         let transKey = 'AssetAdmin.BULK_ACTIONS_DELETE_ITEMS_CONFIRM';
@@ -28,7 +32,7 @@ const confirmationMessage = (
                 'Carefully check the file usage on the files before archiving the file(s).',
             ].join(' ');
         }
-        return i18n.sprintf(i18n._t(transKey, transDefault), fileCount);
+        return sprintf(_t(transKey, transDefault), fileCount);
     } else if (topLevelFolderCount === 1) {
         let transKey = 'AssetAdmin.BULK_ACTIONS_DELETE_FOLDER_CONFIRM';
         let transDefault = 'Are you sure you want to delete this folder?';
@@ -36,7 +40,7 @@ const confirmationMessage = (
             transKey = 'AssetAdmin.BULK_ACTIONS_ARCHIVE_FOLDER_CONFIRM';
             transDefault = 'Are you sure you want to archive this folder?';
         }
-        return i18n._t(transKey, transDefault);
+        return _t(transKey, transDefault);
     }
     let transKey = 'AssetAdmin.BULK_ACTIONS_DELETE_FOLDERS_CONFIRM';
     let transDefault = 'Are you sure you want to delete these folders?';
@@ -44,7 +48,7 @@ const confirmationMessage = (
         transKey = 'AssetAdmin.BULK_ACTIONS_ARCHIVE_FOLDERS_CONFIRM';
         transDefault = 'Are you sure you want to archive these folders?';
     }
-    return i18n._t(transKey, transDefault);
+    return _t(transKey, transDefault);
 };
 
 /**
@@ -56,7 +60,7 @@ const BulkDeleteMessage = ({
     descendantFileCount = 0,
     filesAreVersioned,
     archiveFiles,
-}) => {
+}: BulkDeleteMessageProps) => {
     let transKey = 'AssetAdmin.BULK_ACTIONS_DELETE_WARNING';
     let transDefault =
         'Ensure files are removed from content areas prior to deleting them, otherwise they will ' +
@@ -78,16 +82,10 @@ const BulkDeleteMessage = ({
         <>
             <p>{message}</p>
             {topLevelFileCount + descendantFileCount > 0 && (
-                <p>{i18n._t(transKey, transDefault)}</p>
+                <p>{_t(transKey, transDefault)}</p>
             )}
         </>
     );
-};
-
-BulkDeleteMessage.propTypes = {
-    topLevelFolderCount: PropTypes.number,
-    topLevelFileCount: PropTypes.number,
-    descendantFileCount: PropTypes.number,
 };
 
 export default BulkDeleteMessage;
