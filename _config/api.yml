@@ -1,0 +1,34 @@
+---
+Name: assetadminapi
+---
+SilverStripe\Admin\Api\ResourceRegistry:
+  served_classes:
+    - class: SilverStripe\Assets\File
+      module: assets
+      name: files
+      permission: CMS_ACCESS_AssetAdmin
+      group: ParentID
+      hierarchy: true
+      uploader: SilverStripe\AssetAdmin\Api\FileUploader
+      list_fields:
+        - Title
+        - Name
+        - ParentID
+        - Created
+        - LastEdited
+      variants:
+        file-editor:
+          factory: SilverStripe\AssetAdmin\Forms\FileFormFactory
+          read_only:
+            - ParentID
+SilverStripe\Admin\Api\ApiController:
+  sub_resources:
+    - name: usage
+      list: SilverStripe\AssetAdmin\Api\UsageHandler
+SilverStripe\Admin\Api\MenuBuilder:
+  section_resources:
+    SilverStripe\AssetAdmin\Controller\AssetAdmin:
+      - assets/files
+SilverStripe\Assets\File:
+  extensions:
+    - SilverStripe\AssetAdmin\Api\FileApiExtension
