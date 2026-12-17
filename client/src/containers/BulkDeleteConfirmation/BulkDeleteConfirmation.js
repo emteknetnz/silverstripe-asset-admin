@@ -59,13 +59,15 @@ const BulkDeleteConfirmation = ({
   const transDefault = filesAreVersioned && archiveFiles ? 'Archive' : 'Delete';
   let deleteModalActions = [
     {
+      name: 'delete',
       label: i18n._t(transKey, transDefault),
-      handler: () => onConfirm(files.map(({ id }) => id)),
+      onClick: () => onConfirm(files.map(({ id }) => id)),
       color: 'danger',
     },
     {
+      name: 'cancel',
       label: i18n._t('AssetAdmin.CANCEL', 'Cancel'),
-      handler: onCancel,
+      onClick: onCancel,
     },
   ];
 
@@ -93,13 +95,15 @@ const BulkDeleteConfirmation = ({
     if (topLevelFileCount + descendantFileCount > 0) {
       deleteModalActions = [
         {
+          name: 'cancel',
           label: i18n._t('AssetAdmin.CANCEL', 'Cancel'),
-          handler: onCancel,
+          onClick: onCancel,
           color: 'primary',
         },
         {
+          name: 'delete',
           label: i18n._t(transKey, transDefault),
-          handler: () => onConfirm(files.map(({ id }) => id)),
+          onClick: () => onConfirm(files.map(({ id }) => id)),
           color: 'danger',
         },
       ];

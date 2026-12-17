@@ -1,10 +1,11 @@
-import type { MouseEventHandler, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from 'reactstrap';
 import { ModalCloseButton, _t } from '@silverstripe/admin';
 
 export type DeletionModalAction = {
+    name: string;
     label: string;
-    handler?: MouseEventHandler<HTMLButtonElement>;
+    onClick: () => void;
     color?: string;
 };
 
@@ -41,8 +42,8 @@ const DeletionModal = ({
             </ModalHeader>
             <ModalBody>{body}</ModalBody>
             <ModalFooter>
-                {actions.map(({ label, handler, color }) => (
-                    <Button key={label} color={color} onClick={handler}>
+                {actions.map(({ name, label, onClick, color }) => (
+                    <Button key={name} color={color} onClick={onClick}>
                         {label}
                     </Button>
                 ))}

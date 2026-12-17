@@ -106,6 +106,8 @@ const expectSuccess = async (
   buttonOneText,
   onConfirmCalls,
   onCancelCalls,
+  buttonZeroClass,
+  buttonOneClass,
 ) => {
   const modal = await screen.findByRole('dialog');
   // Wait a tick for the the modal to re-render
@@ -118,6 +120,8 @@ const expectSuccess = async (
   expect(buttons.length).toBe(2);
   expect(buttons[0].textContent).toBe(buttonZeroText);
   expect(buttons[1].textContent).toBe(buttonOneText);
+  expect(buttons[0].classList).toContain(buttonZeroClass);
+  expect(buttons[1].classList).toContain(buttonOneClass);
   fireEvent.click(buttons[0]);
   expect(onConfirm.mock.calls.length).toBe(onConfirmCalls);
   expect(onCancel.mock.calls.length).toBe(onCancelCalls);
@@ -129,7 +133,7 @@ test('BulkDeleteConfirmation Nothing in use', async () => {
   resolveBackendGet({
     json: () => [],
   });
-  await expectSuccess('Delete', 'Cancel', 1, 0);
+  await expectSuccess('Delete', 'Cancel', 1, 0, 'btn-danger', 'btn-secondary');
 });
 
 test('BulkDeleteConfirmation Folder in use', async () => {
@@ -143,7 +147,7 @@ test('BulkDeleteConfirmation Folder in use', async () => {
       },
     ],
   });
-  await expectSuccess('Cancel', 'Delete', 0, 1);
+  await expectSuccess('Cancel', 'Delete', 0, 1, 'btn-primary', 'btn-danger');
 });
 
 test('BulkDeleteConfirmation Files in use', async () => {
@@ -157,7 +161,7 @@ test('BulkDeleteConfirmation Files in use', async () => {
       },
     ],
   });
-  await expectSuccess('Cancel', 'Delete', 0, 1);
+  await expectSuccess('Cancel', 'Delete', 0, 1, 'btn-primary', 'btn-danger');
 });
 
 test('BulkDeleteConfirmation reject known error', async () => {
