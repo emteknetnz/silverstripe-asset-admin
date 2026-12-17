@@ -18,10 +18,7 @@ jest.mock('containers/HistoryList/HistoryItem', () => ({
   __esModule: true,
   default: ({ versionid, onClick }) => (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <li
-      data-testid={`history-item-${versionid}`}
-      onClick={() => onClick(versionid)}
-    >
+    <li data-testid={`history-item-${versionid}`} onClick={() => onClick(versionid)}>
       History Item {versionid}
     </li>
   ),
@@ -221,9 +218,7 @@ test('HistoryList renders FormBuilderLoader with correct schemaUrl', async () =>
   fireEvent.click(item);
   await waitFor(() => {
     const formBuilder = screen.getByTestId('form-builder-loader');
-    expect(formBuilder.getAttribute('data-schema-url')).toBe(
-      '/admin/assets/schema/history/123/3',
-    );
+    expect(formBuilder.getAttribute('data-schema-url')).toBe('/admin/assets/schema/history/123/3');
   });
   jest.useRealTimers();
 });
@@ -238,11 +233,7 @@ test('HistoryList refreshes when fileId changes', async () => {
   });
   mockApi.mockClear();
   mockApi.mockResolvedValueOnce([{ versionid: 2, summary: 'Second version' }]);
-  rerender(
-    <HistoryList
-      {...makeProps({ data: { fileId: 456, latestVersionId: 5 } })}
-    />,
-  );
+  rerender(<HistoryList {...makeProps({ data: { fileId: 456, latestVersionId: 5 } })} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
     expect(mockApi).toHaveBeenCalledWith({ fileId: 456 });
@@ -260,11 +251,7 @@ test('HistoryList refreshes when latestVersionId changes', async () => {
   });
   mockApi.mockClear();
   mockApi.mockResolvedValueOnce([{ versionid: 2, summary: 'Second version' }]);
-  rerender(
-    <HistoryList
-      {...makeProps({ data: { fileId: 123, latestVersionId: 8 } })}
-    />,
-  );
+  rerender(<HistoryList {...makeProps({ data: { fileId: 123, latestVersionId: 8 } })} />);
   jest.advanceTimersByTime(250);
   await waitFor(() => {
     expect(mockApi).toHaveBeenCalledWith({ fileId: 123 });

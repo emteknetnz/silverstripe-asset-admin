@@ -19,10 +19,7 @@ function makeProps(obj = {}) {
     onBrowse: () => null,
     onFolderIcon: () => null,
     PlainBreadcrumbComponent: ({ multiline, crumbs }) => (
-      <div
-        data-testid="test-plain-breadcrumb-component"
-        data-multiline={multiline}
-      >
+      <div data-testid="test-plain-breadcrumb-component" data-multiline={multiline}>
         {crumbs.map((crumb) => (
           <div
             data-testid="test-breadcrumb"
@@ -32,11 +29,7 @@ function makeProps(obj = {}) {
           >
             {crumb.icons &&
               crumb.icons.map((icon) => (
-                <div
-                  data-testid="test-icon"
-                  key={icon.className}
-                  onClick={icon.onClick}
-                />
+                <div data-testid="test-icon" key={icon.className} onClick={icon.onClick} />
               ))}
             {crumb.text}
           </div>
@@ -129,9 +122,5 @@ test('AssetAdminBreadcrumb With search', async () => {
   expect(crumbs[1].getAttribute('data-testid')).toBe('test-breadcrumb');
   fireEvent.click(crumbs[0]);
   expect(onBrowse.mock.calls.length).toBe(1);
-  expect(onBrowse.mock.calls[0]).toEqual([
-    0,
-    null,
-    { filter: { filters: { title: 'booya' } } },
-  ]);
+  expect(onBrowse.mock.calls[0]).toEqual([0, null, { filter: { filters: { title: 'booya' } } }]);
 });

@@ -21,24 +21,14 @@ jest.mock('react-image-crop', () => ({
       <button
         type="button"
         data-testid="crop-change"
-        onClick={() =>
-          onChange(
-            { unit: 'px' },
-            { unit: '%', x: 10, y: 20, width: 30, height: 40 },
-          )
-        }
+        onClick={() => onChange({ unit: 'px' }, { unit: '%', x: 10, y: 20, width: 30, height: 40 })}
       >
         change crop
       </button>
       <button
         type="button"
         data-testid="crop-zero"
-        onClick={() =>
-          onChange(
-            { unit: 'px' },
-            { unit: '%', x: 0, y: 0, width: 0, height: 0 },
-          )
-        }
+        onClick={() => onChange({ unit: 'px' }, { unit: '%', x: 0, y: 0, width: 0, height: 0 })}
       >
         zero crop
       </button>
@@ -357,9 +347,7 @@ test('ImageEditorModal flip button exposes aria-pressed reflecting what the user
   const flipH = getButton('Flip horizontal');
   expect(flipH.getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(flipH);
-  expect(getButton('Flip horizontal').getAttribute('aria-pressed')).toBe(
-    'true',
-  );
+  expect(getButton('Flip horizontal').getAttribute('aria-pressed')).toBe('true');
 });
 
 test('ImageEditorModal mirrors the crop selection when flipping horizontally', async () => {
@@ -676,9 +664,7 @@ test('ImageEditorModal a full-frame crop still arms Apply alongside another tran
 test('ImageEditorModal backup checkbox alone does not arm Apply', () => {
   render(<ImageEditorModal {...makeProps()} />);
   // The backup choice is a separate concern: on its own there is still no edit to apply.
-  fireEvent.click(
-    screen.getByRole('checkbox', { name: 'Back up the original image' }),
-  );
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Back up the original image' }));
   expect(getButton('Apply').disabled).toBe(true);
 });
 
@@ -695,9 +681,7 @@ test('ImageEditorModal Reset returns to a clean slate without a request', () => 
   fireEvent.click(getButton('Flip horizontal'));
   fireEvent.click(getButton('Reset'));
   expect(getButton('Reset').disabled).toBe(true);
-  expect(getButton('Flip horizontal').getAttribute('aria-pressed')).toBe(
-    'false',
-  );
+  expect(getButton('Flip horizontal').getAttribute('aria-pressed')).toBe('false');
   expect(lastBackendPostData).toBeUndefined();
 });
 
@@ -736,9 +720,7 @@ test('ImageEditorModal shows a success toast naming the backup and closes on suc
   });
   await waitFor(() => expect(setSuccess).toHaveBeenCalled());
   // The backup's name is generated server-side, so this is the only place the author learns it.
-  expect(setSuccess).toHaveBeenCalledWith(
-    'Image updated. Original backed up as "photo-v2.jpg".',
-  );
+  expect(setSuccess).toHaveBeenCalledWith('Image updated. Original backed up as "photo-v2.jpg".');
   expect(onClosed).toHaveBeenCalled();
 });
 
@@ -749,8 +731,7 @@ test('ImageEditorModal success message does not imply a backup when none was wri
   fireEvent.click(getButton('Apply'));
   await waitFor(() => expect(resolveBackendPost).toBeDefined());
   resolveBackendPost({
-    json: () =>
-      Promise.resolve({ id: 123, name: 'photo.jpg', backupFilename: null }),
+    json: () => Promise.resolve({ id: 123, name: 'photo.jpg', backupFilename: null }),
   });
   await waitFor(() => expect(setSuccess).toHaveBeenCalled());
   expect(setSuccess).toHaveBeenCalledWith('Image updated.');
@@ -777,27 +758,19 @@ test('ImageEditorModal asks the shell to refresh the current record without nami
 
 test('ImageEditorModal backup checkbox starts ticked when the install configures no default', () => {
   render(<ImageEditorModal {...makeProps()} />);
-  expect(
-    screen.getByRole('checkbox', { name: 'Back up the original image' })
-      .checked,
-  ).toBe(true);
+  expect(screen.getByRole('checkbox', { name: 'Back up the original image' }).checked).toBe(true);
 });
 
 test('ImageEditorModal backup checkbox starts unticked when the install configures false', () => {
   mockConfigSection.backupOriginalByDefault = false;
   render(<ImageEditorModal {...makeProps()} />);
   // A configured false must survive the JSON hop as false, not be read as "not set".
-  expect(
-    screen.getByRole('checkbox', { name: 'Back up the original image' })
-      .checked,
-  ).toBe(false);
+  expect(screen.getByRole('checkbox', { name: 'Back up the original image' }).checked).toBe(false);
 });
 
 test('ImageEditorModal sends the backup choice in the payload', async () => {
   render(<ImageEditorModal {...makeProps()} />);
-  fireEvent.click(
-    screen.getByRole('checkbox', { name: 'Back up the original image' }),
-  );
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Back up the original image' }));
   armApply();
   fireEvent.click(getButton('Apply'));
   await waitFor(() => expect(lastBackendPostData).toBeDefined());
@@ -811,9 +784,7 @@ test('ImageEditorModal shows an inline error and stays open on failure', async (
   fireEvent.click(getButton('Apply'));
   await waitFor(() => expect(rejectBackendPost).toBeDefined());
   rejectBackendPost(new Error('Render failed'));
-  await waitFor(() =>
-    expect(screen.getAllByText('Render failed').length).toBeGreaterThan(0),
-  );
+  await waitFor(() => expect(screen.getAllByText('Render failed').length).toBeGreaterThan(0));
   const errorAlert = document.querySelector('.image-editor-modal__error');
   expect(errorAlert).not.toBeNull();
   expect(errorAlert.textContent).toContain('Render failed');
@@ -834,9 +805,7 @@ test('ImageEditorModal surfaces the server error message from the response body'
   };
   rejectBackendPost(err);
   await waitFor(() =>
-    expect(
-      screen.getAllByText('That image is too large to edit').length,
-    ).toBeGreaterThan(0),
+    expect(screen.getAllByText('That image is too large to edit').length).toBeGreaterThan(0),
   );
   const errorAlert = document.querySelector('.image-editor-modal__error');
   expect(errorAlert.textContent).toContain('That image is too large to edit');
@@ -864,9 +833,7 @@ test('ImageEditorModal leaves the preview URL untouched when the file has no ver
 
 test('ImageEditorModal always shows the publish-required notice', () => {
   render(<ImageEditorModal {...makeProps()} />);
-  expect(
-    screen.getByText(/publish the image to update it on the live site/),
-  ).not.toBeNull();
+  expect(screen.getByText(/publish the image to update it on the live site/)).not.toBeNull();
 });
 
 test('ImageEditorModal shows the stored original dimensions and file size', () => {
@@ -884,11 +851,8 @@ test('ImageEditorModal shows the stored original dimensions and file size', () =
   expect(screen.getByText('Original: 4000 x 2000')).not.toBeNull();
   expect(screen.getByText('File size: 96 KB')).not.toBeNull();
   // The file size reads to the right of the dimensions it belongs with.
-  const readouts = screen.getByText('Original: 4000 x 2000').parentNode
-    .textContent;
-  expect(readouts.indexOf('File size:')).toBeGreaterThan(
-    readouts.indexOf('Original:'),
-  );
+  const readouts = screen.getByText('Original: 4000 x 2000').parentNode.textContent;
+  expect(readouts.indexOf('File size:')).toBeGreaterThan(readouts.indexOf('Original:'));
 });
 
 test('ImageEditorModal formats a file size given as raw bytes', () => {
@@ -1032,9 +996,7 @@ test('ImageEditorModal keeps the pair in sync through a run of spinner steps', (
   // A held spinner fires a change per auto-repeat step, each of which must leave the height correct.
   [800, 799, 798, 797].forEach((value) => {
     fireEvent.change(width, { target: { value: String(value) } });
-    expect(screen.getByLabelText('Height').value).toBe(
-      String(Math.round(value / 2)),
-    );
+    expect(screen.getByLabelText('Height').value).toBe(String(Math.round(value / 2)));
   });
 });
 
@@ -1044,9 +1006,7 @@ test('ImageEditorModal lets the last field typed into win the authoritative axis
   fireEvent.change(screen.getByLabelText('Width'), {
     target: { value: '800' },
   });
-  await waitFor(() =>
-    expect(screen.getByLabelText('Height').value).toBe('400'),
-  );
+  await waitFor(() => expect(screen.getByLabelText('Height').value).toBe('400'));
   fireEvent.change(screen.getByLabelText('Height'), {
     target: { value: '300' },
   });
@@ -1062,16 +1022,12 @@ test('ImageEditorModal leaves the other field alone when a dimension is emptied'
   fireEvent.change(screen.getByLabelText('Width'), {
     target: { value: '800' },
   });
-  await waitFor(() =>
-    expect(screen.getByLabelText('Height').value).toBe('400'),
-  );
+  await waitFor(() => expect(screen.getByLabelText('Height').value).toBe('400'));
   fireEvent.change(screen.getByLabelText('Height'), { target: { value: '' } });
   // The emptied field is flagged, but the width the author typed is not rewritten.
   expect(screen.getByLabelText('Width').value).toBe('800');
   // Inline on the field, and also announced through the polite live region.
-  expect(
-    screen.getAllByText('Enter a whole number of pixels, 1 or more').length,
-  ).toBe(2);
+  expect(screen.getAllByText('Enter a whole number of pixels, 1 or more').length).toBe(2);
   expect(getButton('Apply').disabled).toBe(true);
 });
 
@@ -1080,9 +1036,7 @@ test('ImageEditorModal clears the announced resize error once the fields are val
   loadSource(4000, 2000);
   const liveRegion = document.querySelector('[aria-live="polite"]');
   fireEvent.change(screen.getByLabelText('Height'), { target: { value: '' } });
-  expect(liveRegion.textContent).toBe(
-    'Enter a whole number of pixels, 1 or more',
-  );
+  expect(liveRegion.textContent).toBe('Enter a whole number of pixels, 1 or more');
   // Left sitting in the live region, a fixed message is read out again on the next announcement.
   fireEvent.change(screen.getByLabelText('Height'), {
     target: { value: '400' },
@@ -1096,9 +1050,7 @@ test('ImageEditorModal keeps a transform announcement when a resize error clears
   fireEvent.change(screen.getByLabelText('Width'), { target: { value: '' } });
   // Rotating re-seeds the fields, so the error clears - but the rotation is what must be announced.
   fireEvent.click(getButton('Rotate'));
-  expect(document.querySelector('[aria-live="polite"]').textContent).toBe(
-    'Rotated to 90 degrees',
-  );
+  expect(document.querySelector('[aria-live="polite"]').textContent).toBe('Rotated to 90 degrees');
 });
 
 test('ImageEditorModal refuses an upsize inline, naming the ceiling, without clamping the value', () => {
@@ -1109,9 +1061,7 @@ test('ImageEditorModal refuses an upsize inline, naming the ceiling, without cla
   });
   // Nothing has been cropped, so the ceiling is named as the original.
   expect(
-    screen.getAllByText(
-      'Cannot be larger than the original image (4000 x 2000)',
-    ).length,
+    screen.getAllByText('Cannot be larger than the original image (4000 x 2000)').length,
   ).toBeGreaterThan(0);
   expect(getButton('Apply').disabled).toBe(true);
   // Rewriting the author's number teaches them nothing, so it is left exactly as typed.
@@ -1128,8 +1078,7 @@ test('ImageEditorModal names the ceiling as the crop output while the Crop tool 
   });
   // The box is 30% x 40% of the frame, so the ceiling is the 1200 x 800 the crop yields.
   expect(
-    screen.getAllByText('Cannot be larger than the cropped image (1200 x 800)')
-      .length,
+    screen.getAllByText('Cannot be larger than the cropped image (1200 x 800)').length,
   ).toBeGreaterThan(0);
 });
 
@@ -1139,15 +1088,11 @@ test('ImageEditorModal re-seeds the resize fields and drops the axis when the cr
   fireEvent.change(screen.getByLabelText('Width'), {
     target: { value: '800' },
   });
-  await waitFor(() =>
-    expect(screen.getByLabelText('Height').value).toBe('400'),
-  );
+  await waitFor(() => expect(screen.getByLabelText('Height').value).toBe('400'));
   // A target expressed against a crop that no longer exists reverts to "no resize".
   fireEvent.click(getButton('Crop'));
   fireEvent.click(screen.getByTestId('crop-change'));
-  await waitFor(() =>
-    expect(screen.getByLabelText('Width').value).toBe('1200'),
-  );
+  await waitFor(() => expect(screen.getByLabelText('Width').value).toBe('1200'));
   expect(screen.getByLabelText('Height').value).toBe('800');
   fireEvent.click(getButton('Apply'));
   await waitFor(() => expect(lastBackendPostData).toBeDefined());
@@ -1156,9 +1101,7 @@ test('ImageEditorModal re-seeds the resize fields and drops the axis when the cr
 
 test('ImageEditorModal toolbar group separators are presentational only', () => {
   render(<ImageEditorModal {...makeProps()} />);
-  const separators = document.querySelectorAll(
-    '.image-editor-modal__toolbar-separator',
-  );
+  const separators = document.querySelectorAll('.image-editor-modal__toolbar-separator');
   // Four visual groups - crop and aspect, the resize fields, rotate, the flips - so three rules.
   expect(separators.length).toBe(3);
   separators.forEach((separator) => {
@@ -1177,26 +1120,19 @@ test('ImageEditorModal separates the crop, rotate and flip groups in the toolbar
   });
   const separatorAfter = (control) => {
     const sibling = control.nextElementSibling;
-    return (
-      sibling !== null &&
-      sibling.classList.contains('image-editor-modal__toolbar-separator')
-    );
+    return sibling !== null && sibling.classList.contains('image-editor-modal__toolbar-separator');
   };
   // A rule closes the crop group, the resize fields and rotate; none inside a group or before Reset.
   expect(separatorAfter(screen.getByLabelText('Aspect ratio'))).toBe(true);
-  expect(
-    separatorAfter(document.querySelector('.image-editor-modal__resize')),
-  ).toBe(true);
+  expect(separatorAfter(document.querySelector('.image-editor-modal__resize'))).toBe(true);
   expect(separatorAfter(getButton('Rotate'))).toBe(true);
   expect(separatorAfter(getButton('Crop'))).toBe(false);
   expect(separatorAfter(getButton('Flip horizontal'))).toBe(false);
   expect(separatorAfter(getButton('Flip vertical'))).toBe(false);
   // Children of the toolbar itself, so the grouping does not subdivide it into nested containers.
-  document
-    .querySelectorAll('.image-editor-modal__toolbar-separator')
-    .forEach((separator) => {
-      expect(separator.parentElement).toBe(toolbar);
-    });
+  document.querySelectorAll('.image-editor-modal__toolbar-separator').forEach((separator) => {
+    expect(separator.parentElement).toBe(toolbar);
+  });
 });
 
 test('ImageEditorModal includes the resize fields in the roving group', () => {
@@ -1253,9 +1189,7 @@ test('ImageEditorModal moves toolbar focus with ArrowLeft and Home across the vi
   fireEvent.keyDown(toolbar, { key: 'ArrowLeft' });
   expect(getButton('Rotate').getAttribute('tabindex')).toBe('0');
   fireEvent.keyDown(toolbar, { key: 'ArrowLeft' });
-  expect(screen.getByLabelText('Aspect ratio').getAttribute('tabindex')).toBe(
-    '0',
-  );
+  expect(screen.getByLabelText('Aspect ratio').getAttribute('tabindex')).toBe('0');
   // Home returns to the first control of the first group from anywhere in the row.
   fireEvent.keyDown(toolbar, { key: 'Home' });
   expect(getButton('Crop').getAttribute('tabindex')).toBe('0');

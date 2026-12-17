@@ -111,10 +111,7 @@ AssetAdminBreadcrumb.propTypes = {
     canView: PropTypes.bool,
     canEdit: PropTypes.bool,
   }),
-  PlainBreadcrumbComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  PlainBreadcrumbComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };
 
 export default AssetAdminBreadcrumb;

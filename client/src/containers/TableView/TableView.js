@@ -7,10 +7,7 @@ import moment from 'moment';
 import Paginator from 'components/Paginator/Paginator';
 import FileStatusIcon from 'components/FileStatusIcon/FileStatusIcon';
 import VersionedBadge from 'components/VersionedBadge/VersionedBadge';
-import {
-  galleryViewPropTypes,
-  galleryViewDefaultProps,
-} from 'containers/Gallery/Gallery';
+import { galleryViewPropTypes, galleryViewDefaultProps } from 'containers/Gallery/Gallery';
 import {
   createColumnHelper,
   flexRender,
@@ -79,9 +76,7 @@ function TableView(_props) {
     }
     // Check if there are any files in one array which aren't present in the other.
     // If there's no descrepencies, we return true.
-    return arrA.every((itemA) =>
-      arrB.some((itemB) => filesAreIdentical(itemA, itemB)),
-    );
+    return arrA.every((itemA) => arrB.some((itemB) => filesAreIdentical(itemA, itemB)));
   }
 
   // IMPORTANT
@@ -91,10 +86,7 @@ function TableView(_props) {
     const prevProps = prevPropsRef.current;
     // If we changed page or are looking at a different folder, throw away the old refs
     // and reset focus, and skip the rest of the logic in this lifecycle event.
-    if (
-      prevProps.page !== props.page ||
-      prevProps.folderId !== props.folderId
-    ) {
+    if (prevProps.page !== props.page || prevProps.folderId !== props.folderId) {
       // If the files arrays are still identical, the navigation hasn't finished yet, so defer changes for now.
       if (fileArraysAreIdentical(prevProps.files, props.files)) {
         return;
@@ -122,10 +114,7 @@ function TableView(_props) {
     }
 
     // If we removed a file or folder, we have some tidy-up to do.
-    if (
-      props.totalCount < prevProps.totalCount ||
-      props.files.length < prevProps.files.length
-    ) {
+    if (props.totalCount < prevProps.totalCount || props.files.length < prevProps.files.length) {
       // If we have less files/folders than we used to, make sure to remove the extra refs
       // Note that all the refs are correct, there's just some extra old ones at the end of
       // the arrays.
@@ -159,14 +148,10 @@ function TableView(_props) {
     }
 
     // If we added a folder or file, move focus to the first new item
-    if (
-      props.totalCount > prevProps.totalCount ||
-      props.files.length > prevProps.files.length
-    ) {
+    if (props.totalCount > prevProps.totalCount || props.files.length > prevProps.files.length) {
       // The index in the table should be the same as the index in the files array
       const newRowIndex = props.files.findIndex(
-        (item) =>
-          !prevProps.files.some((oldItem) => filesAreIdentical(item, oldItem)),
+        (item) => !prevProps.files.some((oldItem) => filesAreIdentical(item, oldItem)),
       );
       if (newRowIndex > -1) {
         setRovingRowIndex(newRowIndex);
@@ -193,9 +178,7 @@ function TableView(_props) {
       props.totalCount === prevProps.totalCount &&
       !filesAreIdentical(prevFocusedItem, currentFocusedItem)
     ) {
-      const newRowIndex = props.files.findIndex((item) =>
-        filesAreIdentical(prevFocusedItem, item),
-      );
+      const newRowIndex = props.files.findIndex((item) => filesAreIdentical(prevFocusedItem, item));
       if (newRowIndex > -1 && newRowIndex !== rovingRowIndex) {
         // Note we don't reset the cell index, since we're just keeping the roving tabindex on the same record when the record moves.
         setRovingRowIndex(newRowIndex);
@@ -203,10 +186,7 @@ function TableView(_props) {
         // It is important that focus change only happens if a different file already has its form open.
         // Otherwise, we have a race condition between moving focus into the newly opened form for the new item
         // and keeping focus on the newly uploaded file.
-        if (
-          prevProps.openFileId &&
-          prevProps.openFileId !== prevFocusedItem?.id
-        ) {
+        if (prevProps.openFileId && prevProps.openFileId !== prevFocusedItem?.id) {
           setDoSetFocus(true);
         }
       }
@@ -229,12 +209,7 @@ function TableView(_props) {
     }
 
     prevPropsRef.current = getPropsToTrack();
-  }, [
-    ...Object.values(getPropsToTrack()),
-    rovingColIndex,
-    rovingRowIndex,
-    doSetFocus,
-  ]);
+  }, [...Object.values(getPropsToTrack()), rovingColIndex, rovingRowIndex, doSetFocus]);
 
   function columnIsSortable(columnId) {
     return ['title', 'lastEdited'].includes(columnId);
@@ -588,9 +563,7 @@ function TableView(_props) {
         });
       }
     }
-    flags = flags.map(({ ...attributes }) => (
-      <VersionedBadge {...attributes} />
-    ));
+    flags = flags.map(({ ...attributes }) => <VersionedBadge {...attributes} />);
     return flags ? <span>{flags}</span> : null;
   }
 
@@ -598,16 +571,11 @@ function TableView(_props) {
    * Renders the progressbar for a given row
    */
   function renderProgressBar(rowData) {
-    if (
-      !rowData.queuedId ||
-      (rowData.message && rowData.message.type === 'error')
-    ) {
+    if (!rowData.queuedId || (rowData.message && rowData.message.type === 'error')) {
       return null;
     }
     if (rowData.id > 0) {
-      return (
-        <div className="gallery__progress-bar--complete" aria-hidden="true" />
-      );
+      return <div className="gallery__progress-bar--complete" aria-hidden="true" />;
     }
     const progressBarProps = {
       className: 'gallery__progress-bar-progress',
@@ -667,10 +635,7 @@ function TableView(_props) {
     if (rowIsUploading(rowData)) {
       return null;
     }
-    if (
-      !props.selectableItems ||
-      !(props.selectableFolders || rowData.type !== 'folder')
-    ) {
+    if (!props.selectableItems || !(props.selectableFolders || rowData.type !== 'folder')) {
       return null;
     }
     const checkboxProps = {
@@ -687,8 +652,7 @@ function TableView(_props) {
       props.selectedFiles.length >= props.maxFilesSelect;
     const labelClassNames = classNames({
       'gallery__table-row__checkbox': true,
-      'gallery__table-row__checkbox--disabled':
-        maxSelected && !rowData.selected,
+      'gallery__table-row__checkbox--disabled': maxSelected && !rowData.selected,
     });
     return (
       <span className={labelClassNames}>
@@ -738,12 +702,7 @@ function TableView(_props) {
       styles.backgroundImage = `url("${url}")`;
     }
     return (
-      <div
-        title={errorMsg}
-        aria-label={errorMsg}
-        className={thumbnailClassNames}
-        style={styles}
-      />
+      <div title={errorMsg} aria-label={errorMsg} className={thumbnailClassNames} style={styles} />
     );
   }
 
@@ -789,8 +748,7 @@ function TableView(_props) {
       return '-1';
     }
     // If we're focused on a cell, only that cell should have the roving tabindex.
-    return rovingRowIndex === cell.row.index &&
-      rovingColIndex === getColumnIndex(cell)
+    return rovingRowIndex === cell.row.index && rovingColIndex === getColumnIndex(cell)
       ? '0'
       : '-1';
   }
@@ -815,8 +773,7 @@ function TableView(_props) {
     return classNames({
       'gallery__table-row': true,
       'gallery__table-row--selectable':
-        props.selectableItems &&
-        (props.selectableFolders || rowData.type !== 'folder'),
+        props.selectableItems && (props.selectableFolders || rowData.type !== 'folder'),
       'gallery__table-row--highlighted': rowData.highlighted,
       'gallery__table-row--selected': rowData.selected,
     });
@@ -890,10 +847,7 @@ function TableView(_props) {
           className="btn gallery__table-column__sort-button"
         >
           <span className="gallery__table-column__label">{label}</span>
-          <span
-            className="gallery__table-column__sort-icon font-icon-"
-            aria-hidden="true"
-          />
+          <span className="gallery__table-column__sort-icon font-icon-" aria-hidden="true" />
         </button>
       );
     }
@@ -913,14 +867,8 @@ function TableView(_props) {
     if (uploading) {
       editableText = null;
       uploadText = rowHasError(rowData)
-        ? i18n._t(
-            'AssetAdmin.UPLOAD_FAILED_INSTRUCTION',
-            'upload failed, press enter to remove',
-          )
-        : i18n._t(
-            'AssetAdmin.UPLOADING_INSTRUCTION',
-            'uploading, press enter to cancel',
-          );
+        ? i18n._t('AssetAdmin.UPLOAD_FAILED_INSTRUCTION', 'upload failed, press enter to remove')
+        : i18n._t('AssetAdmin.UPLOADING_INSTRUCTION', 'uploading, press enter to cancel');
       uploadText += ',';
     }
     return (
@@ -928,10 +876,7 @@ function TableView(_props) {
         {cell.column.id === 'thumbnail' && (
           <span className="visually-hidden">
             {rowData.category &&
-              i18n._t(
-                `AssetAdmin.CATEGORY_${rowData.category.toUpperCase()}`,
-                rowData.category,
-              )}
+              i18n._t(`AssetAdmin.CATEGORY_${rowData.category.toUpperCase()}`, rowData.category)}
             ,&nbsp;
             {editableText}&nbsp;
             {uploadText}&nbsp;
@@ -1005,9 +950,7 @@ function TableView(_props) {
   const columnHelper = createColumnHelper();
   const table = useReactTable({
     data: props.files,
-    columns: columnConfig.map((config) =>
-      columnHelper.accessor((row) => row, config),
-    ),
+    columns: columnConfig.map((config) => columnHelper.accessor((row) => row, config)),
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -1016,12 +959,7 @@ function TableView(_props) {
     if (!props.loading) {
       // Show a "no items" notice if there are no items to display
       return (
-        <p
-          role="region"
-          ref={gridRef}
-          tabIndex={-1}
-          className="gallery__no-item-notice"
-        >
+        <p role="region" ref={gridRef} tabIndex={-1} className="gallery__no-item-notice">
           {i18n._t('AssetAdmin.NOITEMSFOUND')}
         </p>
       );
@@ -1030,9 +968,7 @@ function TableView(_props) {
     const folders = props.files.filter(folderFilter);
     const files = props.files.filter(fileFilter);
     const totalPages =
-      props.totalCount <= props.limit
-        ? 1
-        : Math.ceil(props.totalCount / props.limit);
+      props.totalCount <= props.limit ? 1 : Math.ceil(props.totalCount / props.limit);
     const paginationText = i18n.inject(
       i18n._t('Admin.PAGE_OF_PAGES', 'Page {current} of {total}'),
       {
@@ -1093,14 +1029,10 @@ function TableView(_props) {
               className={getTrClassName(row)}
               // aria-selected must be explicitly ommitted if the item isn't selectable.
               aria-selected={
-                props.selectable && row.original.canEdit
-                  ? row.original.selected
-                  : null
+                props.selectable && row.original.canEdit ? row.original.selected : null
               }
               aria-current={
-                row.original.highlighted && props.openFileId === row.original.id
-                  ? 'page'
-                  : null
+                row.original.highlighted && props.openFileId === row.original.id ? 'page' : null
               }
               tabIndex={getRowTabIndex(
                 row,

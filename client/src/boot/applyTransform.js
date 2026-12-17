@@ -4,17 +4,11 @@ import moveTreeDropdownField from 'transforms/TreeDropdownField/moveTreeDropdown
 
 const applyTransform = () => {
   Injector.transform('move-form-disabled', (updater) => {
-    updater.component(
-      'TreeDropdownField.AssetAdmin.MoveForm',
-      moveTreeDropdownField,
-    );
+    updater.component('TreeDropdownField.AssetAdmin.MoveForm', moveTreeDropdownField);
   });
 
   Injector.transform('owner-unpublishing', (updater) => {
-    updater.component(
-      'FormAction.AssetAdmin.EditForm.action_unpublish',
-      ownerAwareUnpublish,
-    );
+    updater.component('FormAction.AssetAdmin.EditForm.action_unpublish', ownerAwareUnpublish);
   });
 };
 

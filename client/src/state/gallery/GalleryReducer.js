@@ -46,10 +46,7 @@ const initialState = {
  * @param {string} type - Name of the dispatched action.
  * @param {object} payload - Optional data passed with the action.
  */
-export default function galleryReducer(
-  state = initialState,
-  { type, payload } = {},
-) {
+export default function galleryReducer(state = initialState, { type, payload } = {}) {
   switch (type) {
     case GALLERY.SET_LAST_SELECTED: {
       return {
@@ -60,9 +57,7 @@ export default function galleryReducer(
     case GALLERY.SET_FILE_BADGE: {
       return {
         ...state,
-        badges: state.badges
-          .filter((badge) => badge.id !== payload.id)
-          .concat([payload]),
+        badges: state.badges.filter((badge) => badge.id !== payload.id).concat([payload]),
       };
     }
 
@@ -104,9 +99,7 @@ export default function galleryReducer(
 
         return deepFreeze({
           ...state,
-          files: state.files.map((file) =>
-            file.id === updatedFile.id ? updatedFile : file,
-          ),
+          files: state.files.map((file) => (file.id === updatedFile.id ? updatedFile : file)),
         });
       } else if (state.folder.id === payload.id) {
         return deepFreeze({
@@ -153,9 +146,7 @@ export default function galleryReducer(
         selectedFiles = [];
       } else {
         // We're dealing with an array of ids to deselect.
-        selectedFiles = state.selectedFiles.filter(
-          (id) => payload.ids.indexOf(id) === -1,
-        );
+        selectedFiles = state.selectedFiles.filter((id) => payload.ids.indexOf(id) === -1);
       }
 
       return deepFreeze({

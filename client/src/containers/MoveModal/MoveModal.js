@@ -69,10 +69,7 @@ const MoveModal = ({
       })
       .catch(() => {
         setError(
-          i18n._t(
-            'AssetAdmin.FAILED_MOVE',
-            'There was an error moving the selected items.',
-          ),
+          i18n._t('AssetAdmin.FAILED_MOVE', 'There was an error moving the selected items.'),
         );
       });
   };

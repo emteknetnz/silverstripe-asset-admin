@@ -5,13 +5,7 @@ import Badge from 'components/Badge/Badge';
 import i18n from 'i18n';
 
 const BackButton = ({ isDropping, badge, onClick }) => {
-  const classList = [
-    'btn',
-    'btn-secondary',
-    'btn--no-text',
-    'btn--icon-large',
-    'gallery__back',
-  ];
+  const classList = ['btn', 'btn-secondary', 'btn--no-text', 'btn--icon-large', 'gallery__back'];
 
   if (isDropping) {
     classList.push('z-depth-1');
@@ -19,11 +13,7 @@ const BackButton = ({ isDropping, badge, onClick }) => {
   }
 
   const backBadge = badge ? (
-    <Badge
-      className="gallery__back-badge"
-      status={badge.status}
-      message={badge.message}
-    />
+    <Badge className="gallery__back-badge" status={badge.status} message={badge.message} />
   ) : null;
 
   const button = (

@@ -30,17 +30,11 @@ export function stashFormValues(formIdentifier, schemaUrl) {
   return (dispatch, getState) => {
     const state = getState();
     const values = getIn(state.form.formState, `${formIdentifier}.values`);
-    const fieldSchema = getIn(
-      state.form.formSchemas,
-      `${schemaUrl}.schema.fields`,
-    );
+    const fieldSchema = getIn(state.form.formSchemas, `${schemaUrl}.schema.fields`);
 
     if (values) {
       const fields = Object.keys(values)
-        .filter(
-          (name) =>
-            values[name] !== null && isStashableField(name, fieldSchema),
-        )
+        .filter((name) => values[name] !== null && isStashableField(name, fieldSchema))
         .map((name) => ({ name, value: values[name] }));
 
       dispatch(setSchemaStateOverrides(schemaUrl, { fields }));

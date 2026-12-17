@@ -7,15 +7,7 @@ import { Component as MoveModal } from '../MoveModal';
 
 jest.mock('components/FormBuilderModal/FormBuilderModal', () => ({
   __esModule: true,
-  default: ({
-    title,
-    isOpen,
-    onClosed,
-    onSubmit,
-    identifier,
-    schemaUrl,
-    ...props
-  }) => (
+  default: ({ title, isOpen, onClosed, onSubmit, identifier, schemaUrl, ...props }) => (
     <div
       data-testid="form-builder-modal"
       data-title={title}
@@ -265,9 +257,7 @@ test('MoveModal handleSubmit notice includes Go to folder action', async () => {
 
 test('MoveModal handleSubmit calls setBadge with success type', async () => {
   const setBadge = jest.fn();
-  render(
-    <MoveModal {...makeProps({ setBadge, selectedFiles: [1, 2, 3, 4] })} />,
-  );
+  render(<MoveModal {...makeProps({ setBadge, selectedFiles: [1, 2, 3, 4] })} />);
   const submitBtn = screen.getByTestId('modal-submit-btn');
   fireEvent.click(submitBtn);
   resolveBackendPost();
@@ -341,9 +331,7 @@ test('MoveModal handleSubmit calls setError on post failure', async () => {
   fireEvent.click(submitBtn);
   rejectBackendPost(new Error('Network error'));
   await waitFor(() => {
-    expect(setError).toHaveBeenCalledWith(
-      'There was an error moving the selected items.',
-    );
+    expect(setError).toHaveBeenCalledWith('There was an error moving the selected items.');
   });
 });
 
@@ -358,9 +346,7 @@ test('MoveModal handleSubmit calls setError on get failure', async () => {
   });
   rejectBackendGet(new Error('Failed to read folder'));
   await waitFor(() => {
-    expect(setError).toHaveBeenCalledWith(
-      'There was an error moving the selected items.',
-    );
+    expect(setError).toHaveBeenCalledWith('There was an error moving the selected items.');
   });
 });
 
@@ -457,9 +443,7 @@ test('MoveModal handleSubmit with single file', async () => {
 
 test('MoveModal handleSubmit with multiple files', async () => {
   const setNotice = jest.fn();
-  render(
-    <MoveModal {...makeProps({ setNotice, selectedFiles: [1, 2, 3, 4, 5] })} />,
-  );
+  render(<MoveModal {...makeProps({ setNotice, selectedFiles: [1, 2, 3, 4, 5] })} />);
   const submitBtn = screen.getByTestId('modal-submit-btn');
   fireEvent.click(submitBtn);
   resolveBackendPost();

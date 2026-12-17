@@ -24,9 +24,7 @@ const InsertMediaModal = (_props) => {
   const props = {
     ...defaultProps,
     // React class defaultProps also apply when a prop is explicitly undefined (e.g. `type` from connect())
-    ...Object.fromEntries(
-      Object.entries(_props).filter(([, value]) => value !== undefined),
-    ),
+    ...Object.fromEntries(Object.entries(_props).filter(([, value]) => value !== undefined)),
   };
   // Persist the previous props to simulate the `prevProps` argument of componentDidUpdate
   const prevPropsRef = useRef(null);
@@ -53,16 +51,9 @@ const InsertMediaModal = (_props) => {
       props.onBrowse(props.folderId);
       props.actions.gallery.deselectFiles();
     }
-    if (
-      typeof prevProps.setOverrides === 'function' &&
-      props.isOpen &&
-      !prevProps.isOpen
-    ) {
+    if (typeof prevProps.setOverrides === 'function' && props.isOpen && !prevProps.isOpen) {
       prevProps.setOverrides(props);
-      props.onBrowse(
-        props.folderId,
-        props.fileAttributes ? props.fileAttributes.ID : null,
-      );
+      props.onBrowse(props.folderId, props.fileAttributes ? props.fileAttributes.ID : null);
     }
   });
 
@@ -71,8 +62,7 @@ const InsertMediaModal = (_props) => {
    * @returns {object}
    */
   const getModalProps = () => {
-    const { onHide, onInsert, sectionConfig, schemaUrl, className, ...rest } =
-      props;
+    const { onHide, onInsert, sectionConfig, schemaUrl, className, ...rest } = props;
     return {
       ...rest,
       className: classnames('insert-media-modal', className),
@@ -175,9 +165,7 @@ function mapStateToProps(state, ownProps) {
   } else if (ownProps.folder) {
     folderId = ownProps.folder.id;
   }
-  const fileId = ownProps.fileAttributes
-    ? ownProps.fileAttributes.ID
-    : ownProps.fileId;
+  const fileId = ownProps.fileAttributes ? ownProps.fileAttributes.ID : ownProps.fileId;
 
   const formSchema = state.assetAdmin.modal.formSchema;
 

@@ -92,9 +92,7 @@ test('AssetAdminRouter getUrl should generate url with only folderId', async () 
 });
 
 test('AssetAdminRouter renders null when sectionConfig is not provided', () => {
-  const { container } = render(
-    <AssetAdminRouter {...makeProps({ sectionConfig: null })} />,
-  );
+  const { container } = render(<AssetAdminRouter {...makeProps({ sectionConfig: null })} />);
   expect(container.firstChild).toBeNull();
 });
 

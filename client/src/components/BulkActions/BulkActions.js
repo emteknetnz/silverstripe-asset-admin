@@ -24,8 +24,7 @@ const BulkActions = ({
     // If there's no option, make sure the actual button was the event target and not a child element
     if (option === null || option === undefined) {
       option = actions.find(
-        (action) =>
-          action.value === target.closest('.bulk-actions__action').value,
+        (action) => action.value === target.closest('.bulk-actions__action').value,
       );
     }
     return option;
@@ -103,9 +102,7 @@ const BulkActions = ({
     return null;
   }
 
-  let children = actions.filter(
-    (action) => !action.canApply || action.canApply(items),
-  );
+  let children = actions.filter((action) => !action.canApply || action.canApply(items));
 
   children = children.map(renderChild);
 
@@ -118,10 +115,7 @@ const BulkActions = ({
     i18n._t('AssetAdmin.BULK_ACTIONS_SELECTED', '%s selected'),
     items.length,
   );
-  const title = i18n._t(
-    'AssetAdmin.BULK_ACTIONS_CLEAR_SELECTION',
-    'Clear selection',
-  );
+  const title = i18n._t('AssetAdmin.BULK_ACTIONS_CLEAR_SELECTION', 'Clear selection');
 
   return (
     <div className="bulk-actions fieldholder-small">
@@ -142,10 +136,7 @@ const BulkActions = ({
       )}
       {children.slice(0, 2)}
       {children.length > 2 && ActionMenu ? (
-        <ActionMenu
-          id="BulkActions"
-          className="bulk-actions__more-actions-menu"
-        >
+        <ActionMenu id="BulkActions" className="bulk-actions__more-actions-menu">
           {children.slice(2)}
         </ActionMenu>
       ) : (

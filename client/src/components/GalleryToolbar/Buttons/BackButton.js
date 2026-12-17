@@ -22,11 +22,7 @@ const BackButton = ({ folder, badges, BackComponent = Back, onOpenFolder }) => {
   const badge = badges.find((item) => item.id === itemId);
   return (
     <div className="gallery__back-container">
-      <BackComponent
-        item={{ id: itemId }}
-        onClick={handleBackClick}
-        badge={badge}
-      />
+      <BackComponent item={{ id: itemId }} onClick={handleBackClick} badge={badge} />
     </div>
   );
 };

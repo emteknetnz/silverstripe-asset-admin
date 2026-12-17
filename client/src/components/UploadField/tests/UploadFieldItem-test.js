@@ -24,9 +24,7 @@ test('UploadFieldItem getThumbnailStyles() should return the thumbnail url', () 
   const { container } = render(<UploadFieldItem {...makeProps()} />);
   const thumbnails = container.querySelectorAll('.uploadfield-item__thumbnail');
   expect(thumbnails.length).toBe(1);
-  expect(thumbnails[0].style.backgroundImage).toBe(
-    `url(${makeProps().item.smallThumbnail})`,
-  );
+  expect(thumbnails[0].style.backgroundImage).toBe(`url(${makeProps().item.smallThumbnail})`);
 });
 
 test('UploadFieldItem getThumbnailStyles() should return the original url when no thumbnail', () => {
@@ -295,40 +293,32 @@ test('UploadFieldItem handleItemClick() calls onItemClick with the event and ite
 
 test('UploadFieldItem renderThumbnail() is not focusable without onItemClick', () => {
   const { container } = render(<UploadFieldItem {...makeProps()} />);
-  expect(
-    container
-      .querySelector('.uploadfield-item__thumbnail')
-      .getAttribute('tabindex'),
-  ).toBe('-1');
+  expect(container.querySelector('.uploadfield-item__thumbnail').getAttribute('tabindex')).toBe(
+    '-1',
+  );
 });
 
 test('UploadFieldItem renderErrorMessage() displays a message for missing files', () => {
   const { container } = render(
     <UploadFieldItem {...makeProps({ item: { exists: false, id: 3 } })} />,
   );
-  expect(
-    container.querySelector('.uploadfield-item__error-message').textContent,
-  ).toBe('File cannot be found');
+  expect(container.querySelector('.uploadfield-item__error-message').textContent).toBe(
+    'File cannot be found',
+  );
 });
 
 test('UploadFieldItem renderStatus() displays draft status', () => {
   const { container } = render(
     <UploadFieldItem {...makeProps({ item: { exists: true, draft: true } })} />,
   );
-  expect(container.querySelector('.uploadfield-item__status').textContent).toBe(
-    'Draft',
-  );
+  expect(container.querySelector('.uploadfield-item__status').textContent).toBe('Draft');
 });
 
 test('UploadFieldItem renderStatus() displays modified status', () => {
   const { container } = render(
-    <UploadFieldItem
-      {...makeProps({ item: { exists: true, modified: true } })}
-    />,
+    <UploadFieldItem {...makeProps({ item: { exists: true, modified: true } })} />,
   );
-  expect(container.querySelector('.uploadfield-item__status').textContent).toBe(
-    'Modified',
-  );
+  expect(container.querySelector('.uploadfield-item__status').textContent).toBe('Modified');
 });
 
 test('UploadFieldItem renderStatus() displays nothing for published files', () => {
@@ -344,12 +334,8 @@ test('UploadFieldItem renderFileDetails() displays title, extension and size', (
       })}
     />,
   );
-  expect(
-    container.querySelector('.uploadfield-item__title').textContent.trim(),
-  ).toBe('My file');
-  expect(
-    container.querySelector('.uploadfield-item__specs').textContent,
-  ).toContain('jpg, ');
+  expect(container.querySelector('.uploadfield-item__title').textContent.trim()).toBe('My file');
+  expect(container.querySelector('.uploadfield-item__specs').textContent).toContain('jpg, ');
 });
 
 test('UploadFieldItem render() outputs the hidden input with the item id', () => {

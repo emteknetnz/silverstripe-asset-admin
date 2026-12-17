@@ -52,10 +52,7 @@ const BulkDeleteConfirmation = ({
   }, [files]);
 
   let body = null;
-  const transKey =
-    filesAreVersioned && archiveFiles
-      ? 'AssetAdmin.ARCHIVE'
-      : 'AssetAdmin.DELETE';
+  const transKey = filesAreVersioned && archiveFiles ? 'AssetAdmin.ARCHIVE' : 'AssetAdmin.DELETE';
   const transDefault = filesAreVersioned && archiveFiles ? 'Archive' : 'Delete';
   let deleteModalActions = [
     {
@@ -75,12 +72,8 @@ const BulkDeleteConfirmation = ({
   if (isLoading) {
     body = <LoadingComponent />;
   } else {
-    const topLevelFolderCount = fileCounts.filter(
-      (r) => r.type === 'folder',
-    ).length;
-    const topLevelFileCount = fileCounts.filter(
-      (r) => r.type === 'file',
-    ).length;
+    const topLevelFolderCount = fileCounts.filter((r) => r.type === 'folder').length;
+    const topLevelFileCount = fileCounts.filter((r) => r.type === 'file').length;
     const descendantFileCount = fileCounts.reduce((t, r) => t + r.count, 0);
 
     const bodyProps = {
@@ -113,9 +106,7 @@ const BulkDeleteConfirmation = ({
   // If we're in the process of canceling/deleting results, we set isOpen to false.
   // This allows the modal to smoothly transition out.
   // We tell the modal to call the `reset` action when it's done closing.
-  const isOpen = ![TRANSITIONS.CANCELING, TRANSITIONS.DELETING].includes(
-    transition,
-  );
+  const isOpen = ![TRANSITIONS.CANCELING, TRANSITIONS.DELETING].includes(transition);
 
   return (
     <DeletionModal
@@ -149,21 +140,18 @@ BulkDeleteConfirmation.propTypes = {
  * within the folder . e.g.: If you're trying to delete Folder ID 1234 and it has 10 nested Files
  * you will get `['1234': 10]`.
  */
-const ConnectedModal = compose(
-  inject(['Loading'], (Loading) => ({ LoadingComponent: Loading })),
-)(BulkDeleteConfirmation);
+const ConnectedModal = compose(inject(['Loading'], (Loading) => ({ LoadingComponent: Loading })))(
+  BulkDeleteConfirmation,
+);
 
 /**
  * Decide whether to render the Deletion Modal based on the information in the redux store.
  * This avoid firing off an XHR request for nothing.
  */
 const ConditionalModal = ({ showConfirmation, files, ...props }) =>
-  showConfirmation && files.length > 0 ? (
-    <ConnectedModal {...props} files={files} />
-  ) : null;
+  showConfirmation && files.length > 0 ? <ConnectedModal {...props} files={files} /> : null;
 
-const mapStateToProps = ({ assetAdmin: { confirmDeletion } }) =>
-  confirmDeletion;
+const mapStateToProps = ({ assetAdmin: { confirmDeletion } }) => confirmDeletion;
 const mapDispatchToProps = (dispatch) => ({
   onCancel: () => dispatch(confirmDeletionActions.cancel()),
   onModalClose: () => dispatch(confirmDeletionActions.modalClose()),
@@ -173,8 +161,6 @@ const mapDispatchToProps = (dispatch) => ({
   },
 });
 
-export default compose(connect(mapStateToProps, mapDispatchToProps))(
-  ConditionalModal,
-);
+export default compose(connect(mapStateToProps, mapDispatchToProps))(ConditionalModal);
 
 export { BulkDeleteConfirmation as Component };

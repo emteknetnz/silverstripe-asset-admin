@@ -53,15 +53,11 @@ describe('getFormSchema', () => {
 
   describe('invalid inputs', () => {
     it('bad action', () => {
-      expect(
-        getFormSchema({ config, viewAction: 'nonsense', folderId: 123 }),
-      ).toMatchObject({});
+      expect(getFormSchema({ config, viewAction: 'nonsense', folderId: 123 })).toMatchObject({});
     });
 
     it('file action without fileId', () => {
-      expect(
-        getFormSchema({ config, viewAction: EDIT_FILE, folderId: 123 }),
-      ).toMatchObject({});
+      expect(getFormSchema({ config, viewAction: EDIT_FILE, folderId: 123 })).toMatchObject({});
     });
   });
 });

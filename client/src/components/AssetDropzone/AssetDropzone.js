@@ -154,10 +154,7 @@ const AssetDropzone = (_props) => {
       ),
 
       // If used, the text to be used for the cancel upload link.
-      dictCancelUpload: i18n._t(
-        'AssetAdmin.DROPZONE_CANCEL_UPLOAD',
-        'Cancel upload',
-      ),
+      dictCancelUpload: i18n._t('AssetAdmin.DROPZONE_CANCEL_UPLOAD', 'Cancel upload'),
 
       // If used, the text to be used for confirmation when cancelling upload.
       dictCancelUploadConfirmation: i18n._t(
@@ -239,8 +236,7 @@ const AssetDropzone = (_props) => {
    * @param {String} filename
    * @returns {String}
    */
-  const getFileTitle = (filename) =>
-    filename.replace(/[.][^.]+$/, '').replace(/-_/, ' ');
+  const getFileTitle = (filename) => filename.replace(/[.][^.]+$/, '').replace(/-_/, ' ');
 
   /**
    * Set the text displayed when a user tries to remove a file.
@@ -396,21 +392,11 @@ const AssetDropzone = (_props) => {
       typeof propsRef.current.canFileUpload === 'function' &&
       !propsRef.current.canFileUpload(file)
     ) {
-      return done(
-        i18n._t(
-          'AssetAdmin.DROPZONE_CANNOT_UPLOAD',
-          'Uploading not permitted.',
-        ),
-      );
+      return done(i18n._t('AssetAdmin.DROPZONE_CANNOT_UPLOAD', 'Uploading not permitted.'));
     }
 
     if (!propsRef.current.canUpload) {
-      return done(
-        i18n._t(
-          'AssetAdmin.DROPZONE_CANNOT_UPLOAD',
-          'Uploading not permitted.',
-        ),
-      );
+      return done(i18n._t('AssetAdmin.DROPZONE_CANNOT_UPLOAD', 'Uploading not permitted.'));
     }
 
     return done();
@@ -479,10 +465,7 @@ const AssetDropzone = (_props) => {
         const previewHeight = propsRef.current.preview.height * 2;
         const ratio = img.naturalWidth / img.naturalHeight;
 
-        if (
-          img.naturalWidth < previewWidth ||
-          img.naturalHeight < previewHeight
-        ) {
+        if (img.naturalWidth < previewWidth || img.naturalHeight < previewHeight) {
           // image is smaller than preview, do not need to scale it down
           canvas.width = img.naturalWidth;
           canvas.height = img.naturalHeight;

@@ -91,8 +91,7 @@ const Gallery = ({
    *
    * @returns {jQuery}
    */
-  const getSortElement = () =>
-    $(galleryRef.current).find('.gallery__sort .dropdown');
+  const getSortElement = () => $(galleryRef.current).find('.gallery__sort .dropdown');
 
   /**
    * Compose the search critia into a human readable message
@@ -104,12 +103,7 @@ const Gallery = ({
   const getSearchMessage = (filters) => {
     const messages = [];
     if (filters.name) {
-      messages.push(
-        i18n._t(
-          'AssetAdmin.SEARCHRESULTSMESSAGEKEYWORDS',
-          "with keywords '{name}'",
-        ),
-      );
+      messages.push(i18n._t('AssetAdmin.SEARCHRESULTSMESSAGEKEYWORDS', "with keywords '{name}'"));
     }
 
     if (filters.lastEditedFrom && filters.lastEditedTo) {
@@ -128,29 +122,20 @@ const Gallery = ({
       );
     } else if (filters.lastEditedTo) {
       messages.push(
-        i18n._t(
-          'AssetAdmin.SEARCHRESULTSMESSAGEEDITEDTO',
-          "last edited before '{lastEditedTo}'",
-        ),
+        i18n._t('AssetAdmin.SEARCHRESULTSMESSAGEEDITEDTO', "last edited before '{lastEditedTo}'"),
       );
     }
 
     if (filters.appCategory) {
       messages.push(
-        i18n._t(
-          'AssetAdmin.SEARCHRESULTSMESSAGECATEGORY',
-          "categorised as '{appCategory}'",
-        ),
+        i18n._t('AssetAdmin.SEARCHRESULTSMESSAGECATEGORY', "categorised as '{appCategory}'"),
       );
     }
 
     // Show folder messagee, except for root folder
     if (filters.currentFolderOnly && folder.title) {
       messages.push(
-        i18n._t(
-          'AssetAdmin.SEARCHRESULTSMESSAGELIMIT',
-          "limited to the folder '{folder}'",
-        ),
+        i18n._t('AssetAdmin.SEARCHRESULTSMESSAGELIMIT', "limited to the folder '{folder}'"),
       );
     }
 
@@ -169,9 +154,7 @@ const Gallery = ({
       parts: i18n.inject(
         parts,
         Object.assign({ folder: folder.title }, filters, {
-          appCategory: filters.appCategory
-            ? filters.appCategory.toLowerCase()
-            : undefined,
+          appCategory: filters.appCategory ? filters.appCategory.toLowerCase() : undefined,
         }),
       ),
     };
@@ -273,9 +256,7 @@ const Gallery = ({
    * @returns {Promise}
    */
   const handleBulkUnpublish = (event, items) => {
-    const unpublishItems = items
-      .filter((item) => item.published)
-      .map((item) => item.id);
+    const unpublishItems = items.filter((item) => item.published).map((item) => item.id);
     if (!unpublishItems.length) {
       actions.gallery.deselectFiles();
 
@@ -389,11 +370,7 @@ const Gallery = ({
       fileXhr.xhr && fileXhr.xhr.status
         ? getStatusCodeMessage(fileXhr.xhr.status, fileXhr.xhr)
         : '';
-    actions.queuedFiles.failUpload(
-      fileXhr._queuedId,
-      response,
-      statusCodeMessage,
-    );
+    actions.queuedFiles.failUpload(fileXhr._queuedId, response, statusCodeMessage);
   };
 
   /**
@@ -589,9 +566,7 @@ const Gallery = ({
   const handleSelect = (event, item) => {
     const maxFiles = maxFilesSelect;
     const selectable = getSelectableFiles();
-    let selectedItemIDs = selectable
-      .filter((file) => file.id === item.id)
-      .map((file) => file.id);
+    let selectedItemIDs = selectable.filter((file) => file.id === item.id).map((file) => file.id);
 
     // If only one file is allowed, set this as the only selected item
     if (maxFiles === 1) {
@@ -638,10 +613,7 @@ const Gallery = ({
       return;
     }
 
-    if (
-      (!selectedFiles.length || maxFilesSelect === 1) &&
-      type === ACTION_TYPES.SELECT
-    ) {
+    if ((!selectedFiles.length || maxFilesSelect === 1) && type === ACTION_TYPES.SELECT) {
       handleSelect(event, file);
     }
 
@@ -669,12 +641,7 @@ const Gallery = ({
         const duration = CONSTANTS.MOVE_SUCCESS_DURATION;
         const message = `+${fileIds.length}`;
 
-        actions.gallery.setFileBadge(
-          folderIdParam,
-          message,
-          'success',
-          duration,
-        );
+        actions.gallery.setFileBadge(folderIdParam, message, 'success', duration);
 
         if (typeof onMoveFilesSuccess === 'function') {
           onMoveFilesSuccess(folderIdParam, fileIds);
@@ -682,10 +649,7 @@ const Gallery = ({
       })
       .catch(() => {
         actions.toasts.error(
-          i18n._t(
-            'AssetAdmin.FAILED_MOVE',
-            'There was an error moving the selected items.',
-          ),
+          i18n._t('AssetAdmin.FAILED_MOVE', 'There was an error moving the selected items.'),
         );
       });
   };
@@ -763,10 +727,7 @@ const Gallery = ({
       .map((id) => files.find((file) => file && id === file.id))
       .filter((item) => item);
 
-    if (
-      selected.length > 0 &&
-      [ACTION_TYPES.ADMIN, ACTION_TYPES.SELECT].includes(type)
-    ) {
+    if (selected.length > 0 && [ACTION_TYPES.ADMIN, ACTION_TYPES.SELECT].includes(type)) {
       return (
         <BulkActionsComponent
           actions={bulkActionsList}
@@ -905,10 +866,7 @@ const Gallery = ({
         <div className="gallery__error flexbox-area-grow">
           <div className="gallery__error-message">
             <h3>
-              {i18n._t(
-                'AssetAdmin.DROPZONE_RESPONSE_ERROR',
-                'Server responded with an error.',
-              )}
+              {i18n._t('AssetAdmin.DROPZONE_RESPONSE_ERROR', 'Server responded with an error.')}
             </h3>
             {errorMessage && <p>{errorMessage}</p>}
           </div>
@@ -1075,12 +1033,7 @@ Gallery.propTypes = Object.assign({}, sharedPropTypes, {
   onMoveFilesSuccess: PropTypes.func,
   onPublish: PropTypes.func,
   onUnpublish: PropTypes.func,
-  type: PropTypes.oneOf([
-    'insert-media',
-    'insert-link',
-    ACTION_TYPES.SELECT,
-    ACTION_TYPES.ADMIN,
-  ]),
+  type: PropTypes.oneOf(['insert-media', 'insert-link', ACTION_TYPES.SELECT, ACTION_TYPES.ADMIN]),
   view: PropTypes.oneOf(['tile', 'table']),
   lastSelected: PropTypes.number,
   dialog: PropTypes.bool,

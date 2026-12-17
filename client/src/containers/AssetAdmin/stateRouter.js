@@ -62,8 +62,7 @@ const AssetAdminStateRouter = (props) => {
     const oldFolderId = getFolderId();
 
     // Remove pagination selector if already on first page, or changing folder (if folder is known)
-    const hasFolderChanged =
-      newFolderId !== oldFolderId && oldFolderId !== null;
+    const hasFolderChanged = newFolderId !== oldFolderId && oldFolderId !== null;
     const newQuery = Object.assign({}, newQueryArg);
     if (hasFolderChanged || newQuery.page <= 1) {
       delete newQuery.page;
@@ -99,10 +98,7 @@ const AssetAdminStateRouter = (props) => {
     newQuery = {},
     newAction = CONSTANTS.ACTIONS.EDIT_FILE,
   ) => {
-    if (
-      newAction &&
-      Object.values(CONSTANTS.ACTIONS).indexOf(newAction) === -1
-    ) {
+    if (newAction && Object.values(CONSTANTS.ACTIONS).indexOf(newAction) === -1) {
       throw new Error(`Invalid action provided: ${newAction}`);
     }
 

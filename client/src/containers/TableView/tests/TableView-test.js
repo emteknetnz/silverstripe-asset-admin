@@ -150,12 +150,8 @@ test('TableView sets aria-sort attribute correctly on headers', async () => {
       })}
     />,
   );
-  expect(
-    screen.getByText('Title').closest('th').getAttribute('aria-sort'),
-  ).toBe('ascending');
-  expect(screen.getByText('Size').closest('th').hasAttribute('aria-sort')).toBe(
-    false,
-  );
+  expect(screen.getByText('Title').closest('th').getAttribute('aria-sort')).toBe('ascending');
+  expect(screen.getByText('Size').closest('th').hasAttribute('aria-sort')).toBe(false);
   rerender(
     <TableView
       {...makeProps({
@@ -163,10 +159,6 @@ test('TableView sets aria-sort attribute correctly on headers', async () => {
       })}
     />,
   );
-  expect(
-    screen.getByText('Title').closest('th').hasAttribute('aria-sort'),
-  ).toBe(false);
-  expect(screen.getByText('Size').closest('th').getAttribute('aria-sort')).toBe(
-    'descending',
-  );
+  expect(screen.getByText('Title').closest('th').hasAttribute('aria-sort')).toBe(false);
+  expect(screen.getByText('Size').closest('th').getAttribute('aria-sort')).toBe('descending');
 });

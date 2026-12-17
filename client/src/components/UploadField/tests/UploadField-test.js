@@ -87,13 +87,7 @@ function makeProps(obj = {}) {
       const opts = Object.keys(options)
         .map((k) => `${k}:${options[k]}`)
         .join(',');
-      return (
-        <div
-          data-testid="test-asset-dropzone"
-          data-options={opts}
-          className={className}
-        />
-      );
+      return <div data-testid="test-asset-dropzone" data-options={opts} className={className} />;
     },
     InsertMediaModal: ({ folderId }) => (
       <div data-testid="test-insert-media-modal" data-folder-id={folderId} />
@@ -117,9 +111,7 @@ test('UploadField getMaxFiles() should be a max one always for single file uploa
     />,
   );
   expect(
-    container
-      .querySelector('[data-testid="test-asset-dropzone"]')
-      .getAttribute('data-options'),
+    container.querySelector('[data-testid="test-asset-dropzone"]').getAttribute('data-options'),
   ).toContain('maxFiles:1');
 });
 
@@ -137,9 +129,7 @@ test('UploadField getMaxFiles() should return null if max files prop was left em
     />,
   );
   expect(
-    container
-      .querySelector('[data-testid="test-asset-dropzone"]')
-      .getAttribute('data-options'),
+    container.querySelector('[data-testid="test-asset-dropzone"]').getAttribute('data-options'),
   ).toContain('maxFiles:null');
 });
 
@@ -156,9 +146,7 @@ test('UploadField getMaxFiles() should return zero when there are more files upl
     />,
   );
   expect(
-    container
-      .querySelector('[data-testid="test-asset-dropzone"]')
-      .getAttribute('data-options'),
+    container.querySelector('[data-testid="test-asset-dropzone"]').getAttribute('data-options'),
   ).toContain('maxFiles:0');
 });
 
@@ -175,9 +163,7 @@ test('UploadField getMaxFiles() should return a positive number when there are l
     />,
   );
   expect(
-    container
-      .querySelector('[data-testid="test-asset-dropzone"]')
-      .getAttribute('data-options'),
+    container.querySelector('[data-testid="test-asset-dropzone"]').getAttribute('data-options'),
   ).toContain('maxFiles:3');
 });
 
@@ -287,10 +273,7 @@ test('UploadField componentDidMount() shoudl call onChagne if one of the item id
     <UploadField
       {...makeProps({
         onChange,
-        files: [
-          ...makeProps().files.filter((item) => item.id !== 4),
-          { id: 12 },
-        ],
+        files: [...makeProps().files.filter((item) => item.id !== 4), { id: 12 }],
       })}
     />,
   );
@@ -310,9 +293,7 @@ test('UploadField renderDropzone() should not render the dropzone when there is 
       })}
     />,
   );
-  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBe(
-    null,
-  );
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBe(null);
 });
 
 test('UploadField renderDropzone() should hide the dropzone when maxFiles reached', () => {
@@ -327,9 +308,9 @@ test('UploadField renderDropzone() should hide the dropzone when maxFiles reache
       })}
     />,
   );
-  expect(
-    container.querySelector('[data-testid="test-asset-dropzone"]').classList,
-  ).toContain('uploadfield__dropzone--hidden');
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]').classList).toContain(
+    'uploadfield__dropzone--hidden',
+  );
 });
 
 test('UploadField renderDropzone() should show the dropzone when maxFiles has not been reached', () => {
@@ -344,37 +325,27 @@ test('UploadField renderDropzone() should show the dropzone when maxFiles has no
       })}
     />,
   );
-  expect(
-    container.querySelector('[data-testid="test-asset-dropzone"]').classList,
-  ).not.toContain('uploadfield__dropzone--hidden');
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]').classList).not.toContain(
+    'uploadfield__dropzone--hidden',
+  );
 });
 
 test('UploadField renderDropzone() should render a no files message when read only and empty', () => {
-  const { container } = render(
-    <UploadField {...makeProps({ readOnly: true, files: [] })} />,
-  );
+  const { container } = render(<UploadField {...makeProps({ readOnly: true, files: [] })} />);
   expect(screen.getByText('No files')).not.toBeNull();
-  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBe(
-    null,
-  );
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBe(null);
 });
 
 test('UploadField renderDropzone() should render no dropzone or message when read only with files', () => {
-  const { container } = render(
-    <UploadField {...makeProps({ readOnly: true })} />,
-  );
+  const { container } = render(<UploadField {...makeProps({ readOnly: true })} />);
   expect(screen.queryByText('No files')).toBeNull();
-  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBe(
-    null,
-  );
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBe(null);
   expect(screen.getAllByTestId('test-upload-field-item')).toHaveLength(3);
 });
 
 test('UploadField renderDropzone() should render buttons depending on canUpload and canAttach', () => {
   const AssetDropzone = ({ children }) => <div>{children}</div>;
-  const { rerender } = render(
-    <UploadField {...makeProps({ AssetDropzone })} />,
-  );
+  const { rerender } = render(<UploadField {...makeProps({ AssetDropzone })} />);
   expect(screen.getByText('Upload new')).not.toBeNull();
   expect(screen.getByText('or')).not.toBeNull();
   expect(screen.getByText('Choose existing')).not.toBeNull();
@@ -399,14 +370,10 @@ test('UploadField handleAddShow() should initialise the form stack and open the 
     ),
   });
   render(<UploadField {...props} />);
-  expect(
-    screen.getByTestId('test-insert-media-modal').getAttribute('data-open'),
-  ).toBe('false');
+  expect(screen.getByTestId('test-insert-media-modal').getAttribute('data-open')).toBe('false');
   fireEvent.click(screen.getByText('Choose existing'));
   expect(props.actions.modal.initFormStack).toBeCalledWith('select', 'admin');
-  expect(
-    screen.getByTestId('test-insert-media-modal').getAttribute('data-open'),
-  ).toBe('true');
+  expect(screen.getByTestId('test-insert-media-modal').getAttribute('data-open')).toBe('true');
 });
 
 test('UploadField handleAddInsert() should add the file and close the modal', async () => {
@@ -422,10 +389,7 @@ test('UploadField handleAddInsert() should add the file and close the modal', as
         <button type="button" onClick={() => onInsert({}, null, { id: 7 })}>
           insert
         </button>
-        <button
-          type="button"
-          onClick={() => onInsertMany({}, [{ id: 8 }, { id: 9 }])}
-        >
+        <button type="button" onClick={() => onInsertMany({}, [{ id: 8 }, { id: 9 }])}>
           insertmany
         </button>
       </div>
@@ -456,11 +420,7 @@ test('UploadField handleReplace() should remove the selected item and add the ne
       </button>
     ),
     InsertMediaModal: ({ onInsert, maxFiles }) => (
-      <button
-        type="button"
-        data-max={maxFiles}
-        onClick={() => onInsert({}, null, { id: 7 })}
-      >
+      <button type="button" data-max={maxFiles} onClick={() => onInsert({}, null, { id: 7 })}>
         insert
       </button>
     ),
@@ -496,11 +456,7 @@ test('UploadField handleItemRemove() should remove the file', () => {
 test('UploadField handleChange() should write the file ids back through onChange', () => {
   const onChange = jest.fn();
   const { rerender } = render(<UploadField {...makeProps({ onChange })} />);
-  rerender(
-    <UploadField
-      {...makeProps({ onChange, files: [fileInRoot, fileUploadInProgress] })}
-    />,
-  );
+  rerender(<UploadField {...makeProps({ onChange, files: [fileInRoot, fileUploadInProgress] })} />);
   expect(onChange).toBeCalledTimes(1);
   expect(onChange).toBeCalledWith(null, {
     id: 'Form_MyTestUpload',
@@ -523,13 +479,7 @@ test('UploadField dropzone handlers should dispatch the matching upload actions'
   };
   const props = makeProps({
     actions: { ...base.actions, uploadField },
-    AssetDropzone: ({
-      onAddedFile,
-      onSending,
-      onUploadProgress,
-      onSuccess,
-      onError,
-    }) => (
+    AssetDropzone: ({ onAddedFile, onSending, onUploadProgress, onSuccess, onError }) => (
       <div>
         <button type="button" onClick={() => onAddedFile({ name: 'a' })}>
           added
@@ -543,10 +493,7 @@ test('UploadField dropzone handlers should dispatch the matching upload actions'
         <button type="button" onClick={() => onSuccess(queued)}>
           success
         </button>
-        <button
-          type="button"
-          onClick={() => onError({ _queuedId: 'abc' }, 'oops')}
-        >
+        <button type="button" onClick={() => onError({ _queuedId: 'abc' }, 'oops')}>
           error
         </button>
       </div>
@@ -559,28 +506,15 @@ test('UploadField dropzone handlers should dispatch the matching upload actions'
     uploaded: true,
   });
   fireEvent.click(screen.getByText('sending'));
-  expect(uploadField.updateQueuedFile).toBeCalledWith(
-    'Form_MyTestUpload',
-    'abc',
-    { xhr: 'xhr' },
-  );
+  expect(uploadField.updateQueuedFile).toBeCalledWith('Form_MyTestUpload', 'abc', { xhr: 'xhr' });
   fireEvent.click(screen.getByText('progress'));
-  expect(uploadField.updateQueuedFile).toBeCalledWith(
-    'Form_MyTestUpload',
-    'abc',
-    { progress: 50 },
-  );
+  expect(uploadField.updateQueuedFile).toBeCalledWith('Form_MyTestUpload', 'abc', { progress: 50 });
   fireEvent.click(screen.getByText('success'));
   expect(uploadField.succeedUpload).toBeCalledWith('Form_MyTestUpload', 'abc', {
     id: 5,
   });
   fireEvent.click(screen.getByText('error'));
-  expect(uploadField.failUpload).toBeCalledWith(
-    'Form_MyTestUpload',
-    'abc',
-    'oops',
-    '',
-  );
+  expect(uploadField.failUpload).toBeCalledWith('Form_MyTestUpload', 'abc', 'oops', '');
 });
 
 test('UploadField handleSuccessfulUpload() should fail the upload when the response holds an error', () => {
@@ -612,10 +546,7 @@ test('UploadField componentDidMount() should load the schema files when the hash
   const props = makeProps({ formSchemaFilesHash: 'different' });
   render(<UploadField {...props} />);
   expect(props.actions.uploadField.setFormSchemaFilesHash).toBeCalledTimes(1);
-  expect(props.actions.uploadField.setFiles).toBeCalledWith(
-    'Form_MyTestUpload',
-    props.data.files,
-  );
+  expect(props.actions.uploadField.setFiles).toBeCalledWith('Form_MyTestUpload', props.data.files);
 });
 
 test('UploadField componentDidMount() should load files from redux state when the hash matches', () => {
@@ -623,8 +554,5 @@ test('UploadField componentDidMount() should load files from redux state when th
   const props = makeProps({ formSchemaFilesHash: hash });
   render(<UploadField {...props} />);
   expect(props.actions.uploadField.setFormSchemaFilesHash).not.toBeCalled();
-  expect(props.actions.uploadField.setFiles).toBeCalledWith(
-    'Form_MyTestUpload',
-    files,
-  );
+  expect(props.actions.uploadField.setFiles).toBeCalledWith('Form_MyTestUpload', files);
 });

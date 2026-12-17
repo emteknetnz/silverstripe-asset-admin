@@ -16,10 +16,7 @@ function makeProps(obj = {}) {
       },
     },
     FormBuilderModalComponent: ({ onSubmit }) => (
-      <div
-        data-testid="test-form-builder-modal"
-        onClick={() => onSubmit({}, 'action_addmedia')}
-      />
+      <div data-testid="test-form-builder-modal" onClick={() => onSubmit({}, 'action_addmedia')} />
     ),
     ...obj,
   };
@@ -74,16 +71,8 @@ test('InsertEmbedModal setOverrides() should set a new override url if url has c
     />,
   );
   expect(setSchemaStateOverrides.mock.calls).toHaveLength(2);
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    1,
-    'test.com/schema',
-    { fields: [] },
-  );
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    2,
-    'test2.com/schema',
-    { fields: [] },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(1, 'test.com/schema', { fields: [] });
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(2, 'test2.com/schema', { fields: [] });
 });
 
 test('InsertEmbedModal setOverrides() should not set a new override url if url has not changed', () => {
@@ -113,16 +102,8 @@ test('InsertEmbedModal setOverrides() should not set a new override url if url h
     />,
   );
   expect(setSchemaStateOverrides.mock.calls).toHaveLength(2);
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    1,
-    'test.com/schema',
-    { fields: [] },
-  );
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    2,
-    'test.com/schema',
-    { fields: [] },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(1, 'test.com/schema', { fields: [] });
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(2, 'test.com/schema', { fields: [] });
 });
 
 test('InsertEmbedModal setOverrides() should not call the state override action if no url is provided', () => {
@@ -153,11 +134,7 @@ test('InsertEmbedModal setOverrides() should not call the state override action 
     />,
   );
   expect(setSchemaStateOverrides.mock.calls).toHaveLength(1);
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    1,
-    'test.com/schema',
-    { fields: [] },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(1, 'test.com/schema', { fields: [] });
 });
 
 test('InsertEmbedModal setOverrides() should set the fields in the proper structure and exclude ID', () => {
@@ -192,16 +169,10 @@ test('InsertEmbedModal setOverrides() should set the fields in the proper struct
     />,
   );
   expect(setSchemaStateOverrides.mock.calls).toHaveLength(2);
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    1,
-    'test.com/schema',
-    { fields: [] },
-  );
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    2,
-    'test.com/schema',
-    { fields: [{ name: 'Name', value: 'Bob' }] },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(1, 'test.com/schema', { fields: [] });
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(2, 'test.com/schema', {
+    fields: [{ name: 'Name', value: 'Bob' }],
+  });
 });
 
 test('InsertEmbedModal handleSubmit() should call create when addmedia is actioned', async () => {
@@ -222,10 +193,7 @@ test('InsertEmbedModal handleSubmit() should call create when addmedia is action
 test('InsertEmbedModal handleSubmit() should call onInsert when insertmedia is actioned', async () => {
   const onInsert = jest.fn();
   const FormBuilderModal = ({ onSubmit }) => (
-    <div
-      data-testid="test-form-builder-modal"
-      onClick={() => onSubmit({}, 'action_insertmedia')}
-    />
+    <div data-testid="test-form-builder-modal" onClick={() => onSubmit({}, 'action_insertmedia')} />
   );
   render(
     <InsertEmbedModal
@@ -244,10 +212,7 @@ test('InsertEmbedModal handleSubmit() should call onInsert when insertmedia is a
 test('InsertEmbedModal handleSubmit() should call onClosed when cancel is actioned', async () => {
   const onClosed = jest.fn();
   const FormBuilderModal = ({ onSubmit }) => (
-    <div
-      data-testid="test-form-builder-modal"
-      onClick={() => onSubmit({}, 'action_cancel')}
-    />
+    <div data-testid="test-form-builder-modal" onClick={() => onSubmit({}, 'action_cancel')} />
   );
   render(
     <InsertEmbedModal
@@ -268,10 +233,7 @@ test('InsertEmbedModal handleSubmit() should handle unknown actions gracefully',
   const onInsert = jest.fn();
   const onClosed = jest.fn();
   const FormBuilderModal = ({ onSubmit }) => (
-    <div
-      data-testid="test-form-builder-modal"
-      onClick={() => onSubmit({}, 'unknown_action')}
-    />
+    <div data-testid="test-form-builder-modal" onClick={() => onSubmit({}, 'unknown_action')} />
   );
   render(
     <InsertEmbedModal
@@ -347,13 +309,9 @@ test('InsertEmbedModal should render FormBuilderModalComponent with correct prop
   );
   const modal = screen.getByTestId('test-form-builder-modal');
   expect(modal.getAttribute('data-size')).toBe('lg');
-  expect(modal.getAttribute('data-identifier')).toBe(
-    'AssetAdmin.InsertEmbedModal',
-  );
+  expect(modal.getAttribute('data-identifier')).toBe('AssetAdmin.InsertEmbedModal');
   expect(modal.getAttribute('data-show-error-message')).toBe('true');
-  expect(modal.getAttribute('data-response-class-bad')).toBe(
-    'alert alert-danger',
-  );
+  expect(modal.getAttribute('data-response-class-bad')).toBe('alert alert-danger');
   expect(modal.getAttribute('data-class-name')).toContain('insert-embed-modal');
   expect(modal.getAttribute('data-class-name')).toContain('custom-modal-class');
 });
@@ -372,9 +330,7 @@ test('InsertEmbedModal should set modal title to Create when targetUrl is not pr
     />,
   );
   const modal = screen.getByTestId('test-form-builder-modal');
-  expect(modal.getAttribute('data-title')).toContain(
-    'Insert new media from the web',
-  );
+  expect(modal.getAttribute('data-title')).toContain('Insert new media from the web');
 });
 
 test('InsertEmbedModal should set modal title to Edit when targetUrl is provided', () => {
@@ -469,17 +425,13 @@ test('InsertEmbedModal should handle fileAttributes with multiple fields', () =>
       })}
     />,
   );
-  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(
-    2,
-    'test.com/schema',
-    {
-      fields: [
-        { name: 'Name', value: 'Bob' },
-        { name: 'Email', value: 'bob@example.com' },
-        { name: 'Age', value: 30 },
-      ],
-    },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenNthCalledWith(2, 'test.com/schema', {
+    fields: [
+      { name: 'Name', value: 'Bob' },
+      { name: 'Email', value: 'bob@example.com' },
+      { name: 'Age', value: 30 },
+    ],
+  });
 });
 
 test('InsertEmbedModal componentDidUpdate should not call setOverrides when isOpen becomes false', () => {

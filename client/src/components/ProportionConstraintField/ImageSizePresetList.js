@@ -9,28 +9,19 @@ import i18n from 'i18n';
  * @returns {string}
  */
 const srText = (text) =>
-  i18n.inject(
-    i18n._t('AssetAdmin.SET_IMAGE_SIZE_TO', 'Set image size to "{preset}"'),
-    { preset: text },
-  );
+  i18n.inject(i18n._t('AssetAdmin.SET_IMAGE_SIZE_TO', 'Set image size to "{preset}"'), {
+    preset: text,
+  });
 
 /**
  * Display a link-button that will allow user to select an image size preset.
  */
-const PresetButton = ({
-  onSelect,
-  currentWidth,
-  originalWidth,
-  width,
-  text,
-}) => (
+const PresetButton = ({ onSelect, currentWidth, originalWidth, width, text }) => (
   <Button
     color="link"
     size="sm"
     onClick={() => onSelect(width || originalWidth)}
-    disabled={
-      originalWidth < width || currentWidth === (width || originalWidth)
-    }
+    disabled={originalWidth < width || currentWidth === (width || originalWidth)}
   >
     <span className="visually-hidden">{srText(text)}</span>
     <span aria-hidden="true">{text}</span>
@@ -46,10 +37,7 @@ const ImageSizePresetList = ({ imageSizePresets, ...btnProps }) =>
   imageSizePresets ? (
     <ul className="image-size-preset-list">
       {imageSizePresets.map((presetProps) => (
-        <li
-          key={presetProps.text}
-          className="image-size-preset-list__list-item"
-        >
+        <li key={presetProps.text} className="image-size-preset-list__list-item">
           <PresetButton {...presetProps} {...btnProps} />
         </li>
       ))}

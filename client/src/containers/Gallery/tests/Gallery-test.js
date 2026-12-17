@@ -8,15 +8,11 @@ import { Component as Gallery } from '../Gallery';
 jest.mock('components/FormAlert/FormAlert');
 jest.mock('components/AssetDropzone/AssetDropzone');
 jest.mock('components/GalleryToolbar/GalleryToolbar');
-jest.mock(
-  'containers/Selectable/Selectable',
-  () =>
-    ({ children, ...props }) => (
-      <div data-testid="selectable-container" {...props}>
-        {children}
-      </div>
-    ),
-);
+jest.mock('containers/Selectable/Selectable', () => ({ children, ...props }) => (
+  <div data-testid="selectable-container" {...props}>
+    {children}
+  </div>
+));
 jest.mock('../../MoveModal/MoveModal');
 // mock jquery, as leaving it causes more problems than it solves
 jest.mock('jquery', () => {
@@ -129,10 +125,7 @@ function makeProps(obj = {}) {
     BulkActionsComponent: ({ items, actions }) => (
       <div data-testid="test-bulk-actions">
         {actions.map((a) => (
-          <div
-            data-testid={`test-bulk-action-${a.value}`}
-            onClick={() => a.callback({}, items)}
-          />
+          <div data-testid={`test-bulk-action-${a.value}`} onClick={() => a.callback({}, items)} />
         ))}
       </div>
     ),
@@ -223,9 +216,7 @@ test('Gallery renderBulkActions() should render bulk actions if there are select
       })}
     />,
   );
-  expect(container.querySelector('[data-testid="test-bulk-actions"]')).not.toBe(
-    null,
-  );
+  expect(container.querySelector('[data-testid="test-bulk-actions"]')).not.toBe(null);
 });
 
 test('Gallery renderBulkActions() should not render bulk actions if not admin type', () => {
@@ -238,9 +229,7 @@ test('Gallery renderBulkActions() should not render bulk actions if not admin ty
       })}
     />,
   );
-  expect(container.querySelector('[data-testid="test-bulk-actions"]')).toBe(
-    null,
-  );
+  expect(container.querySelector('[data-testid="test-bulk-actions"]')).toBe(null);
 });
 
 test('Gallery renderBulkActions() should not render bulk actions if there are no selected files', () => {
@@ -253,9 +242,7 @@ test('Gallery renderBulkActions() should not render bulk actions if there are no
       })}
     />,
   );
-  expect(container.querySelector('[data-testid="test-bulk-actions"]')).toBe(
-    null,
-  );
+  expect(container.querySelector('[data-testid="test-bulk-actions"]')).toBe(null);
 });
 
 test('Gallery renderBulkActions() should not return a BulkActionsComponent if there are items in the selectedFiles array that do not resolve to files', () => {
@@ -268,9 +255,7 @@ test('Gallery renderBulkActions() should not return a BulkActionsComponent if th
       })}
     />,
   );
-  expect(container.querySelector('[data-testid="test-bulk-actions"]')).toBe(
-    null,
-  );
+  expect(container.querySelector('[data-testid="test-bulk-actions"]')).toBe(null);
 });
 
 test('Gallery bulkActions published a list of items if it was unpublished', async () => {
@@ -307,17 +292,13 @@ test('Gallery bulkActions published a list of items if it was unpublished', asyn
       })}
     />,
   );
-  fireEvent.click(
-    container.querySelector('[data-testid="test-bulk-action-publish"]'),
-  );
+  fireEvent.click(container.querySelector('[data-testid="test-bulk-action-publish"]'));
   await promise;
   expect(setLoading.mock.calls.length).toBe(2);
   expect(setLoading.mock.calls[0][0]).toBe(true);
   expect(setLoading.mock.calls[1][0]).toBe(false);
   expect(success.mock.calls.length).toBe(1);
-  expect(success.mock.calls[0][0]).toBe(
-    '1 folders/files were successfully published.',
-  );
+  expect(success.mock.calls[0][0]).toBe('1 folders/files were successfully published.');
   expect(onPublish.mock.calls.length).toBe(1);
   expect(onPublish.mock.calls[0][0]).toEqual([5]);
   expect(deselectFiles.mock.calls.length).toBe(1);
@@ -357,17 +338,13 @@ test('Gallery bulkActions unpublishes a list of items if it was published', asyn
       })}
     />,
   );
-  fireEvent.click(
-    container.querySelector('[data-testid="test-bulk-action-unpublish"]'),
-  );
+  fireEvent.click(container.querySelector('[data-testid="test-bulk-action-unpublish"]'));
   await promise;
   expect(setLoading.mock.calls.length).toBe(2);
   expect(setLoading.mock.calls[0][0]).toBe(true);
   expect(setLoading.mock.calls[1][0]).toBe(false);
   expect(success.mock.calls.length).toBe(1);
-  expect(success.mock.calls[0][0]).toBe(
-    '1 folders/files were successfully unpublished.',
-  );
+  expect(success.mock.calls[0][0]).toBe('1 folders/files were successfully unpublished.');
   expect(onUnpublish.mock.calls.length).toBe(1);
   expect(onUnpublish.mock.calls[0][0]).toEqual([5]);
   expect(deselectFiles.mock.calls.length).toBe(1);
@@ -400,9 +377,7 @@ test('Gallery bulkActions does not unpublish an item if it was not published', a
       })}
     />,
   );
-  fireEvent.click(
-    container.querySelector('[data-testid="test-bulk-action-unpublish"]'),
-  );
+  fireEvent.click(container.querySelector('[data-testid="test-bulk-action-unpublish"]'));
   expect(setLoading.mock.calls.length).toBe(0);
   expect(success.mock.calls.length).toBe(0);
   expect(onUnpublish.mock.calls.length).toBe(0);
@@ -501,9 +476,7 @@ test('Gallery bulkPublish should call onPublish with item ids when publish butto
       })}
     />,
   );
-  fireEvent.click(
-    container.querySelector('[data-testid="test-bulk-action-publish"]'),
-  );
+  fireEvent.click(container.querySelector('[data-testid="test-bulk-action-publish"]'));
   expect(onPublish).toHaveBeenCalledWith([5]);
 });
 
@@ -516,9 +489,7 @@ test('Gallery should have opened item css class when fileId is set', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('.gallery__main--has-opened-item'),
-  ).not.toBeNull();
+  expect(container.querySelector('.gallery__main--has-opened-item')).not.toBeNull();
 });
 
 test('Gallery should not have opened item css class when fileId is null', () => {
@@ -636,9 +607,7 @@ test('Gallery renderBulkActions should render with SELECT type when dialog is tr
       })}
     />,
   );
-  expect(
-    container.querySelector('[data-testid="test-bulk-actions"]'),
-  ).not.toBeNull();
+  expect(container.querySelector('[data-testid="test-bulk-actions"]')).not.toBeNull();
 });
 
 test('Gallery should have canSelect true for tile view in admin mode', () => {

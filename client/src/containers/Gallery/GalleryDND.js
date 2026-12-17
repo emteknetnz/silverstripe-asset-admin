@@ -3,25 +3,13 @@ import React, { useCallback, useState } from 'react';
 import classnames from 'classnames';
 import GalleryItemDragLayer from 'components/GalleryItem/GalleryItemDragLayer';
 import PropTypes from 'prop-types';
-import {
-  DndContext,
-  DragOverlay,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
+import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { snapCenterToCursor } from '@dnd-kit/modifiers';
 
 /**
  * Provides drag-and-drop capabilities to the gallery
  */
-function GalleryDND({
-  className,
-  selectedFiles,
-  onDragStartEnd,
-  onDropFiles,
-  children,
-}) {
+function GalleryDND({ className, selectedFiles, onDragStartEnd, onDropFiles, children }) {
   const [dragging, setDragging] = useState(false);
   const [draggingItemID, setDraggingItemID] = useState(null);
   const [draggingItemProps, setDraggingItemProps] = useState(null);
@@ -69,9 +57,7 @@ function GalleryDND({
   const dropAnimationDuration = lastDropSuccess ? 0 : 250;
 
   return (
-    <div
-      className={classnames(className, { 'gallery__main--dragging': dragging })}
-    >
+    <div className={classnames(className, { 'gallery__main--dragging': dragging })}>
       <DndContext
         sensors={sensors}
         onDragStart={handleDragStart}
@@ -100,10 +86,7 @@ GalleryDND.propTypes = {
   className: PropTypes.string,
   onDropFiles: PropTypes.func,
   onDragStartEnd: PropTypes.func,
-  children: PropTypes.oneOfType([
-    PropTypes.arrayOf(PropTypes.node),
-    PropTypes.node,
-  ]),
+  children: PropTypes.oneOfType([PropTypes.arrayOf(PropTypes.node), PropTypes.node]),
 };
 
 export default GalleryDND;

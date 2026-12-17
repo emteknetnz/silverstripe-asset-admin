@@ -1,7 +1,4 @@
-import {
-  boxesIntersect,
-  useSelectionContainer,
-} from '@air/react-drag-to-select';
+import { boxesIntersect, useSelectionContainer } from '@air/react-drag-to-select';
 import React, { useState, useRef } from 'react';
 import PropTypes from 'prop-types';
 
@@ -79,8 +76,7 @@ function Selectable(props) {
       // This needs to called on selection start to update the selectable items
       // in case items have been added or removed, or the viewport
       // has been resized
-      selectableItems.current =
-        itemContainerRef.current.querySelectorAll('.gallery-item');
+      selectableItems.current = itemContainerRef.current.querySelectorAll('.gallery-item');
       selectableItemCoords.current = [];
       Array.from(selectableItems.current).forEach((item) => {
         const { left, top, width, height } = item.getBoundingClientRect();
@@ -98,8 +94,7 @@ function Selectable(props) {
       const scrollAwareBoxCoords = {
         ...boxCoords,
         top: boxCoords.top - offset.current.y + scrollableRef.current.scrollTop,
-        left:
-          boxCoords.left - offset.current.x + scrollableRef.current.scrollLeft,
+        left: boxCoords.left - offset.current.x + scrollableRef.current.scrollLeft,
       };
       const selectedIndexes = [];
       selectableItemCoords.current.forEach((itemCoords, index) => {

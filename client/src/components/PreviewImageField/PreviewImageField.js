@@ -249,9 +249,7 @@ const PreviewImageField = ({
     const errors = upload.errors ? upload.errors[0] : null;
     const status = upload.status ? upload.status : null;
     const previewUrl = preview(category, upload, data);
-    const image = (
-      <img alt="preview" src={previewUrl} className="editor__thumbnail" />
-    );
+    const image = <img alt="preview" src={previewUrl} className="editor__thumbnail" />;
     const linkedImage =
       data.url && !progress ? (
         <a
@@ -260,20 +258,14 @@ const PreviewImageField = ({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span
-            className="editor__file-preview-icon font-icon-icon-enlarge"
-            aria-hidden="true"
-          />
+          <span className="editor__file-preview-icon font-icon-icon-enlarge" aria-hidden="true" />
           {image}
         </a>
       ) : null;
     const progressBar =
       progress > 0 && progress < 100 ? (
         <div className="preview-image-field__progress">
-          <div
-            className="preview-image-field__progress-bar"
-            style={{ width: `${progress}%` }}
-          />
+          <div className="preview-image-field__progress-bar" style={{ width: `${progress}%` }} />
         </div>
       ) : null;
     let messageBox = null;
@@ -282,17 +274,12 @@ const PreviewImageField = ({
       const errorMessage =
         errors && errors.value
           ? errors.value
-          : i18n._t(
-              'AssetAdmin.DROPZONE_RESPONSE_ERROR',
-              'Server responded with an error.',
-            );
+          : i18n._t('AssetAdmin.DROPZONE_RESPONSE_ERROR', 'Server responded with an error.');
 
       const errorType = errors && errors.type ? errors.type : 'error';
 
       messageBox = (
-        <div
-          className={`preview-image-field__message preview-image-field__message--${errorType}`}
-        >
+        <div className={`preview-image-field__message preview-image-field__message--${errorType}`}>
           {errorMessage}
         </div>
       );
@@ -377,11 +364,7 @@ const PreviewImageField = ({
   const dropzoneProps = getDropzoneProps();
 
   if (canEdit()) {
-    return (
-      <AssetDropzoneComponent {...dropzoneProps}>
-        {renderImage()}
-      </AssetDropzoneComponent>
-    );
+    return <AssetDropzoneComponent {...dropzoneProps}>{renderImage()}</AssetDropzoneComponent>;
   }
   const classNames = ['preview-image-field__container', className, extraClass];
 
@@ -430,10 +413,7 @@ PreviewImageField.propTypes = {
   actions: PropTypes.object,
   securityID: PropTypes.string,
   confirm: PropTypes.func,
-  AssetDropzoneComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  AssetDropzoneComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };
 
 function mapStateToProps(state, ownProps) {
@@ -442,9 +422,7 @@ function mapStateToProps(state, ownProps) {
   const upload = state.assetAdmin.previewField[id] || {};
   const selector = formValueSelector(ownProps.formid, getFormState);
   const sectionConfigKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
-  const { bustCache } = state.config.sections.find(
-    (section) => section.name === sectionConfigKey,
-  );
+  const { bustCache } = state.config.sections.find((section) => section.name === sectionConfigKey);
 
   return {
     securityID,

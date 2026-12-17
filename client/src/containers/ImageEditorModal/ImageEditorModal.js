@@ -1,10 +1,4 @@
-import React, {
-  useState,
-  useRef,
-  useMemo,
-  useCallback,
-  useEffect,
-} from 'react';
+import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
@@ -134,9 +128,7 @@ const FULL_FRAME_TOLERANCE = 0.01;
  * unchanged, so it is a crop the author has drawn but not an edit to send.
  */
 const cropTrimsFrame = (box) =>
-  !!box &&
-  (box.width < 100 - FULL_FRAME_TOLERANCE ||
-    box.height < 100 - FULL_FRAME_TOLERANCE);
+  !!box && (box.width < 100 - FULL_FRAME_TOLERANCE || box.height < 100 - FULL_FRAME_TOLERANCE);
 
 /**
  * Pull the server's message out of a failed request, or null. lib/Backend attaches the raw Response
@@ -226,13 +218,7 @@ const composePreview = (img, rotate, flip) => {
     context.translate(canvas.width / 2, canvas.height / 2);
     context.rotate((rotate * Math.PI) / 180);
     context.scale(flip.horizontal ? -1 : 1, flip.vertical ? -1 : 1);
-    context.drawImage(
-      img,
-      -naturalWidth / 2,
-      -naturalHeight / 2,
-      naturalWidth,
-      naturalHeight,
-    );
+    context.drawImage(img, -naturalWidth / 2, -naturalHeight / 2, naturalWidth, naturalHeight);
     return canvas.toDataURL();
   } catch (e) {
     return null;
@@ -266,8 +252,7 @@ const formatFileSize = (size) => {
 /**
  * The configured default for the backup checkbox; absent means "not configured", so ticked.
  */
-const readBackupDefault = () =>
-  Config.getSection(SECTION_KEY).backupOriginalByDefault !== false;
+const readBackupDefault = () => Config.getSection(SECTION_KEY).backupOriginalByDefault !== false;
 
 /**
  * The basic image editor modal: crop, 90 degree rotate, flip and resize. Sends intent only - crop
@@ -327,19 +312,11 @@ const ImageEditorModal = ({
   // `file` is refetched when the editor opens, so its version is current for the cache bust.
   const bustCache = Config.getSection(SECTION_KEY).bustCache;
   const sourceUrl = useMemo(
-    () =>
-      createCacheBustUrl(
-        (file && file.url) || '',
-        file && file.version,
-        bustCache,
-      ),
+    () => createCacheBustUrl((file && file.url) || '', file && file.version, bustCache),
     [file, bustCache],
   );
 
-  const workingSize = useMemo(
-    () => workingSizeFor(rotate, naturalSize),
-    [rotate, naturalSize],
-  );
+  const workingSize = useMemo(() => workingSizeFor(rotate, naturalSize), [rotate, naturalSize]);
 
   // Falls back to the raw source until it has loaded, or where there is no canvas (jsdom under test).
   const composedSrc = useMemo(() => {
@@ -409,10 +386,7 @@ const ImageEditorModal = ({
   // Reseeded during render rather than in an effect: an effect lands after the browser has painted,
   // so a rotate flashes the pre-turn target against the post-turn ceiling as an upsize error.
   const [seededFor, setSeededFor] = useState(cropOutput);
-  if (
-    seededFor.width !== cropOutput.width ||
-    seededFor.height !== cropOutput.height
-  ) {
+  if (seededFor.width !== cropOutput.width || seededFor.height !== cropOutput.height) {
     setSeededFor(cropOutput);
     seedResizeFields(cropOutput);
   }
@@ -512,9 +486,7 @@ const ImageEditorModal = ({
     // Any seed or reshape before load ran against a 0x0 frame, so re-fit it to the real dimensions.
     if (crop) {
       const working = workingSizeFor(rotate, size);
-      setCrop((prev) =>
-        reshapeCropToAspect(prev, resolveAspect(aspectKey, working), working),
-      );
+      setCrop((prev) => reshapeCropToAspect(prev, resolveAspect(aspectKey, working), working));
     }
   };
 
@@ -529,16 +501,12 @@ const ImageEditorModal = ({
     if (cropActive) {
       setCropActive(false);
       setCrop(undefined);
-      setAnnouncement(
-        i18n._t('AssetAdmin.IMAGE_EDITOR_CROP_OFF', 'Crop tool off'),
-      );
+      setAnnouncement(i18n._t('AssetAdmin.IMAGE_EDITOR_CROP_OFF', 'Crop tool off'));
       return;
     }
     setCropActive(true);
     const keyboardActivated = !event || event.detail === 0;
-    setCrop(
-      keyboardActivated ? seedCropFor(aspectKey, workingSize) : undefined,
-    );
+    setCrop(keyboardActivated ? seedCropFor(aspectKey, workingSize) : undefined);
     setAnnouncement(i18n._t('AssetAdmin.IMAGE_EDITOR_CROP_ON', 'Crop tool on'));
   };
 
@@ -552,16 +520,12 @@ const ImageEditorModal = ({
     if (!cropActive) {
       setCropActive(true);
       setCrop(computeCrop(key, workingSize));
-      setAnnouncement(
-        i18n._t('AssetAdmin.IMAGE_EDITOR_CROP_ON', 'Crop tool on'),
-      );
+      setAnnouncement(i18n._t('AssetAdmin.IMAGE_EDITOR_CROP_ON', 'Crop tool on'));
       return;
     }
     // With no box, the ratio is only the constraint for the next drag.
     if (cropSelected) {
-      setCrop(
-        reshapeCropToAspect(crop, resolveAspect(key, workingSize), workingSize),
-      );
+      setCrop(reshapeCropToAspect(crop, resolveAspect(key, workingSize), workingSize));
     }
   };
 
@@ -579,10 +543,7 @@ const ImageEditorModal = ({
       }
     }
     setAnnouncement(
-      i18n.sprintf(
-        i18n._t('AssetAdmin.IMAGE_EDITOR_ROTATED', 'Rotated to %s degrees'),
-        next,
-      ),
+      i18n.sprintf(i18n._t('AssetAdmin.IMAGE_EDITOR_ROTATED', 'Rotated to %s degrees'), next),
     );
   };
 
@@ -611,37 +572,21 @@ const ImageEditorModal = ({
     if (seenAxis === 'horizontal') {
       setAnnouncement(
         flippedOn
-          ? i18n._t(
-              'AssetAdmin.IMAGE_EDITOR_FLIPPED_HORIZ',
-              'Flipped horizontally',
-            )
-          : i18n._t(
-              'AssetAdmin.IMAGE_EDITOR_UNFLIPPED_HORIZ',
-              'Horizontal flip removed',
-            ),
+          ? i18n._t('AssetAdmin.IMAGE_EDITOR_FLIPPED_HORIZ', 'Flipped horizontally')
+          : i18n._t('AssetAdmin.IMAGE_EDITOR_UNFLIPPED_HORIZ', 'Horizontal flip removed'),
       );
     } else {
       setAnnouncement(
         flippedOn
-          ? i18n._t(
-              'AssetAdmin.IMAGE_EDITOR_FLIPPED_VERT',
-              'Flipped vertically',
-            )
-          : i18n._t(
-              'AssetAdmin.IMAGE_EDITOR_UNFLIPPED_VERT',
-              'Vertical flip removed',
-            ),
+          ? i18n._t('AssetAdmin.IMAGE_EDITOR_FLIPPED_VERT', 'Flipped vertically')
+          : i18n._t('AssetAdmin.IMAGE_EDITOR_UNFLIPPED_VERT', 'Vertical flip removed'),
       );
     }
   };
 
   // Reset's gate: any in-modal state to clear, a full-frame box included.
   const hasTransform =
-    rotate !== 0 ||
-    flip.horizontal ||
-    flip.vertical ||
-    cropSelected ||
-    resize.axis !== null;
+    rotate !== 0 || flip.horizontal || flip.vertical || cropSelected || resize.axis !== null;
 
   // A target that matches the crop output on both axes is no resize at all: typing a dimension
   // back to the size it already was must un-arm Apply, not leave it armed on an identical render.
@@ -675,9 +620,7 @@ const ImageEditorModal = ({
     setError(null);
     // The crop-change effect does not fire when the crop output is unchanged (only a resize typed).
     seedResizeFields(cropOutputFor(FULL_FRAME_CROP, naturalSize));
-    setAnnouncement(
-      i18n._t('AssetAdmin.IMAGE_EDITOR_RESET', 'Reset all changes'),
-    );
+    setAnnouncement(i18n._t('AssetAdmin.IMAGE_EDITOR_RESET', 'Reset all changes'));
     // Reset disables itself once the transforms are cleared, which would drop focus to <body>.
     setToolbarIndex(0);
     focusToolbar(0);
@@ -837,12 +780,8 @@ const ImageEditorModal = ({
     innerRef: registerToolbarRef(index),
   });
 
-  const seesFlipHoriz = isRotatedQuarter(rotate)
-    ? flip.vertical
-    : flip.horizontal;
-  const seesFlipVert = isRotatedQuarter(rotate)
-    ? flip.horizontal
-    : flip.vertical;
+  const seesFlipHoriz = isRotatedQuarter(rotate) ? flip.vertical : flip.horizontal;
+  const seesFlipVert = isRotatedQuarter(rotate) ? flip.horizontal : flip.vertical;
 
   const activeAspect = resolveAspect(aspectKey, workingSize);
 
@@ -865,9 +804,7 @@ const ImageEditorModal = ({
     >
       <ModalHeader
         toggle={loading ? undefined : handleCancel}
-        close={
-          <ModalCloseButton onClosed={loading ? () => {} : handleCancel} />
-        }
+        close={<ModalCloseButton onClosed={loading ? () => {} : handleCancel} />}
       >
         <span id="image-editor-modal-title">
           {i18n._t('AssetAdmin.IMAGE_EDITOR_TITLE', 'Edit image')}
@@ -894,10 +831,7 @@ const ImageEditorModal = ({
         <div className="image-editor-modal__toolbar-bar">
           <div
             role="toolbar"
-            aria-label={i18n._t(
-              'AssetAdmin.IMAGE_EDITOR_TOOLBAR',
-              'Image transform tools',
-            )}
+            aria-label={i18n._t('AssetAdmin.IMAGE_EDITOR_TOOLBAR', 'Image transform tools')}
             className="image-editor-modal__toolbar"
             onKeyDown={handleToolbarKeyDown}
           >
@@ -910,18 +844,12 @@ const ImageEditorModal = ({
               aria-pressed={cropActive}
               {...rovingProps(0)}
             >
-              <span
-                className="image-editor-modal__icon-crop"
-                aria-hidden="true"
-              />
+              <span className="image-editor-modal__icon-crop" aria-hidden="true" />
               {i18n._t('AssetAdmin.IMAGE_EDITOR_CROP', 'Crop')}
             </Button>
             <Input
               type="select"
-              aria-label={i18n._t(
-                'AssetAdmin.IMAGE_EDITOR_ASPECT',
-                'Aspect ratio',
-              )}
+              aria-label={i18n._t('AssetAdmin.IMAGE_EDITOR_ASPECT', 'Aspect ratio')}
               value={aspectKey}
               onChange={handleAspectChange}
               disabled={loading}
@@ -940,10 +868,7 @@ const ImageEditorModal = ({
                 {i18n._t('AssetAdmin.IMAGE_EDITOR_ASPECT_ORIGINAL', 'Original')}
               </option>
             </Input>
-            <span
-              className="image-editor-modal__toolbar-separator"
-              aria-hidden="true"
-            />
+            <span className="image-editor-modal__toolbar-separator" aria-hidden="true" />
             <div className="image-editor-modal__resize">
               <div className="image-editor-modal__resize-field">
                 <Label for="image-editor-modal-width">
@@ -962,9 +887,7 @@ const ImageEditorModal = ({
                   {...rovingProps(2)}
                   invalid={!!widthError}
                   aria-invalid={!!widthError}
-                  aria-describedby={
-                    widthError ? 'image-editor-modal-width-error' : undefined
-                  }
+                  aria-describedby={widthError ? 'image-editor-modal-width-error' : undefined}
                 />
                 {widthError && (
                   <div
@@ -992,9 +915,7 @@ const ImageEditorModal = ({
                   {...rovingProps(3)}
                   invalid={!!heightError}
                   aria-invalid={!!heightError}
-                  aria-describedby={
-                    heightError ? 'image-editor-modal-height-error' : undefined
-                  }
+                  aria-describedby={heightError ? 'image-editor-modal-height-error' : undefined}
                 />
                 {heightError && (
                   <div
@@ -1006,10 +927,7 @@ const ImageEditorModal = ({
                 )}
               </div>
             </div>
-            <span
-              className="image-editor-modal__toolbar-separator"
-              aria-hidden="true"
-            />
+            <span className="image-editor-modal__toolbar-separator" aria-hidden="true" />
             <Button
               color="secondary"
               size="sm"
@@ -1018,16 +936,10 @@ const ImageEditorModal = ({
               {...rovingProps(4)}
             >
               {/* The icon set has no rotate glyph, so this is the sync glyph mirrored in CSS. */}
-              <span
-                className="font-icon-sync image-editor-modal__icon-mirror"
-                aria-hidden="true"
-              />
+              <span className="font-icon-sync image-editor-modal__icon-mirror" aria-hidden="true" />
               {i18n._t('AssetAdmin.IMAGE_EDITOR_ROTATE', 'Rotate')}
             </Button>
-            <span
-              className="image-editor-modal__toolbar-separator"
-              aria-hidden="true"
-            />
+            <span className="image-editor-modal__toolbar-separator" aria-hidden="true" />
             <Button
               color="secondary"
               size="sm"
@@ -1111,10 +1023,7 @@ const ImageEditorModal = ({
           {outputSize && (
             <span className="image-editor-modal__readout">
               {i18n.sprintf(
-                i18n._t(
-                  'AssetAdmin.IMAGE_EDITOR_OUTPUT_DIMENSIONS',
-                  'Output: %s x %s',
-                ),
+                i18n._t('AssetAdmin.IMAGE_EDITOR_OUTPUT_DIMENSIONS', 'Output: %s x %s'),
                 outputSize.width,
                 outputSize.height,
               )}
@@ -1123,10 +1032,7 @@ const ImageEditorModal = ({
           {cropActive && dimensionsKnown && (
             <span className="image-editor-modal__readout">
               {i18n.sprintf(
-                i18n._t(
-                  'AssetAdmin.IMAGE_EDITOR_CROPPED_DIMENSIONS',
-                  'Cropped: %s x %s',
-                ),
+                i18n._t('AssetAdmin.IMAGE_EDITOR_CROPPED_DIMENSIONS', 'Cropped: %s x %s'),
                 cropOutput.width,
                 cropOutput.height,
               )}
@@ -1135,10 +1041,7 @@ const ImageEditorModal = ({
           {originalWidth > 0 && originalHeight > 0 && (
             <span className="image-editor-modal__readout">
               {i18n.sprintf(
-                i18n._t(
-                  'AssetAdmin.IMAGE_EDITOR_ORIGINAL_DIMENSIONS',
-                  'Original: %s x %s',
-                ),
+                i18n._t('AssetAdmin.IMAGE_EDITOR_ORIGINAL_DIMENSIONS', 'Original: %s x %s'),
                 originalWidth,
                 originalHeight,
               )}
@@ -1147,10 +1050,7 @@ const ImageEditorModal = ({
           {originalSize !== null && (
             <span className="image-editor-modal__readout">
               {i18n.sprintf(
-                i18n._t(
-                  'AssetAdmin.IMAGE_EDITOR_ORIGINAL_SIZE',
-                  'File size: %s',
-                ),
+                i18n._t('AssetAdmin.IMAGE_EDITOR_ORIGINAL_SIZE', 'File size: %s'),
                 originalSize,
               )}
             </span>
@@ -1168,10 +1068,7 @@ const ImageEditorModal = ({
               disabled={loading}
             />
             <Label className="form-check-label" for="image-editor-modal-backup">
-              {i18n._t(
-                'AssetAdmin.IMAGE_EDITOR_BACKUP_LABEL',
-                'Back up the original image',
-              )}
+              {i18n._t('AssetAdmin.IMAGE_EDITOR_BACKUP_LABEL', 'Back up the original image')}
             </Label>
           </div>
         </div>

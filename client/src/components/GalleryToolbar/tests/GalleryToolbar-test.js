@@ -79,9 +79,7 @@ test('GalleryToolbar handleSelectSort() should purge the upload queue', () => {
       })}
     />,
   );
-  fireEvent.click(
-    container.querySelector('.dropdown option[value="title,desc"]'),
-  );
+  fireEvent.click(container.querySelector('.dropdown option[value="title,desc"]'));
   expect(onSort).toBeCalledWith('title,desc');
 });
 
@@ -94,16 +92,12 @@ test('GalleryToolbar renders main toolbar structure', () => {
 
 test('GalleryToolbar renders with default view as tile', () => {
   const { container } = render(<GalleryToolbar {...makeProps()} />);
-  const viewChangeButtons = container.querySelectorAll(
-    '.gallery__view-change-button',
-  );
+  const viewChangeButtons = container.querySelectorAll('.gallery__view-change-button');
   expect(viewChangeButtons.length).toBe(1);
 });
 
 test('GalleryToolbar renders sort dropdown only when view is tile', () => {
-  const { container: containerTile } = render(
-    <GalleryToolbar {...makeProps({ view: 'tile' })} />,
-  );
+  const { container: containerTile } = render(<GalleryToolbar {...makeProps({ view: 'tile' })} />);
   expect(containerTile.querySelector('.gallery__sort')).not.toBeNull();
 
   const { container: containerTable } = render(
@@ -121,9 +115,7 @@ test('GalleryToolbar sort dropdown has correct default value', () => {
 });
 
 test('GalleryToolbar renders all sorters as options', () => {
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ view: 'tile' })} />,
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ view: 'tile' })} />);
   const options = container.querySelectorAll('select.dropdown option');
   expect(options.length).toBe(4);
   expect(options[0].textContent).toBe('Title A-Z');
@@ -134,20 +126,14 @@ test('GalleryToolbar renders all sorters as options', () => {
 
 test('GalleryToolbar calls onSort when dropdown selection changes', () => {
   const onSort = jest.fn();
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ onSort, view: 'tile' })} />,
-  );
-  const option = container.querySelector(
-    '.dropdown option[value="lastEdited,asc"]',
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ onSort, view: 'tile' })} />);
+  const option = container.querySelector('.dropdown option[value="lastEdited,asc"]');
   fireEvent.click(option);
   expect(onSort).toHaveBeenCalledWith('lastEdited,asc');
 });
 
 test('GalleryToolbar renders view change button with correct icon when in tile view', () => {
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ view: 'tile' })} />,
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ view: 'tile' })} />);
   const viewButton = container.querySelector('#button-view-table');
   expect(viewButton).not.toBeNull();
   expect(viewButton.querySelector('.font-icon-list')).not.toBeNull();
@@ -155,9 +141,7 @@ test('GalleryToolbar renders view change button with correct icon when in tile v
 });
 
 test('GalleryToolbar renders view change button with correct icon when in table view', () => {
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ view: 'table' })} />,
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ view: 'table' })} />);
   const viewButton = container.querySelector('#button-view-tile');
   expect(viewButton).not.toBeNull();
   expect(viewButton.querySelector('.font-icon-thumbnails')).not.toBeNull();
@@ -165,29 +149,21 @@ test('GalleryToolbar renders view change button with correct icon when in table 
 
 test('GalleryToolbar calls onViewChange when view button is clicked', () => {
   const onViewChange = jest.fn();
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ view: 'tile', onViewChange })} />,
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ view: 'tile', onViewChange })} />);
   const viewButton = container.querySelector('#button-view-table');
   fireEvent.click(viewButton);
   expect(onViewChange).toHaveBeenCalledWith('table');
 });
 
 test('GalleryToolbar does not render active view button', () => {
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ view: 'table' })} />,
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ view: 'table' })} />);
   expect(container.querySelector('#button-view-table')).toBeNull();
 });
 
 test('GalleryToolbar renders button components with correct props', () => {
   const BackButton = jest.fn(() => <div data-testid="back-button">Back</div>);
-  const UploadButton = jest.fn(() => (
-    <div data-testid="upload-button">Upload</div>
-  ));
-  const AddFolderButton = jest.fn(() => (
-    <div data-testid="add-folder-button">Add Folder</div>
-  ));
+  const UploadButton = jest.fn(() => <div data-testid="upload-button">Upload</div>);
+  const AddFolderButton = jest.fn(() => <div data-testid="add-folder-button">Add Folder</div>);
 
   const folder = {
     id: 1,
@@ -247,12 +223,8 @@ test('GalleryToolbar renders children when provided', () => {
 });
 
 test('GalleryToolbar with canEdit false disables upload and add folder buttons', () => {
-  const UploadButton = ({ canEdit }) => (
-    <button disabled={!canEdit}>Upload</button>
-  );
-  const AddFolderButton = ({ canEdit }) => (
-    <button disabled={!canEdit}>Folder</button>
-  );
+  const UploadButton = ({ canEdit }) => <button disabled={!canEdit}>Upload</button>;
+  const AddFolderButton = ({ canEdit }) => <button disabled={!canEdit}>Folder</button>;
 
   const { container } = render(
     <GalleryToolbar
@@ -269,9 +241,7 @@ test('GalleryToolbar with canEdit false disables upload and add folder buttons',
 });
 
 test('GalleryToolbar renders with empty badges array', () => {
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ badges: [] })} />,
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ badges: [] })} />);
   expect(container.querySelector('.toolbar--content')).not.toBeNull();
 });
 
@@ -283,9 +253,7 @@ test('GalleryToolbar renders view group with proper accessibility', () => {
 });
 
 test('GalleryToolbar view buttons have correct button properties', () => {
-  const { container } = render(
-    <GalleryToolbar {...makeProps({ view: 'tile' })} />,
-  );
+  const { container } = render(<GalleryToolbar {...makeProps({ view: 'tile' })} />);
   const viewButton = container.querySelector('.gallery__view-change-button');
   expect(viewButton.type).toBe('button');
   expect(viewButton.classList.contains('btn')).toBe(true);

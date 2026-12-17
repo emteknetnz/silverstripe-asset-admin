@@ -204,12 +204,7 @@ function makeProps(obj = {}) {
     EditorComponent: ({ onSubmit }) => (
       <div data-testid="test-editor" onClick={() => onSubmit(...nextParams)} />
     ),
-    GalleryComponent: ({
-      onPublish,
-      onUnpublish,
-      onSuccessfulUploadQueue,
-      files,
-    }) => (
+    GalleryComponent: ({ onPublish, onUnpublish, onSuccessfulUploadQueue, files }) => (
       <div
         data-testid="test-gallery"
         onClick={() => {
@@ -229,10 +224,7 @@ function makeProps(obj = {}) {
       <div data-testid="test-search" onClick={() => onSearch(...nextParams)} />
     ),
     BulkDeleteConfirmationComponent: ({ onConfirm }) => (
-      <div
-        data-testid="test-bulk-delete-confirmation"
-        onClick={() => onConfirm(...nextParams)}
-      />
+      <div data-testid="test-bulk-delete-confirmation" onClick={() => onConfirm(...nextParams)} />
     ),
     ...obj,
   };
@@ -268,12 +260,7 @@ test('AssetAdmin handleSubmitEditor should call the onSubmitEditor property when
   const editor = await screen.findByTestId('test-editor');
   nextParams = [{}, 'action_test', paramSubmit];
   fireEvent.click(editor);
-  expect(onSubmitEditor).toBeCalledWith(
-    {},
-    'action_test',
-    paramSubmit,
-    undefined,
-  );
+  expect(onSubmitEditor).toBeCalledWith({}, 'action_test', paramSubmit, undefined);
   expect(paramSubmit).not.toBeCalled();
 });
 
@@ -342,9 +329,7 @@ test('AssetAdmin handleBrowse should not clear selected', async () => {
 const setupHandleDeleteTest = async () => {
   render(<AssetAdmin {...makeProps()} />);
   resolveBackendGet(makeReadFileResponse());
-  const confirmation = await screen.findByTestId(
-    'test-bulk-delete-confirmation',
-  );
+  const confirmation = await screen.findByTestId('test-bulk-delete-confirmation');
   nextParams = [[1]];
   fireEvent.click(confirmation);
 };
@@ -396,9 +381,7 @@ test('AssetAdmin handleDelete should remove the file from the queued files list'
     />,
   );
   resolveBackendGet(makeReadFileResponse());
-  const confirmation = await screen.findByTestId(
-    'test-bulk-delete-confirmation',
-  );
+  const confirmation = await screen.findByTestId('test-bulk-delete-confirmation');
   nextParams = [[2]];
   fireEvent.click(confirmation);
   resolveBackendPost();
@@ -484,9 +467,7 @@ const setupDoUnpublishTest = async () => {
       },
     ],
   });
-  expect(lastBackendGetEndpoint).toBe(
-    'test/endpoint/readLiveOwnerCounts?ids[]=1&ids[]=2',
-  );
+  expect(lastBackendGetEndpoint).toBe('test/endpoint/readLiveOwnerCounts?ids[]=1&ids[]=2');
   // wait for the next tick to ensure that the post request has fired
   await new Promise((resolve) => setTimeout(resolve, 0));
 };
@@ -788,10 +769,7 @@ test('AssetAdmin handleSort should update query and refetch', async () => {
 test('AssetAdmin handleViewChange should update query', async () => {
   const onBrowse = jest.fn();
   const GalleryMock = ({ onViewChange }) => (
-    <div
-      data-testid="test-gallery"
-      onClick={() => onViewChange && onViewChange('tile')}
-    />
+    <div data-testid="test-gallery" onClick={() => onViewChange && onViewChange('tile')} />
   );
   render(
     <AssetAdmin
@@ -852,10 +830,7 @@ test('AssetAdmin handleImageEdited should refresh the current record rather than
   const onBrowse = jest.fn();
   const resetFileDetails = jest.fn();
   const EditorMock = ({ onImageEdited }) => (
-    <div
-      data-testid="test-editor"
-      onClick={() => onImageEdited && onImageEdited()}
-    />
+    <div data-testid="test-editor" onClick={() => onImageEdited && onImageEdited()} />
   );
   render(
     <AssetAdmin
@@ -1031,11 +1006,7 @@ test('AssetAdmin handleDoSearch should reset to search results', async () => {
   fireEvent.click(search);
   expect(deselectFiles.mock.calls.length).toBe(2);
   expect(purgeUploadQueue).toHaveBeenCalled();
-  expect(onBrowse).toHaveBeenCalledWith(
-    0,
-    null,
-    expect.objectContaining({ view: 'table' }),
-  );
+  expect(onBrowse).toHaveBeenCalledWith(0, null, expect.objectContaining({ view: 'table' }));
 });
 
 test('AssetAdmin handleDoSearch with currentFolderOnly should search in current folder', async () => {
@@ -1352,9 +1323,7 @@ test('AssetAdmin resetFile with fileId should call resetFileDetails', async () =
 });
 
 test('AssetAdmin should render the toolbar actions next to the search toggle', async () => {
-  const ToolbarActionsComponent = jest.fn(() => (
-    <div data-testid="test-toolbar-actions" />
-  ));
+  const ToolbarActionsComponent = jest.fn(() => <div data-testid="test-toolbar-actions" />);
   render(
     <AssetAdmin
       {...makeProps({
@@ -1372,7 +1341,5 @@ test('AssetAdmin should render the toolbar actions next to the search toggle', a
     expect.anything(),
   );
   const toolbarExtra = document.querySelector('.asset-admin__toolbar-extra');
-  expect(
-    toolbarExtra.contains(screen.getByTestId('test-toolbar-actions')),
-  ).toBe(true);
+  expect(toolbarExtra.contains(screen.getByTestId('test-toolbar-actions'))).toBe(true);
 });

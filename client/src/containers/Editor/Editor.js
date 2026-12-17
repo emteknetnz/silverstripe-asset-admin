@@ -47,9 +47,7 @@ const Editor = ({
   const [file, setFile] = useState(null);
 
   const fetchFile = useCallback(() => {
-    const sectionConfig = Config.getSection(
-      'SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen',
-    );
+    const sectionConfig = Config.getSection('SilverStripe\\AssetAdmin\\Controller\\AssetAdminOpen');
     const endpointUrl = `${sectionConfig.endpoints.read.url}/${fileId}`;
     return backend
       .get(endpointUrl)
@@ -112,10 +110,7 @@ const Editor = ({
     if (typeof onSubmit === 'function') {
       return onSubmit(data, action, submitFn).finally(() => {
         // When performing a primary action on a subform, pop to the previous form
-        if (
-          showingSubForm &&
-          ['action_save', 'action_publish'].indexOf(action) !== -1
-        ) {
+        if (showingSubForm && ['action_save', 'action_publish'].indexOf(action) !== -1) {
           actions.modal.popFormStackEntry();
         }
       });
@@ -210,9 +205,7 @@ const Editor = ({
     if (dialog && file && file.type !== 'folder') {
       // When editing the details of a file from inside the modal, we always show the back button
       // Otherwise, we only show theb ack button in mobile view to allow deselection of file
-      showButton = showingSubForm
-        ? buttonStates.ALWAYS_BACK
-        : buttonStates.ONLY_BACK;
+      showButton = showingSubForm ? buttonStates.ALWAYS_BACK : buttonStates.ONLY_BACK;
     }
 
     // If we have a nextType available, wire the Detail button
@@ -283,11 +276,7 @@ const Editor = ({
     if (!message) {
       message = i18n._t('Admin.UNKNOWN_ERROR', 'An unknown error has occurred');
     }
-    error = (
-      <div className="editor__file-preview-message--file-missing">
-        {message}
-      </div>
-    );
+    error = <div className="editor__file-preview-message--file-missing">{message}</div>;
   }
   const campaignTitle = i18n._t('Admin.ADD_TO_CAMPAIGN', 'Add to campaign');
   const Loading = loadingComponent;
@@ -352,22 +341,10 @@ Editor.propTypes = {
   actions: PropTypes.object,
   showingSubForm: PropTypes.bool,
   nextType: PropTypes.string,
-  EditorHeaderComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
-  FormBuilderLoaderComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
-  FormBuilderModalComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
-  ImageEditorModalComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  EditorHeaderComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  FormBuilderLoaderComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  FormBuilderModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  ImageEditorModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };
 
 function mapDispatchToProps(dispatch) {

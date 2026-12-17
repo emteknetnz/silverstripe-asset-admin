@@ -21,9 +21,7 @@ function makeProps(obj = {}) {
 }
 
 test('ProportionConstraintField mount() should throw if two children are not given', () => {
-  const consoleErrorFn = jest
-    .spyOn(console, 'error')
-    .mockImplementation(() => null);
+  const consoleErrorFn = jest.spyOn(console, 'error').mockImplementation(() => null);
   expect(() => render(<ProportionConstraintField {...makeProps()} />)).toThrow(
     'ProportionConstraintField must be passed two children -- one field for each value',
   );

@@ -104,9 +104,9 @@ test('BulkActions getOptionsByValue() should return the option which matches the
   const action = container.querySelector('.bulk-actions__action');
   fireEvent.click(action);
   await promise;
-  expect(
-    container.querySelector('.bulk-actions__action').getAttribute('value'),
-  ).toBe('my-first-action');
+  expect(container.querySelector('.bulk-actions__action').getAttribute('value')).toBe(
+    'my-first-action',
+  );
 });
 
 test('BulkActions returns null when no items selected', () => {
@@ -228,9 +228,7 @@ test('BulkActions calls onSelectAll when select all button is clicked', () => {
       })}
     />,
   );
-  const selectAllButton = container.querySelector(
-    '.bulk-actions-select-all button',
-  );
+  const selectAllButton = container.querySelector('.bulk-actions-select-all button');
   fireEvent.click(selectAllButton);
   expect(onSelectAll).toHaveBeenCalled();
 });
@@ -459,15 +457,11 @@ test('BulkActions action item at index 2 is not marked as --more', () => {
   const allActions = container.querySelectorAll('.bulk-actions__action');
   const thirdAction = allActions[2];
   expect(thirdAction).not.toBeNull();
-  expect(thirdAction.classList.contains('bulk-actions__action--more')).toBe(
-    false,
-  );
+  expect(thirdAction.classList.contains('bulk-actions__action--more')).toBe(false);
 });
 
 test('BulkActions does not render ActionMenu when there are no items > 2', () => {
-  const mockActionMenu = jest.fn(() => (
-    <div data-testid="action-menu">Menu</div>
-  ));
+  const mockActionMenu = jest.fn(() => <div data-testid="action-menu">Menu</div>);
   const { queryByTestId } = render(
     <BulkActions
       {...makeProps({
@@ -493,9 +487,7 @@ test('BulkActions does not render ActionMenu when there are no items > 2', () =>
 });
 
 test('BulkActions renders ActionMenu when there are items > 2', () => {
-  const mockActionMenu = jest.fn(({ children }) => (
-    <div data-testid="action-menu">{children}</div>
-  ));
+  const mockActionMenu = jest.fn(({ children }) => <div data-testid="action-menu">{children}</div>);
   const { queryByTestId } = render(
     <BulkActions
       {...makeProps({
@@ -589,7 +581,5 @@ test('BulkActions renders component with correct main class', () => {
   );
   const bulkActionsContainer = container.querySelector('.bulk-actions');
   expect(bulkActionsContainer).not.toBeNull();
-  expect(bulkActionsContainer.classList.contains('fieldholder-small')).toBe(
-    true,
-  );
+  expect(bulkActionsContainer.classList.contains('fieldholder-small')).toBe(true);
 });

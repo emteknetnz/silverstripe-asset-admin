@@ -48,9 +48,7 @@ function queuedFilesReducer(state = initialState, action) {
     case ACTION_TYPES.REMOVE_QUEUED_FILE:
       return deepFreeze({
         ...state,
-        items: state.items.filter(
-          (file) => file.queuedId !== action.payload.queuedId,
-        ),
+        items: state.items.filter((file) => file.queuedId !== action.payload.queuedId),
       });
 
     case ACTION_TYPES.SUCCEED_UPLOAD:

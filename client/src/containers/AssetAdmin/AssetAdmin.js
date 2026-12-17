@@ -114,18 +114,13 @@ const AssetAdmin = ({
       ...queuedFiles.items.filter(
         (item) =>
           (!item.id || !files.find((file) => file.id === item.id)) &&
-          (!item.hasOwnProperty('uploadedToFolderId') ||
-            item.uploadedToFolderId === folderId),
+          (!item.hasOwnProperty('uploadedToFolderId') || item.uploadedToFolderId === folderId),
       ),
       ...files,
     ];
     // Separate folder and files then return an array with folders at the top (for table view)
-    const foldersList = combinedFilesList.filter(
-      (file) => file.type === 'folder',
-    );
-    const filesList = combinedFilesList.filter(
-      (file) => file.type !== 'folder',
-    );
+    const foldersList = combinedFilesList.filter((file) => file.type === 'folder');
+    const filesList = combinedFilesList.filter((file) => file.type !== 'folder');
     return foldersList.concat(filesList);
   };
 
@@ -324,9 +319,7 @@ const AssetAdmin = ({
       )
       .then(() => {
         handleBrowse(parentId, null, query);
-        const queuedFilesList = queuedFiles.items.filter((file) =>
-          fileIDs.includes(file.id),
-        );
+        const queuedFilesList = queuedFiles.items.filter((file) => fileIDs.includes(file.id));
         queuedFilesList.forEach((file) => {
           if (file.queuedId) {
             actions.queuedFiles.removeQueuedFile(file.queuedId);
@@ -338,9 +331,7 @@ const AssetAdmin = ({
           transKey = 'AssetAdmin.BULK_ACTIONS_ARCHIVE_SUCCESS_02';
           transDefault = '%s folders/files were successfully archived.';
         }
-        actions.toasts.success(
-          i18n.sprintf(i18n._t(transKey, transDefault), fileIDs.length),
-        );
+        actions.toasts.success(i18n.sprintf(i18n._t(transKey, transDefault), fileIDs.length));
         actions.gallery.deselectFiles();
         refetchFolder();
       })
@@ -361,9 +352,7 @@ const AssetAdmin = ({
     const filesToUnpublish = ids.map((id) => {
       const result = findFile(id);
       if (!result) {
-        throw new Error(
-          `File selected for unpublishing cannot be found: ${id}`,
-        );
+        throw new Error(`File selected for unpublishing cannot be found: ${id}`);
       } else if (result.type === 'folder') {
         throw new Error('Cannot unpublish folders');
       }
@@ -381,20 +370,13 @@ const AssetAdmin = ({
         const responseJson = await response.json();
         // Display a maximum of 4 messages about individual file usage, any beyond that are 'the rest'
         // Note that if there are no live owners then this logic will be largely skipped
-        const filesWithLiveUsage = responseJson.filter(
-          (fileObj) => fileObj.count > 0,
-        );
-        const displayedMessages = filesWithLiveUsage
-          .slice(0, 4)
-          .map((fileObj) => fileObj.message);
+        const filesWithLiveUsage = responseJson.filter((fileObj) => fileObj.count > 0);
+        const displayedMessages = filesWithLiveUsage.slice(0, 4).map((fileObj) => fileObj.message);
         const theRestLength = filesWithLiveUsage.slice(5).length;
         let theRestMessage = '';
         if (theRestLength > 0) {
           theRestMessage = i18n.inject(
-            i18n._t(
-              'AssetAdmin.BULK_OWNED_WARNING_REMAINING',
-              'And {count} other file(s)',
-            ),
+            i18n._t('AssetAdmin.BULK_OWNED_WARNING_REMAINING', 'And {count} other file(s)'),
             { count: theRestLength },
           );
         }
@@ -517,9 +499,7 @@ const AssetAdmin = ({
   };
 
   const handleMoveFilesSuccess = (targetFolderId, fileIds) => {
-    const filesToMove = queuedFiles.items.filter((file) =>
-      fileIds.includes(file.id),
-    );
+    const filesToMove = queuedFiles.items.filter((file) => fileIds.includes(file.id));
     filesToMove.forEach((file) => {
       if (file.queuedId) {
         actions.queuedFiles.removeQueuedFile(file.queuedId);
@@ -541,9 +521,7 @@ const AssetAdmin = ({
     let promise = null;
     if (action === 'action_insert' && type === 'select') {
       const allFiles = getFiles();
-      const fileToInsert = allFiles.find(
-        (item) => item.id === parseInt(data.ID, 10),
-      );
+      const fileToInsert = allFiles.find((item) => item.id === parseInt(data.ID, 10));
       onInsertMany(null, [fileToInsert]);
       setForceRefetch(true);
       return Promise.resolve();
@@ -700,9 +678,7 @@ const AssetAdmin = ({
     },
   );
   const showSearchDisplay = hasFilters(query.filter) || showSearch;
-  const onSearchToggle = actions.displaySearch
-    ? actions.displaySearch.toggleSearch
-    : undefined;
+  const onSearchToggle = actions.displaySearch ? actions.displaySearch.toggleSearch : undefined;
   const breadcrumbProps = {
     folder,
     query,
@@ -713,18 +689,11 @@ const AssetAdmin = ({
 
   return (
     <div className={classNames}>
-      <Toolbar
-        showBackButton={showBackButton}
-        onBackButtonClick={handleBackButtonClick}
-      >
+      <Toolbar showBackButton={showBackButton} onBackButtonClick={handleBackButtonClick}>
         {folder && <AssetAdminBreadcrumb {...breadcrumbProps} />}
         <div className="asset-admin__toolbar-extra pull-xs-right fill-width vertical-align-items">
           <SearchToggle toggled={showSearchDisplay} onToggle={onSearchToggle} />
-          <ToolbarActionsComponent
-            type={type}
-            folderId={getFolderId()}
-            fileId={fileId}
-          />
+          <ToolbarActionsComponent type={type} folderId={getFolderId()} fileId={fileId} />
           {toolbarChildren}
         </div>
       </Toolbar>
@@ -781,14 +750,8 @@ AssetAdmin.propTypes = {
   EditorComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   GalleryComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   SearchComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  BulkDeleteConfirmationComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
-  ToolbarActionsComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  BulkDeleteConfirmationComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  ToolbarActionsComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   showSearch: PropTypes.bool,
   toolbarChildren: PropTypes.node,
   requireLinkText: PropTypes.bool,

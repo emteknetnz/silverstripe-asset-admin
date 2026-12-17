@@ -21,17 +21,11 @@ const createEndpoint = (endpointConfig, includeToken = true) =>
     Object.assign(
       {},
       endpointConfig,
-      includeToken
-        ? { defaultData: { SecurityID: Config.get('SecurityID') } }
-        : {},
+      includeToken ? { defaultData: { SecurityID: Config.get('SecurityID') } } : {},
     ),
   );
 
-const HistoryList = ({
-  sectionConfig,
-  historySchemaUrl,
-  data = { fieldId: 0 },
-}) => {
+const HistoryList = ({ sectionConfig, historySchemaUrl, data = { fieldId: 0 } }) => {
   const [history, setHistory] = useState([]);
   const [loadedDetails, setLoadedDetails] = useState(false);
   const [viewDetails, setViewDetails] = useState(null);
@@ -114,10 +108,7 @@ const HistoryList = ({
       'history-list__back',
     ].join(' ');
 
-    const backButtonText = i18n._t(
-      'AssetAdmin.BACK_TO_HISTORY',
-      'Back to history list',
-    );
+    const backButtonText = i18n._t('AssetAdmin.BACK_TO_HISTORY', 'Back to history list');
     return (
       <div className="history-list">
         <a
@@ -143,11 +134,7 @@ const HistoryList = ({
     <div className="history-list">
       <ul className="list-group list-group-flush history-list__list">
         {historyList.map((historyParam) => (
-          <HistoryItem
-            key={historyParam.versionid}
-            {...historyParam}
-            onClick={handleClick}
-          />
+          <HistoryItem key={historyParam.versionid} {...historyParam} onClick={handleClick} />
         ))}
       </ul>
     </div>
@@ -168,9 +155,7 @@ HistoryList.propTypes = {
 };
 
 function mapStateToProps(state) {
-  const sectionConfig = state.config.sections.find(
-    (section) => section.name === sectionConfigKey,
-  );
+  const sectionConfig = state.config.sections.find((section) => section.name === sectionConfigKey);
   return {
     sectionConfig,
     historySchemaUrl: sectionConfig.form.fileHistoryForm.schemaUrl,

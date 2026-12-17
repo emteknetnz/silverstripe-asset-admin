@@ -12,9 +12,7 @@ import PropTypes from 'prop-types';
 
 const sectionConfigKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
 
-const actions = Object.keys(CONSTANTS.ACTIONS).map(
-  (key) => CONSTANTS.ACTIONS[key],
-);
+const actions = Object.keys(CONSTANTS.ACTIONS).map((key) => CONSTANTS.ACTIONS[key]);
 
 /**
  * Build URL from raw components
@@ -33,10 +31,7 @@ function buildUrl({ base, folderId, fileId, query, action }) {
 
   let url = null;
   if (fileId) {
-    url = joinUrlPaths(
-      base,
-      `show/${folderId}/${CONSTANTS.ACTIONS.EDIT_FILE}/${fileId}`,
-    );
+    url = joinUrlPaths(base, `show/${folderId}/${CONSTANTS.ACTIONS.EDIT_FILE}/${fileId}`);
   } else if (folderId) {
     url = joinUrlPaths(base, `show/${folderId}`);
   } else {
@@ -55,11 +50,7 @@ function buildUrl({ base, folderId, fileId, query, action }) {
   return url;
 }
 
-const AssetAdminRouter = ({
-  sectionConfig,
-  router,
-  AssetAdminComponent = AssetAdmin,
-}) => {
+const AssetAdminRouter = ({ sectionConfig, router, AssetAdminComponent = AssetAdmin }) => {
   /**
    * @return {Number} Folder ID being viewed
    */
@@ -213,9 +204,7 @@ AssetAdminRouter.propTypes = {
 };
 
 function mapStateToProps(state) {
-  const sectionConfig = state.config.sections.find(
-    (section) => section.name === sectionConfigKey,
-  );
+  const sectionConfig = state.config.sections.find((section) => section.name === sectionConfigKey);
 
   return {
     sectionConfig,

@@ -47,35 +47,23 @@ test('renders wrapper, upload button and children', () => {
     </AssetDropzone>,
   );
   expect(container.querySelector('.asset-dropzone')).not.toBeNull();
-  expect(
-    container.querySelector('.asset-dropzone__upload-button'),
-  ).not.toBeNull();
-  expect(container.querySelector('.asset-dropzone p').textContent).toBe(
-    'Child',
-  );
+  expect(container.querySelector('.asset-dropzone__upload-button')).not.toBeNull();
+  expect(container.querySelector('.asset-dropzone p').textContent).toBe('Child');
 });
 
 test('applies custom className', () => {
-  const { container } = render(
-    <AssetDropzone {...makeProps({ className: 'custom' })} />,
-  );
+  const { container } = render(<AssetDropzone {...makeProps({ className: 'custom' })} />);
   expect(container.querySelector('.asset-dropzone.custom')).not.toBeNull();
 });
 
 test('hides upload button when uploadButton is false', () => {
-  const { container } = render(
-    <AssetDropzone {...makeProps({ uploadButton: false })} />,
-  );
+  const { container } = render(<AssetDropzone {...makeProps({ uploadButton: false })} />);
   expect(container.querySelector('.asset-dropzone__upload-button')).toBeNull();
 });
 
 test('disables upload button when canUpload is false', () => {
-  const { container } = render(
-    <AssetDropzone {...makeProps({ canUpload: false })} />,
-  );
-  expect(
-    container.querySelector('.asset-dropzone__upload-button').disabled,
-  ).toBe(true);
+  const { container } = render(<AssetDropzone {...makeProps({ canUpload: false })} />);
+  expect(container.querySelector('.asset-dropzone__upload-button').disabled).toBe(true);
 });
 
 test('creates dropzone on mount with default options merged with props options', () => {
@@ -101,16 +89,12 @@ test('clickable uses uploadSelector', () => {
       <span className="my-target" />
     </AssetDropzone>,
   );
-  expect(instances[0].options.clickable).toEqual([
-    container.querySelector('.my-target'),
-  ]);
+  expect(instances[0].options.clickable).toEqual([container.querySelector('.my-target')]);
 });
 
 test('adds name class to hidden input', () => {
   render(<AssetDropzone {...makeProps({ name: 'foo' })} />);
-  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(
-    true,
-  );
+  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(true);
 });
 
 test('sets promptOnRemove only when provided', () => {
@@ -140,9 +124,7 @@ test('rerender with same options does not re-enable, and cannot upload does not 
   const props = makeProps();
   const { rerender } = render(<AssetDropzone {...props} />);
   rerender(<AssetDropzone {...props} className="x" />);
-  rerender(
-    <AssetDropzone {...props} canUpload={false} options={{ url: 'other' }} />,
-  );
+  rerender(<AssetDropzone {...props} canUpload={false} options={{ url: 'other' }} />);
   expect(instances[0].enable).not.toHaveBeenCalled();
 });
 
@@ -151,17 +133,13 @@ test('update reattaches name class to hidden input', () => {
   const { rerender } = render(<AssetDropzone {...props} />);
   instances[0].hiddenFileInput = document.createElement('input');
   rerender(<AssetDropzone {...props} className="x" />);
-  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(
-    true,
-  );
+  expect(instances[0].hiddenFileInput.classList.contains('dz-input-foo')).toBe(true);
 });
 
 test('dragenter and dragleave toggle dragging class and call callbacks', () => {
   const onDragEnter = jest.fn();
   const onDragLeave = jest.fn();
-  const { container } = render(
-    <AssetDropzone {...makeProps({ onDragEnter, onDragLeave })} />,
-  );
+  const { container } = render(<AssetDropzone {...makeProps({ onDragEnter, onDragLeave })} />);
   const node = container.querySelector('.asset-dropzone');
   const event = { target: node };
   act(() => {
@@ -185,9 +163,7 @@ test('dragenter and dragleave are ignored when canUpload is false', () => {
   const onDragEnter = jest.fn();
   const onDragLeave = jest.fn();
   const { container } = render(
-    <AssetDropzone
-      {...makeProps({ canUpload: false, onDragEnter, onDragLeave })}
-    />,
+    <AssetDropzone {...makeProps({ canUpload: false, onDragEnter, onDragLeave })} />,
   );
   const node = container.querySelector('.asset-dropzone');
   act(() => {

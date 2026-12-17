@@ -174,24 +174,18 @@ InsertEmbedModal.propTypes = {
   schemaUrl: PropTypes.string.isRequired,
   targetUrl: PropTypes.string,
   onLoadingError: PropTypes.func,
-  FormBuilderModalComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  FormBuilderModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };
 
 function mapStateToProps(state, ownProps) {
-  const sectionConfig = state.config.sections.find(
-    (section) => section.name === sectionConfigKey,
-  );
+  const sectionConfig = state.config.sections.find((section) => section.name === sectionConfigKey);
 
   // get the schemaUrl to use as a key for overrides
   const targetUrl = ownProps.fileAttributes ? ownProps.fileAttributes.Url : '';
   const baseEditUrl = sectionConfig.form.remoteEditForm.schemaUrl;
 
   const editUrl =
-    targetUrl &&
-    joinUrlPaths(baseEditUrl, `/?embedurl=${encodeURIComponent(targetUrl)}`);
+    targetUrl && joinUrlPaths(baseEditUrl, `/?embedurl=${encodeURIComponent(targetUrl)}`);
   const createUrl = sectionConfig.form.remoteCreateForm.schemaUrl;
 
   const schemaUrl = editUrl || createUrl;

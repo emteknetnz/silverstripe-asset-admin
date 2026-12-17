@@ -1,10 +1,4 @@
-import React, {
-  Children,
-  cloneElement,
-  useState,
-  useEffect,
-  useRef,
-} from 'react';
+import React, { Children, cloneElement, useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { inject } from 'lib/Injector';
 import { formValueSelector } from 'redux-form';
@@ -147,15 +141,11 @@ const ProportionConstraintField = (_props) => {
 
     // Default to the default image size preset first. Then to the original width of the image.
     // If all else fail, default to 600
-    const defaultPreset =
-      imageSizePresets && imageSizePresets.find((preset) => preset.default);
-    const defaultWidthValue =
-      (defaultPreset && defaultPreset.width) || originalWidth || 600;
+    const defaultPreset = imageSizePresets && imageSizePresets.find((preset) => preset.default);
+    const defaultWidthValue = (defaultPreset && defaultPreset.width) || originalWidth || 600;
 
     // Make sure our default width isn't wider than the natural width of the image
-    return originalWidth && originalWidth < defaultWidthValue
-      ? originalWidth
-      : defaultWidthValue;
+    return originalWidth && originalWidth < defaultWidthValue ? originalWidth : defaultWidthValue;
   };
 
   /**
@@ -242,7 +232,4 @@ function mapStateToProps(state, { formid }) {
 
 export { ProportionConstraintField as Component };
 
-export default compose(
-  connect(mapStateToProps),
-  inject(['FieldGroup']),
-)(ProportionConstraintField);
+export default compose(connect(mapStateToProps), inject(['FieldGroup']))(ProportionConstraintField);

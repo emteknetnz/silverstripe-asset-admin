@@ -30,11 +30,7 @@ test('HistoryItem displays version number', () => {
 });
 
 test('HistoryItem displays date_ago and author', () => {
-  render(
-    <HistoryItem
-      {...makeProps({ date_ago: '3 hours ago', author: 'Jane Smith' })}
-    />,
-  );
+  render(<HistoryItem {...makeProps({ date_ago: '3 hours ago', author: 'Jane Smith' })} />);
   expect(screen.getByText(/3 hours ago Jane Smith/)).not.toBeNull();
 });
 
@@ -45,9 +41,7 @@ test('HistoryItem displays summary', () => {
 
 test('HistoryItem handles onClick callback', () => {
   const onClick = jest.fn();
-  const { container } = render(
-    <HistoryItem {...makeProps({ versionid: 5, onClick })} />,
-  );
+  const { container } = render(<HistoryItem {...makeProps({ versionid: 5, onClick })} />);
   const listItem = container.querySelector('.history-item');
   fireEvent.click(listItem);
   expect(onClick).toHaveBeenCalledWith(5);
@@ -55,9 +49,7 @@ test('HistoryItem handles onClick callback', () => {
 });
 
 test('HistoryItem does not show published line for Draft status', () => {
-  const { container } = render(
-    <HistoryItem {...makeProps({ status: 'Draft' })} />,
-  );
+  const { container } = render(<HistoryItem {...makeProps({ status: 'Draft' })} />);
   expect(container.querySelector('.history-item__status-flag')).toBeNull();
 });
 
@@ -87,16 +79,12 @@ test('HistoryItem prevents default on click', () => {
 });
 
 test('HistoryItem handles summary as boolean false', () => {
-  const { container } = render(
-    <HistoryItem {...makeProps({ summary: false })} />,
-  );
+  const { container } = render(<HistoryItem {...makeProps({ summary: false })} />);
   expect(container.querySelector('.history-item')).not.toBeNull();
 });
 
 test('HistoryItem renders without onClick prop', () => {
-  const { container } = render(
-    <HistoryItem {...makeProps({ onClick: undefined })} />,
-  );
+  const { container } = render(<HistoryItem {...makeProps({ onClick: undefined })} />);
   const listItem = container.querySelector('.history-item');
   expect(() => {
     fireEvent.click(listItem);
@@ -119,9 +107,7 @@ test('HistoryItem renders without optional props', () => {
 });
 
 test('HistoryItem displays correct version class', () => {
-  const { container } = render(
-    <HistoryItem {...makeProps({ versionid: 99 })} />,
-  );
+  const { container } = render(<HistoryItem {...makeProps({ versionid: 99 })} />);
   const versionSpan = container.querySelector('.history-item__version');
   expect(versionSpan).not.toBeNull();
   expect(versionSpan.textContent).toBe('v.99');

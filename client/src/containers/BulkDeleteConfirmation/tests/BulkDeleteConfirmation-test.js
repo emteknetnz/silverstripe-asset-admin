@@ -114,9 +114,7 @@ const expectSuccess = async (
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(modal.style.display).toBe('block');
   // render().container() doesn't render anything, and queryByRole('button') doesn't find anything
-  const buttons = screen
-    .getByText('Delete')
-    .parentNode.querySelectorAll('button');
+  const buttons = screen.getByText('Delete').parentNode.querySelectorAll('button');
   expect(buttons.length).toBe(2);
   expect(buttons[0].textContent).toBe(buttonZeroText);
   expect(buttons[1].textContent).toBe(buttonOneText);

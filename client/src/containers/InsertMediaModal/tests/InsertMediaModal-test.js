@@ -492,7 +492,5 @@ test('InsertMediaModal uses default folderId of 0 and type when not provided', (
 
 test('InsertMediaModal falls back to the default type when type is explicitly undefined', () => {
   render(<InsertMediaModal {...makeProps({ type: undefined })} />);
-  expect(screen.getByTestId('form-builder-modal').getAttribute('type')).toBe(
-    'insert-media',
-  );
+  expect(screen.getByTestId('form-builder-modal').getAttribute('type')).toBe('insert-media');
 });

@@ -191,9 +191,7 @@ test('GalleryItem getThumbnailStyles() should return backgroundImage with the co
     />,
   );
   const thumbnail = container.querySelector('.gallery-item__thumbnail');
-  expect(thumbnail.style.backgroundImage).toBe(
-    'url(data:image/jpeg;base64,0000)',
-  );
+  expect(thumbnail.style.backgroundImage).toBe('url(data:image/jpeg;base64,0000)');
   expect(thumbnail.classList).toContain('gallery-item__thumbnail--small');
 });
 
@@ -284,9 +282,7 @@ test("GalleryItem getItemClassNames() should return the file's category", () => 
       })}
     />,
   );
-  expect(container.querySelector('.gallery-item').classList).toContain(
-    'gallery-item--image',
-  );
+  expect(container.querySelector('.gallery-item').classList).toContain('gallery-item--image');
 });
 
 test('GalleryItem getItemClassNames() should return selected if the selected prop is true', () => {
@@ -301,9 +297,7 @@ test('GalleryItem getItemClassNames() should return selected if the selected pro
       })}
     />,
   );
-  expect(container.querySelector('.gallery-item').classList).toContain(
-    'gallery-item--selected',
-  );
+  expect(container.querySelector('.gallery-item').classList).toContain('gallery-item--selected');
 });
 
 test('GalleryItem getItemClassNames() should return not selected if the selected prop is true but not selectable', () => {
@@ -331,9 +325,7 @@ test('GalleryItem getItemClassNames() should return a "dropping" class when the 
       })}
     />,
   );
-  expect(container.querySelector('.gallery-item').classList).toContain(
-    'gallery-item--dropping',
-  );
+  expect(container.querySelector('.gallery-item').classList).toContain('gallery-item--dropping');
 });
 
 test('GalleryItem handleKeyDown() should trigger onSelect when the space key is pressed', () => {

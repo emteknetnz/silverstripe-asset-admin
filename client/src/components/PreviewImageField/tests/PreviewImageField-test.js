@@ -29,12 +29,7 @@ function makeProps(obj = {}) {
         removeFile: () => null,
       },
     },
-    AssetDropzoneComponent: ({
-      onSuccess,
-      canFileUpload,
-      onUploadComplete,
-      children,
-    }) => (
+    AssetDropzoneComponent: ({ onSuccess, canFileUpload, onUploadComplete, children }) => (
       <div
         data-testid="test-asset-dropzone"
         onClick={() => {
@@ -191,9 +186,7 @@ test('PreviewImageField canFileUpload() should return what the confirm callback 
 
 test('PreviewImageField canEdit() should enable edit for file types', () => {
   const { container } = render(<PreviewImageField {...makeProps()} />);
-  expect(
-    container.querySelector('[data-testid="test-asset-dropzone"]'),
-  ).not.toBeNull();
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).not.toBeNull();
 });
 
 test('PreviewImageField canEdit() should disable edit when readonly', () => {
@@ -204,9 +197,7 @@ test('PreviewImageField canEdit() should disable edit when readonly', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('[data-testid="test-asset-dropzone"]'),
-  ).toBeNull();
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBeNull();
 });
 
 test('PreviewImageField canEdit() should disable edit when disabled', () => {
@@ -217,9 +208,7 @@ test('PreviewImageField canEdit() should disable edit when disabled', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('[data-testid="test-asset-dropzone"]'),
-  ).toBeNull();
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBeNull();
 });
 
 test('PreviewImageField canEdit() should disable edit when it is a folder', () => {
@@ -232,9 +221,7 @@ test('PreviewImageField canEdit() should disable edit when it is a folder', () =
       })}
     />,
   );
-  expect(
-    container.querySelector('[data-testid="test-asset-dropzone"]'),
-  ).toBeNull();
+  expect(container.querySelector('[data-testid="test-asset-dropzone"]')).toBeNull();
 });
 
 test('PreviewImageField preview bust cache default', () => {
@@ -249,9 +236,9 @@ test('PreviewImageField preview bust cache default', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('.editor__file-preview-link').getAttribute('href'),
-  ).toBe('logo.jpg?vid=1');
+  expect(container.querySelector('.editor__file-preview-link').getAttribute('href')).toBe(
+    'logo.jpg?vid=1',
+  );
 });
 
 test('PreviewImageField preview bust cache enabled', () => {
@@ -267,9 +254,9 @@ test('PreviewImageField preview bust cache enabled', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('.editor__file-preview-link').getAttribute('href'),
-  ).toBe('logo.jpg?vid=1');
+  expect(container.querySelector('.editor__file-preview-link').getAttribute('href')).toBe(
+    'logo.jpg?vid=1',
+  );
 });
 
 test('PreviewImageField preview bust cache disabled', () => {
@@ -285,9 +272,9 @@ test('PreviewImageField preview bust cache disabled', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('.editor__file-preview-link').getAttribute('href'),
-  ).toBe('logo.jpg');
+  expect(container.querySelector('.editor__file-preview-link').getAttribute('href')).toBe(
+    'logo.jpg',
+  );
 });
 
 test('PreviewImageField preview bust cache disabled with no version', () => {
@@ -302,9 +289,9 @@ test('PreviewImageField preview bust cache disabled with no version', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('.editor__file-preview-link').getAttribute('href'),
-  ).toBe('logo.jpg');
+  expect(container.querySelector('.editor__file-preview-link').getAttribute('href')).toBe(
+    'logo.jpg',
+  );
 });
 
 test('PreviewImageField handleUploadComplete() success', async () => {
@@ -335,9 +322,7 @@ test('PreviewImageField handleUploadComplete() success', async () => {
   expect(updateStatus.mock.calls.length).toBe(1);
   expect(updateStatus.mock.calls[0][0]).toBe('Form_Test_Field');
   expect(updateStatus.mock.calls[0][1]).toStrictEqual({ status: 'success' });
-  const el = await screen.findByText(
-    'Upload successful, the file will be replaced when you Save.',
-  );
+  const el = await screen.findByText('Upload successful, the file will be replaced when you Save.');
   expect(el.classList).toContain('preview-image-field__message');
 });
 
@@ -376,9 +361,7 @@ test('PreviewImageField handleUploadComplete() success', async () => {
   expect(updateStatus.mock.calls.length).toBe(1);
   expect(updateStatus.mock.calls[0][0]).toBe('Form_Test_Field');
   expect(updateStatus.mock.calls[0][1]).toStrictEqual({ status: 'error' });
-  const el = await screen.findByText(
-    'Filesize is too large, maximum 100 KB allowed',
-  );
+  const el = await screen.findByText('Filesize is too large, maximum 100 KB allowed');
   expect(el.classList).toContain('preview-image-field__message');
 });
 
@@ -570,9 +553,7 @@ test('PreviewImageField should render file missing message when file does not ex
       })}
     />,
   );
-  const messagebox = container.querySelector(
-    '.editor__file-preview-message--file-missing',
-  );
+  const messagebox = container.querySelector('.editor__file-preview-message--file-missing');
   expect(messagebox).not.toBeNull();
   expect(messagebox.textContent).toBe('File cannot be found');
 });
@@ -592,9 +573,7 @@ test('PreviewImageField should render progress bar at intermediate progress', ()
       })}
     />,
   );
-  const progressBar = container.querySelector(
-    '.preview-image-field__progress-bar',
-  );
+  const progressBar = container.querySelector('.preview-image-field__progress-bar');
   expect(progressBar).not.toBeNull();
   expect(progressBar.style.width).toBe('50%');
 });
@@ -614,9 +593,7 @@ test('PreviewImageField should not render progress bar when progress is 0', () =
       })}
     />,
   );
-  const progressBar = container.querySelector(
-    '.preview-image-field__progress-bar',
-  );
+  const progressBar = container.querySelector('.preview-image-field__progress-bar');
   expect(progressBar).toBeNull();
 });
 
@@ -635,9 +612,7 @@ test('PreviewImageField should not render progress bar when progress is 100', ()
       })}
     />,
   );
-  const progressBar = container.querySelector(
-    '.preview-image-field__progress-bar',
-  );
+  const progressBar = container.querySelector('.preview-image-field__progress-bar');
   expect(progressBar).toBeNull();
 });
 
@@ -660,9 +635,7 @@ test('PreviewImageField should render error message with custom error type', () 
       })}
     />,
   );
-  const messageBox = container.querySelector(
-    '.preview-image-field__message--warning',
-  );
+  const messageBox = container.querySelector('.preview-image-field__message--warning');
   expect(messageBox).not.toBeNull();
   expect(messageBox.textContent).toBe('This is a warning message');
 });
@@ -681,9 +654,7 @@ test('PreviewImageField should render error message when status is error', () =>
       })}
     />,
   );
-  const messageBox = container.querySelector(
-    '.preview-image-field__message--error',
-  );
+  const messageBox = container.querySelector('.preview-image-field__message--error');
   expect(messageBox).not.toBeNull();
   expect(messageBox.textContent).toBe('Server responded with an error.');
 });
@@ -705,9 +676,7 @@ test('PreviewImageField should render message from upload state', () => {
       })}
     />,
   );
-  const messageBox = container.querySelector(
-    '.preview-image-field__message--info',
-  );
+  const messageBox = container.querySelector('.preview-image-field__message--info');
   expect(messageBox).not.toBeNull();
   expect(messageBox.textContent).toBe('This is an info message');
 });
@@ -909,9 +878,7 @@ test('PreviewImageField should apply correct class names when editable', async (
   );
   const dropzone = await screen.findByTestId('test-asset-dropzone-classes');
   expect(dropzone.classList.contains('asset-dropzone--button')).toBe(true);
-  expect(dropzone.classList.contains('preview-image-field__container')).toBe(
-    true,
-  );
+  expect(dropzone.classList.contains('preview-image-field__container')).toBe(true);
   expect(dropzone.classList.contains('custom-class')).toBe(true);
   expect(dropzone.classList.contains('extra-class')).toBe(true);
 });
@@ -931,12 +898,8 @@ test('PreviewImageField should apply correct class names when not editable', () 
       })}
     />,
   );
-  const containerEl = container.querySelector(
-    '.preview-image-field__container',
-  );
-  expect(containerEl.classList.contains('preview-image-field__container')).toBe(
-    true,
-  );
+  const containerEl = container.querySelector('.preview-image-field__container');
+  expect(containerEl.classList.contains('preview-image-field__container')).toBe(true);
   expect(containerEl.classList.contains('custom-class')).toBe(true);
   expect(containerEl.classList.contains('extra-class')).toBe(true);
   expect(containerEl.classList.contains('asset-dropzone--button')).toBe(false);
@@ -1059,9 +1022,7 @@ test('PreviewImageField should configure AssetDropzone with correct props', asyn
       })}
     />,
   );
-  const dropzone = container.querySelector(
-    '[data-testid="test-asset-dropzone"]',
-  );
+  const dropzone = container.querySelector('[data-testid="test-asset-dropzone"]');
   expect(dropzone).not.toBeNull();
 });
 

@@ -16,9 +16,7 @@ export function loadImage(url, options) {
 
     // Only process new urls, or urls that have been reset
     const state = getState();
-    const currentFile = state.assetAdmin.imageLoad.files.find(
-      (file) => file.url === url,
-    );
+    const currentFile = state.assetAdmin.imageLoad.files.find((file) => file.url === url);
     if (currentFile) {
       return null;
     }

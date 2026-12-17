@@ -47,9 +47,7 @@ describe('uploadFieldReducer', () => {
       });
       expect(nextState.fields.myfield.files.length).toBe(3);
       expect(nextState.fields.myfield.files[2].id).toBe(7);
-      expect(nextState.fields.anotherfield).toEqual(
-        initialState.fields.anotherfield,
-      );
+      expect(nextState.fields.anotherfield).toEqual(initialState.fields.anotherfield);
     });
   });
 
@@ -68,9 +66,7 @@ describe('uploadFieldReducer', () => {
       expect(nextState.fields.myfield.files.length).toBe(2);
       expect(nextState.fields.myfield.files[0].id).toBe(8);
       expect(nextState.fields.myfield.files[1].id).toBe(9);
-      expect(nextState.fields.anotherfield).toEqual(
-        initialState.fields.anotherfield,
-      );
+      expect(nextState.fields.anotherfield).toEqual(initialState.fields.anotherfield);
     });
   });
 

@@ -228,15 +228,8 @@ const UploadField = (_props) => {
 
   const handleFailedUpload = (file, response) => {
     const statusCodeMessage =
-      file.xhr && file.xhr.status
-        ? getStatusCodeMessage(file.xhr.status, file.xhr)
-        : '';
-    props.actions.uploadField.failUpload(
-      props.id,
-      file._queuedId,
-      response,
-      statusCodeMessage,
-    );
+      file.xhr && file.xhr.status ? getStatusCodeMessage(file.xhr.status, file.xhr) : '';
+    props.actions.uploadField.failUpload(props.id, file._queuedId, response, statusCodeMessage);
   };
 
   /**
@@ -270,9 +263,7 @@ const UploadField = (_props) => {
   const handleChange = (event, changeProps = props) => {
     if (typeof changeProps.onChange === 'function') {
       // Write back list of files to value
-      const fileIds = changeProps.files
-        .filter((file) => file.id)
-        .map((file) => file.id);
+      const fileIds = changeProps.files.filter((file) => file.id).map((file) => file.id);
       const newValue = { Files: fileIds };
       changeProps.onChange(event, { id: changeProps.id, value: newValue });
     }
@@ -370,9 +361,7 @@ const UploadField = (_props) => {
    * @return {Boolean}
    */
   const canEdit = () =>
-    !props.disabled &&
-    !props.readOnly &&
-    (props.data.canUpload || props.data.canAttach);
+    !props.disabled && !props.readOnly && (props.data.canUpload || props.data.canAttach);
 
   /**
    * Check if this field can upload files
@@ -484,10 +473,7 @@ const UploadField = (_props) => {
       >
         <div className="uploadfield__backdrop" />
         <span className="uploadfield__droptext">
-          <span
-            className="uploadfield__dropicon font-icon-picture"
-            aria-hidden="true"
-          />
+          <span className="uploadfield__dropicon font-icon-picture" aria-hidden="true" />
           {options}
         </span>
       </AssetDropzone>
@@ -585,8 +571,7 @@ function mapStateToProps(state, ownprops) {
     state.assetAdmin.uploadField.fields[id]
   ) {
     files = state.assetAdmin.uploadField.fields[id].files || [];
-    formSchemaFilesHash =
-      state.assetAdmin.uploadField.fields[id].formSchemaFilesHash || null;
+    formSchemaFilesHash = state.assetAdmin.uploadField.fields[id].formSchemaFilesHash || null;
   }
   const securityId = state.config.SecurityID;
   return { files, securityId, formSchemaFilesHash };
@@ -601,10 +586,7 @@ function mapDispatchToProps(dispatch) {
   };
 }
 
-const ConnectedUploadField = connect(
-  mapStateToProps,
-  mapDispatchToProps,
-)(UploadField);
+const ConnectedUploadField = connect(mapStateToProps, mapDispatchToProps)(UploadField);
 
 export { UploadField as Component, ConnectedUploadField };
 

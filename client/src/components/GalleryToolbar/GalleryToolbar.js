@@ -60,9 +60,7 @@ const GalleryToolbar = ({
         >
           {sorters.map((sorter) => {
             // upper case first letter of words
-            const label = sorter.label.replace(/^\w|[\s\-]+\w/g, (c) =>
-              c.toUpperCase(),
-            );
+            const label = sorter.label.replace(/^\w|[\s\-]+\w/g, (c) => c.toUpperCase());
             return (
               <option
                 key={`${sorter.field}-${sorter.direction}`}
@@ -122,16 +120,9 @@ const GalleryToolbar = ({
       <div className="fill-width">
         <div className="gallery__btn-toolbar flexbox-area-grow">
           <div className="btn-toolbar">
-            <BackButton
-              folder={folder}
-              badges={badges}
-              onOpenFolder={onOpenFolder}
-            />
+            <BackButton folder={folder} badges={badges} onOpenFolder={onOpenFolder} />
             <UploadButton canEdit={canEdit} />
-            <AddFolderButton
-              canEdit={canEdit}
-              onCreateFolder={onCreateFolder}
-            />
+            <AddFolderButton canEdit={canEdit} onCreateFolder={onCreateFolder} />
             {children}
           </div>
         </div>

@@ -42,20 +42,10 @@ function makeProps(obj = {}) {
     renderNoItemsNotice: jest.fn(),
     badges: [],
     File: ({ selectableKey, onActivate, item }) => (
-      <div
-        data-testid="test-file"
-        data-id={selectableKey}
-        onClick={onActivate}
-        key={item.key}
-      />
+      <div data-testid="test-file" data-id={selectableKey} onClick={onActivate} key={item.key} />
     ),
     Folder: ({ selectableKey, onActivate, item }) => (
-      <div
-        data-testid="test-folder"
-        data-id={selectableKey}
-        onClick={onActivate}
-        key={item.key}
-      />
+      <div data-testid="test-folder" data-id={selectableKey} onClick={onActivate} key={item.key} />
     ),
     page: 1,
     totalCount: 10,
@@ -275,13 +265,7 @@ const makeNavProps = (obj = {}) =>
     ],
     totalCount: 3,
     limit: 10,
-    File: ({
-      selectableKey,
-      draggableSizeRef,
-      tabIndex,
-      isFocused,
-      onNavigateKeyDown,
-    }) => (
+    File: ({ selectableKey, draggableSizeRef, tabIndex, isFocused, onNavigateKeyDown }) => (
       <div
         data-testid="test-file"
         data-id={selectableKey}
@@ -293,13 +277,7 @@ const makeNavProps = (obj = {}) =>
         onKeyDown={onNavigateKeyDown}
       />
     ),
-    Folder: ({
-      selectableKey,
-      droppableSizeRef,
-      tabIndex,
-      isFocused,
-      onNavigateKeyDown,
-    }) => (
+    Folder: ({ selectableKey, droppableSizeRef, tabIndex, isFocused, onNavigateKeyDown }) => (
       <div
         data-testid="test-folder"
         data-id={selectableKey}
@@ -322,13 +300,9 @@ const mockOffsetWidth = () =>
     });
 
 test('ThumbnailView renders a grid with a description of the page contents', async () => {
-  const { container } = render(
-    <ThumbnailView {...makeProps({ totalCount: 40, limit: 15 })} />,
-  );
+  const { container } = render(<ThumbnailView {...makeProps({ totalCount: 40, limit: 15 })} />);
   const grid = screen.getByRole('grid');
-  const description = container.querySelector(
-    `[id="${grid.getAttribute('aria-describedby')}"]`,
-  );
+  const description = container.querySelector(`[id="${grid.getAttribute('aria-describedby')}"]`);
   expect(description.textContent).toContain('Page 1 of 3');
   expect(description.textContent).toContain('2 folders and 0 files');
 });
@@ -353,14 +327,10 @@ test('ThumbnailView renders folders and files in separate groups', async () => {
       })}
     />,
   );
-  expect(
-    container.querySelectorAll('.gallery__folders [data-testid="test-folder"]')
-      .length,
-  ).toBe(1);
-  expect(
-    container.querySelectorAll('.gallery__files [data-testid="test-file"]')
-      .length,
-  ).toBe(1);
+  expect(container.querySelectorAll('.gallery__folders [data-testid="test-folder"]').length).toBe(
+    1,
+  );
+  expect(container.querySelectorAll('.gallery__files [data-testid="test-file"]').length).toBe(1);
 });
 
 test('ThumbnailView makes the first item tabbable when nothing has focus', async () => {
@@ -415,9 +385,7 @@ test('ThumbnailView ArrowLeft on the first item does not move focus', async () =
   render(<ThumbnailView {...makeNavProps()} />);
   const folders = screen.getAllByTestId('test-folder');
   fireEvent.keyDown(folders[0], { key: 'ArrowLeft' });
-  expect(screen.getAllByTestId('test-folder')[0].getAttribute('tabindex')).toBe(
-    '0',
-  );
+  expect(screen.getAllByTestId('test-folder')[0].getAttribute('tabindex')).toBe('0');
   spy.mockRestore();
 });
 
@@ -467,9 +435,7 @@ test('ThumbnailView End moves focus to the last item in the row', async () => {
     key: 'End',
     getModifierState: () => false,
   });
-  expect(screen.getAllByTestId('test-folder')[2].getAttribute('tabindex')).toBe(
-    '0',
-  );
+  expect(screen.getAllByTestId('test-folder')[2].getAttribute('tabindex')).toBe('0');
   spy.mockRestore();
 });
 
@@ -479,19 +445,16 @@ test('ThumbnailView ignores unhandled keys', async () => {
   const folders = screen.getAllByTestId('test-folder');
   const notPrevented = fireEvent.keyDown(folders[0], { key: 'a' });
   expect(notPrevented).toBe(true);
-  expect(screen.getAllByTestId('test-folder')[0].getAttribute('tabindex')).toBe(
-    '0',
-  );
+  expect(screen.getAllByTestId('test-folder')[0].getAttribute('tabindex')).toBe('0');
   spy.mockRestore();
 });
 
 test('ThumbnailView prevents the default action for handled keys', async () => {
   const spy = mockOffsetWidth();
   render(<ThumbnailView {...makeNavProps()} />);
-  const notPrevented = fireEvent.keyDown(
-    screen.getAllByTestId('test-folder')[0],
-    { key: 'ArrowRight' },
-  );
+  const notPrevented = fireEvent.keyDown(screen.getAllByTestId('test-folder')[0], {
+    key: 'ArrowRight',
+  });
   expect(notPrevented).toBe(false);
   spy.mockRestore();
 });
@@ -566,9 +529,7 @@ test('ThumbnailView moves focus to the grid when all items are removed', async (
 });
 
 test('ThumbnailView focuses the tabbable item when the open file form is closed', async () => {
-  const { rerender } = render(
-    <ThumbnailView {...makeNavProps({ openFileId: 16 })} />,
-  );
+  const { rerender } = render(<ThumbnailView {...makeNavProps({ openFileId: 16 })} />);
   const folders = screen.getAllByTestId('test-folder');
   expect(folders[1].getAttribute('tabindex')).toBe('0');
   rerender(<ThumbnailView {...makeNavProps({ openFileId: undefined })} />);
@@ -620,9 +581,7 @@ test('ThumbnailView passes upload handlers to items that are still uploading', a
         File,
         onCancelUpload,
         onRemoveErroredUpload,
-        files: [
-          { key: 'q1', queuedId: 'q1', type: 'image', title: 'Uploading' },
-        ],
+        files: [{ key: 'q1', queuedId: 'q1', type: 'image', title: 'Uploading' }],
       })}
     />,
   );
@@ -635,13 +594,7 @@ test('ThumbnailView passes upload handlers to items that are still uploading', a
 test('ThumbnailView focuses the first folder after keyboard navigation opens another folder from an empty one', async () => {
   const spy = mockOffsetWidth();
   // Focuses itself when isFocused changes, as GalleryItem does
-  const Folder = ({
-    selectableKey,
-    droppableSizeRef,
-    tabIndex,
-    isFocused,
-    onNavigateKeyDown,
-  }) => {
+  const Folder = ({ selectableKey, droppableSizeRef, tabIndex, isFocused, onNavigateKeyDown }) => {
     const itemRef = useRef(null);
     useEffect(() => {
       if (isFocused) {
@@ -664,9 +617,7 @@ test('ThumbnailView focuses the first folder after keyboard navigation opens ano
       />
     );
   };
-  const { rerender } = render(
-    <ThumbnailView {...makeNavProps({ Folder, folderId: 1 })} />,
-  );
+  const { rerender } = render(<ThumbnailView {...makeNavProps({ Folder, folderId: 1 })} />);
   fireEvent.keyDown(screen.getAllByTestId('test-folder')[0], {
     key: 'ArrowRight',
   });
@@ -675,21 +626,11 @@ test('ThumbnailView focuses the first folder after keyboard navigation opens ano
     { key: 34, id: 34, type: 'folder', title: 'Folder 34' },
   ];
   // Removing every item leaves no focused item
-  rerender(
-    <ThumbnailView
-      {...makeNavProps({ Folder, folderId: 1, totalCount: 0, files: [] })}
-    />,
-  );
+  rerender(<ThumbnailView {...makeNavProps({ Folder, folderId: 1, totalCount: 0, files: [] })} />);
   // The folder ID changes before the new files arrive
+  rerender(<ThumbnailView {...makeNavProps({ Folder, folderId: 2, totalCount: 0, files: [] })} />);
   rerender(
-    <ThumbnailView
-      {...makeNavProps({ Folder, folderId: 2, totalCount: 0, files: [] })}
-    />,
-  );
-  rerender(
-    <ThumbnailView
-      {...makeNavProps({ Folder, folderId: 2, totalCount: 2, files: newFiles })}
-    />,
+    <ThumbnailView {...makeNavProps({ Folder, folderId: 2, totalCount: 2, files: newFiles })} />,
   );
   const folders = screen.getAllByTestId('test-folder');
   expect(folders[0].getAttribute('data-id')).toBe('30');

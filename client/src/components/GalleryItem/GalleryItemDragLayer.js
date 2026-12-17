@@ -7,14 +7,9 @@ function GalleryItemDragLayer(props) {
   const { draggingItems, draggingItemProps } = props;
   const selectionCount = draggingItems.length;
   const shadows = [
-    selectionCount > 1 ? (
-      <div key="1" className="gallery-item__drag-shadow" />
-    ) : null,
+    selectionCount > 1 ? <div key="1" className="gallery-item__drag-shadow" /> : null,
     selectionCount > 2 ? (
-      <div
-        key="2"
-        className="gallery-item__drag-shadow gallery-item__drag-shadow--second"
-      />
+      <div key="2" className="gallery-item__drag-shadow gallery-item__drag-shadow--second" />
     ) : null,
   ];
 

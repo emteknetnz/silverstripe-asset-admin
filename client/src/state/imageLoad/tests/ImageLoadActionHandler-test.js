@@ -11,29 +11,24 @@ describe('ImageLoadActionHandler', () => {
       onStatusChange: jest.fn(),
     };
     // Create handler which immediately succeeds
-    const loadImageHandler = new ImageLoadActionHandler(
-      options,
-      (url, resolve) => {
-        resolve();
-      },
-    );
+    const loadImageHandler = new ImageLoadActionHandler(options, (url, resolve) => {
+      resolve();
+    });
 
     // Test image loading succeeds
-    return loadImageHandler
-      .loadImage('http://www.example.com/file.jpg')
-      .then(() => {
-        // First state is set to loading
-        expect(options.onStatusChange.mock.calls.length).toBe(2);
-        expect(options.onStatusChange.mock.calls[0]).toEqual([
-          'http://www.example.com/file.jpg',
-          IMAGE_STATUS.LOADING,
-        ]);
-        // Second state is set to success
-        expect(options.onStatusChange.mock.calls[1]).toEqual([
-          'http://www.example.com/file.jpg',
-          IMAGE_STATUS.SUCCESS,
-        ]);
-      });
+    return loadImageHandler.loadImage('http://www.example.com/file.jpg').then(() => {
+      // First state is set to loading
+      expect(options.onStatusChange.mock.calls.length).toBe(2);
+      expect(options.onStatusChange.mock.calls[0]).toEqual([
+        'http://www.example.com/file.jpg',
+        IMAGE_STATUS.LOADING,
+      ]);
+      // Second state is set to success
+      expect(options.onStatusChange.mock.calls[1]).toEqual([
+        'http://www.example.com/file.jpg',
+        IMAGE_STATUS.SUCCESS,
+      ]);
+    });
   });
 
   it('eternally failing images end up failed', () => {
@@ -50,43 +45,26 @@ describe('ImageLoadActionHandler', () => {
     };
 
     // Create handler which always fails
-    const loadImageHandler = new ImageLoadActionHandler(
-      options,
-      (url, resolve, reject) => {
-        reject(4);
-      },
-    );
+    const loadImageHandler = new ImageLoadActionHandler(options, (url, resolve, reject) => {
+      reject(4);
+    });
 
     // Attempts three times, after a 4 second then 8 second retry delay
-    return loadImageHandler
-      .loadImage('http://www.example.com/file2.jpg')
-      .then(() => {
-        // Check the following waits were called
-        expect(setTimeout.mock.calls.length).toBe(2);
-        expect(setTimeout.mock.calls[0][1]).toBe(4000);
-        expect(setTimeout.mock.calls[1][1]).toBe(8000);
+    return loadImageHandler.loadImage('http://www.example.com/file2.jpg').then(() => {
+      // Check the following waits were called
+      expect(setTimeout.mock.calls.length).toBe(2);
+      expect(setTimeout.mock.calls[0][1]).toBe(4000);
+      expect(setTimeout.mock.calls[1][1]).toBe(8000);
 
-        // Order is load, wait, load, wait, load, fail
-        expect(options.onStatusChange.mock.calls.length).toBe(6);
-        expect(options.onStatusChange.mock.calls[0][0]).toBe(
-          'http://www.example.com/file2.jpg',
-        );
-        expect(options.onStatusChange.mock.calls[0][1]).toBe(
-          IMAGE_STATUS.LOADING,
-        );
-        expect(options.onStatusChange.mock.calls[1][1]).toBe(
-          IMAGE_STATUS.WAITING,
-        );
-        expect(options.onStatusChange.mock.calls[4][1]).toBe(
-          IMAGE_STATUS.LOADING,
-        );
-        expect(options.onStatusChange.mock.calls[5][0]).toBe(
-          'http://www.example.com/file2.jpg',
-        );
-        expect(options.onStatusChange.mock.calls[5][1]).toBe(
-          IMAGE_STATUS.FAILED,
-        );
-      });
+      // Order is load, wait, load, wait, load, fail
+      expect(options.onStatusChange.mock.calls.length).toBe(6);
+      expect(options.onStatusChange.mock.calls[0][0]).toBe('http://www.example.com/file2.jpg');
+      expect(options.onStatusChange.mock.calls[0][1]).toBe(IMAGE_STATUS.LOADING);
+      expect(options.onStatusChange.mock.calls[1][1]).toBe(IMAGE_STATUS.WAITING);
+      expect(options.onStatusChange.mock.calls[4][1]).toBe(IMAGE_STATUS.LOADING);
+      expect(options.onStatusChange.mock.calls[5][0]).toBe('http://www.example.com/file2.jpg');
+      expect(options.onStatusChange.mock.calls[5][1]).toBe(IMAGE_STATUS.FAILED);
+    });
   });
 
   it('initially failing download can eventually succeed', () => {
@@ -115,27 +93,15 @@ describe('ImageLoadActionHandler', () => {
     const loadImageHandler = new ImageLoadActionHandler(options, handler);
 
     // Attempts three times, after a 4 second then 8 second retry delay
-    return loadImageHandler
-      .loadImage('http://www.example.com/file3.jpg')
-      .then(() => {
-        // Order is load, wait, load, wait, load, success
-        expect(options.onStatusChange.mock.calls.length).toBe(6);
-        expect(options.onStatusChange.mock.calls[0][0]).toBe(
-          'http://www.example.com/file3.jpg',
-        );
-        expect(options.onStatusChange.mock.calls[2][1]).toBe(
-          IMAGE_STATUS.LOADING,
-        );
-        expect(options.onStatusChange.mock.calls[3][1]).toBe(
-          IMAGE_STATUS.WAITING,
-        );
-        expect(options.onStatusChange.mock.calls[5][0]).toBe(
-          'http://www.example.com/file3.jpg',
-        );
-        expect(options.onStatusChange.mock.calls[5][1]).toBe(
-          IMAGE_STATUS.SUCCESS,
-        );
-      });
+    return loadImageHandler.loadImage('http://www.example.com/file3.jpg').then(() => {
+      // Order is load, wait, load, wait, load, success
+      expect(options.onStatusChange.mock.calls.length).toBe(6);
+      expect(options.onStatusChange.mock.calls[0][0]).toBe('http://www.example.com/file3.jpg');
+      expect(options.onStatusChange.mock.calls[2][1]).toBe(IMAGE_STATUS.LOADING);
+      expect(options.onStatusChange.mock.calls[3][1]).toBe(IMAGE_STATUS.WAITING);
+      expect(options.onStatusChange.mock.calls[5][0]).toBe('http://www.example.com/file3.jpg');
+      expect(options.onStatusChange.mock.calls[5][1]).toBe(IMAGE_STATUS.SUCCESS);
+    });
   });
 
   it('failed download with expiry will eventually expire', () => {
@@ -159,35 +125,23 @@ describe('ImageLoadActionHandler', () => {
     const loadImageHandler = new ImageLoadActionHandler(options, handler);
 
     // Attempts three times, after a 4 second then 8 second retry delay
-    return loadImageHandler
-      .loadImage('http://www.example.com/file4.jpg')
-      .then(() => {
-        // Check the following waits were called
-        expect(setTimeout.mock.calls.length).toBe(3);
-        expect(setTimeout.mock.calls[0][1]).toBe(4000);
-        expect(setTimeout.mock.calls[1][1]).toBe(8000);
-        // Expiry after all retries have been exhausted
-        expect(setTimeout.mock.calls[2][1]).toBe(40000);
+    return loadImageHandler.loadImage('http://www.example.com/file4.jpg').then(() => {
+      // Check the following waits were called
+      expect(setTimeout.mock.calls.length).toBe(3);
+      expect(setTimeout.mock.calls[0][1]).toBe(4000);
+      expect(setTimeout.mock.calls[1][1]).toBe(8000);
+      // Expiry after all retries have been exhausted
+      expect(setTimeout.mock.calls[2][1]).toBe(40000);
 
-        // Order is load, wait, load, wait, load, fail
-        expect(options.onStatusChange.mock.calls.length).toBe(6);
-        expect(options.onStatusChange.mock.calls[0][0]).toBe(
-          'http://www.example.com/file4.jpg',
-        );
-        expect(options.onStatusChange.mock.calls[1][1]).toBe(
-          IMAGE_STATUS.WAITING,
-        );
-        expect(options.onStatusChange.mock.calls[5][0]).toBe(
-          'http://www.example.com/file4.jpg',
-        );
-        expect(options.onStatusChange.mock.calls[5][1]).toBe(
-          IMAGE_STATUS.FAILED,
-        );
+      // Order is load, wait, load, wait, load, fail
+      expect(options.onStatusChange.mock.calls.length).toBe(6);
+      expect(options.onStatusChange.mock.calls[0][0]).toBe('http://www.example.com/file4.jpg');
+      expect(options.onStatusChange.mock.calls[1][1]).toBe(IMAGE_STATUS.WAITING);
+      expect(options.onStatusChange.mock.calls[5][0]).toBe('http://www.example.com/file4.jpg');
+      expect(options.onStatusChange.mock.calls[5][1]).toBe(IMAGE_STATUS.FAILED);
 
-        // Ensure reset invokes
-        expect(options.onReset).toBeCalledWith(
-          'http://www.example.com/file4.jpg',
-        );
-      });
+      // Ensure reset invokes
+      expect(options.onReset).toBeCalledWith('http://www.example.com/file4.jpg');
+    });
   });
 });

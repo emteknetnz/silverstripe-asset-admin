@@ -233,10 +233,7 @@ const GalleryItem = (_props) => {
     } else if (missing()) {
       errMessage = i18n._t('AssetAdmin.FILE_MISSING', 'File cannot be found');
     } else if (loadState === IMAGE_STATUS.FAILED) {
-      errMessage = i18n._t(
-        'AssetAdmin.FILE_LOAD_ERROR',
-        'Thumbnail not available',
-      );
+      errMessage = i18n._t('AssetAdmin.FILE_LOAD_ERROR', 'Thumbnail not available');
     }
 
     if (errMessage !== null) {
@@ -264,10 +261,7 @@ const GalleryItem = (_props) => {
 
     // Note: dimensions will be null if the back-end image is lost
     return (
-      height &&
-      width &&
-      height < CONSTANTS.THUMBNAIL_HEIGHT &&
-      width < CONSTANTS.THUMBNAIL_WIDTH
+      height && width && height < CONSTANTS.THUMBNAIL_HEIGHT && width < CONSTANTS.THUMBNAIL_WIDTH
     );
   };
 
@@ -576,28 +570,19 @@ const GalleryItem = (_props) => {
     ? i18n._t('AssetAdmin.SELECTABLE', 'selectable')
     : i18n._t('AssetAdmin.NOT_SELECTABLE', 'not selectable');
   selectableText += ',';
-  let editableText = item.canEdit
-    ? null
-    : `${i18n._t('AssetAdmin.NOT_EDITABLE', 'not editable')},`;
+  let editableText = item.canEdit ? null : `${i18n._t('AssetAdmin.NOT_EDITABLE', 'not editable')},`;
   let uploadText = null;
   if (uploading()) {
     selectableText = null;
     editableText = null;
     uploadText = hasError()
-      ? i18n._t(
-          'AssetAdmin.UPLOAD_FAILED_INSTRUCTION',
-          'upload failed, press enter to remove',
-        )
-      : i18n._t(
-          'AssetAdmin.UPLOADING_INSTRUCTION',
-          'uploading, press enter to cancel',
-        );
+      ? i18n._t('AssetAdmin.UPLOAD_FAILED_INSTRUCTION', 'upload failed, press enter to remove')
+      : i18n._t('AssetAdmin.UPLOADING_INSTRUCTION', 'uploading, press enter to cancel');
     uploadText += ',';
   }
-  const titleLabel = i18n.inject(
-    i18n._t('AssetAdmin.FILE_TITLE', 'Title: {title}'),
-    { title: item.title },
-  );
+  const titleLabel = i18n.inject(i18n._t('AssetAdmin.FILE_TITLE', 'Title: {title}'), {
+    title: item.title,
+  });
 
   return (
     <div
@@ -615,27 +600,16 @@ const GalleryItem = (_props) => {
       aria-colindex={colIndex}
     >
       {!!badge && (
-        <Badge
-          className="gallery-item__badge"
-          status={badge.status}
-          message={badge.message}
-        />
+        <Badge className="gallery-item__badge" status={badge.status} message={badge.message} />
       )}
-      <div
-        ref={thumbnailRef}
-        className={getThumbnailClassNames()}
-        style={getThumbnailStyles()}
-      >
+      <div ref={thumbnailRef} className={getThumbnailClassNames()} style={getThumbnailStyles()}>
         {overlay}
         {getStatusFlags()}
         {getStatusIcons()}
       </div>
       <span className="visually-hidden">
         {item.category &&
-          i18n._t(
-            `AssetAdmin.CATEGORY_${item.category.toUpperCase()}`,
-            item.category,
-          )}
+          i18n._t(`AssetAdmin.CATEGORY_${item.category.toUpperCase()}`, item.category)}
         ,&nbsp;
         {selectableText}&nbsp;
         {editableText}&nbsp;
@@ -651,10 +625,7 @@ const GalleryItem = (_props) => {
         aria-label={titleLabel}
       >
         <label {...inputLabelProps} htmlFor={htmlID}>
-          <span
-            className={`gallery-item__checkbox-icon ${actionIcon}`}
-            aria-hidden="true"
-          />
+          <span className={`gallery-item__checkbox-icon ${actionIcon}`} aria-hidden="true" />
           <input {...inputProps} />
         </label>
         {item.title}
@@ -698,9 +669,7 @@ GalleryItem.propTypes = {
 
 function mapStateToProps(state, ownprops) {
   const sectionConfigKey = 'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin';
-  const { bustCache } = state.config.sections.find(
-    (section) => section.name === sectionConfigKey,
-  );
+  const { bustCache } = state.config.sections.find((section) => section.name === sectionConfigKey);
 
   // None implies disabled preloading
   let loadState = IMAGE_STATUS.DISABLED;
@@ -709,9 +678,7 @@ function mapStateToProps(state, ownprops) {
   if (shouldLoadImage(ownprops)) {
     // Find state of this file
     const imageLoad = state.assetAdmin.imageLoad;
-    const file = imageLoad.files.find(
-      (next) => ownprops.item.thumbnail === next.url,
-    );
+    const file = imageLoad.files.find((next) => ownprops.item.thumbnail === next.url);
 
     // Use file state, or mark none prior to loadFile being called
     loadState = (file && file.status) || IMAGE_STATUS.NONE;
@@ -728,10 +695,7 @@ function mapDispatchToProps(dispatch) {
   };
 }
 
-const ConnectedGalleryItem = connect(
-  mapStateToProps,
-  mapDispatchToProps,
-)(GalleryItem);
+const ConnectedGalleryItem = connect(mapStateToProps, mapDispatchToProps)(GalleryItem);
 
 const File = draggable(ConnectedGalleryItem, false);
 const Folder = droppable(File);

@@ -59,8 +59,7 @@ function uploadFieldReducer(state = initialState, action) {
           (file) =>
             !(
               // Identify file either by queuedId or via record ID
-              (action.payload.file.queuedId &&
-                file.queuedId === action.payload.file.queuedId) ||
+              (action.payload.file.queuedId && file.queuedId === action.payload.file.queuedId) ||
               (action.payload.file.id && file.id === action.payload.file.id)
             ),
         ),

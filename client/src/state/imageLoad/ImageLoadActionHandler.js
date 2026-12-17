@@ -119,10 +119,7 @@ class ImageLoadActionHandler {
     // Allow failure to expire if configured
     if (this.options.expiry) {
       return new Promise((resolve) => {
-        this.handleTimeout(
-          () => this.handleReset(url, resolve),
-          this.options.expiry * 1000,
-        );
+        this.handleTimeout(() => this.handleReset(url, resolve), this.options.expiry * 1000);
       });
     }
 
@@ -160,10 +157,7 @@ class ImageLoadActionHandler {
    */
   handleRetry(url, retryAfter) {
     const promise = new Promise((resolve) => {
-      this.handleTimeout(
-        () => resolve(this.loadImageLoop(url, retryAfter * 2)),
-        retryAfter * 1000,
-      );
+      this.handleTimeout(() => resolve(this.loadImageLoop(url, retryAfter * 2)), retryAfter * 1000);
     });
     this.options.onRetry(url, retryAfter, promise);
     return promise;

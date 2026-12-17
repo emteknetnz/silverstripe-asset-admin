@@ -17,13 +17,7 @@ const { CREATE_FOLDER, EDIT_FILE } = CONSTANTS.ACTIONS;
  * @param { string } type Type of action to perform
  * @returns {{targetId: number, schemaUrl: string}}
  */
-export default function getFormSchema({
-  config: { form },
-  viewAction,
-  folderId,
-  fileId,
-  type,
-}) {
+export default function getFormSchema({ config: { form }, viewAction, folderId, fileId, type }) {
   let schemaUrl = null;
   let targetId = null;
 

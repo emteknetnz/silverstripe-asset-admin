@@ -46,11 +46,7 @@ const UploadFieldItem = (props) => {
    */
   const getItemClassNames = () => {
     const category = props.item.category || 'none';
-    const itemClassNames = [
-      'fill-width',
-      'uploadfield-item',
-      `uploadfield-item--${category}`,
-    ];
+    const itemClassNames = ['fill-width', 'uploadfield-item', `uploadfield-item--${category}`];
 
     if (missing()) {
       itemClassNames.push('uploadfield-item--missing');
@@ -181,16 +177,10 @@ const UploadFieldItem = (props) => {
 
   const renderStatus = () => {
     if (props.item.draft) {
-      return (
-        <span className="uploadfield-item__status">
-          {i18n._t('File.DRAFT', 'Draft')}
-        </span>
-      );
+      return <span className="uploadfield-item__status">{i18n._t('File.DRAFT', 'Draft')}</span>;
     } else if (props.item.modified) {
       return (
-        <span className="uploadfield-item__status">
-          {i18n._t('File.MODIFIED', 'Modified')}
-        </span>
+        <span className="uploadfield-item__status">{i18n._t('File.MODIFIED', 'Modified')}</span>
       );
     }
     return null;
@@ -236,16 +226,9 @@ const UploadFieldItem = (props) => {
 
     if (!hasError() && props.item.queuedId) {
       if (complete()) {
-        const successText = i18n._t(
-          'AssetAdmin.DROPZONE_SUCCESS_UPLOAD',
-          'File uploaded',
-        );
+        const successText = i18n._t('AssetAdmin.DROPZONE_SUCCESS_UPLOAD', 'File uploaded');
         return (
-          <div
-            className="uploadfield-item__complete"
-            aria-label={successText}
-            title={successText}
-          >
+          <div className="uploadfield-item__complete" aria-label={successText} title={successText}>
             <span
               className="uploadfield-item__complete-icon font-icon-check-mark-circle"
               aria-hidden="true"
@@ -362,9 +345,7 @@ const UploadFieldItem = (props) => {
     return (
       <div className="uploadfield-item__details fill-height flexbox-area-grow">
         <div className="fill-width">
-          <span className="uploadfield-item__title flexbox-area-grow">
-            {item.title}
-          </span>
+          <span className="uploadfield-item__title flexbox-area-grow">{item.title}</span>
         </div>
         <div className="fill-width uploadfield-item__meta">
           <span className="uploadfield-item__specs">
