@@ -6,7 +6,7 @@ namespace SilverStripe\AssetAdmin\Api;
 
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\ApiException;
-use SilverStripe\Admin\Api\RecordWriter;
+use SilverStripe\Admin\Api\Records\RecordWriter;
 use SilverStripe\Admin\Api\UploadHandler;
 use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\AssetAdmin\Controller\AssetAdmin;

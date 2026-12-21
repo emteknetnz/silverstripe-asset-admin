@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace SilverStripe\AssetAdmin\Api;
 
 use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Api\SubResourceListHandler;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Admin\Forms\UsedOnTable;
 use SilverStripe\Assets\File;
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Control\RequestHandler;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\RelatedData\RelatedDataService;
@@ -30,7 +30,7 @@ class UsageHandler implements SubResourceListHandler
     /**
      * @return array{items: array<int, array{ID: int, className: string, title: string, type: string, links: array<string, string>|stdClass}>, total: int}
      */
-    public function listSubResource(HTTPRequest $request, ApiContext $context, RequestHandler $controller): array
+    public function listSubResource(HTTPRequest $request, ApiContext $context, ApiController $controller): array
     {
         $member = $context->getMember();
         // The exclusion hooks of the old tab are extensions of UsedOnTable, and extend() is the only way to call them
@@ -42,6 +42,7 @@ class UsageHandler implements SubResourceListHandler
         $items = [];
         foreach ($service->findAll($context->getRecord(), $excludedClasses) as $related) {
             $hooks->extend('updateUsageDataObject', $related);
+            // Jig sabotage switch, removed before the pull requests (see Sabotage)
             if (!$related || (!Sabotage::isOn('usage-leaks-hidden') && !$related->canView($member))) {
                 continue;
             }
