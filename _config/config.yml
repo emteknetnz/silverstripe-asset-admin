@@ -4,13 +4,6 @@ Name: assetadmin
 SilverStripe\Assets\File:
   extensions:
     - SilverStripe\AssetAdmin\Controller\AssetAdminFile
-SilverStripe\Admin\LeftAndMain:
-  extra_requirements_i18n:
-    - 'silverstripe/asset-admin:client/lang'
-  extra_requirements_javascript:
-    - 'silverstripe/asset-admin:client/dist/js/bundle.js'
-  extra_requirements_css:
-    - 'silverstripe/asset-admin:client/dist/styles/bundle.css'
 SilverStripe\Admin\Forms\UsedOnTable:
   extensions:
   - SilverStripe\AssetAdmin\Extensions\UsedOnTableExtension
@@ -24,21 +17,9 @@ SilverStripe\Core\Injector\Injector:
     class: SilverStripe\AssetAdmin\Model\ThumbnailGenerator
     properties:
       Generates: true
-  # This ThumbnailGenerator is used for asset admin.
-  # It doesn't generate thumbnails (other than on upload) because we expect lots of images
-  # on any given page load.
-  # Setting `Generates: false` to prevent trying to generate new thumbnails when loading asset admin
-  # if the thumbnail generation criteria change, because that would massively slow down the CMS.
-  SilverStripe\AssetAdmin\Model\ThumbnailGenerator.assetadminopen:
-    class: SilverStripe\AssetAdmin\Model\ThumbnailGenerator
-    properties:
-      Generates: false
   SilverStripe\AssetAdmin\Controller\AssetAdmin:
     properties:
       ThumbnailGenerator: '%$SilverStripe\AssetAdmin\Model\ThumbnailGenerator.assetadmin'
-  SilverStripe\AssetAdmin\Controller\AssetAdminOpen:
-    properties:
-      ThumbnailGenerator: '%$SilverStripe\AssetAdmin\Model\ThumbnailGenerator.assetadminopen'
 ---
 Name: assetadminfield
 After:
@@ -47,21 +28,3 @@ After:
 SilverStripe\Core\Injector\Injector:
   SilverStripe\Forms\FileHandleField:
     class: SilverStripe\AssetAdmin\Forms\UploadField
----
-Name: assetadminmodals
----
-SilverStripe\Admin\ModalController:
-  extensions:
-    - SilverStripe\AssetAdmin\Extensions\RemoteFileModalExtension
----
-Name: assetadminimageeditor
----
-SilverStripe\Core\Injector\Injector:
-  # Short-lived cache backing the duplicate in-flight submit guard for image editing.
-  # A shared (non in-memory) store is required so the lock is visible across requests.
-  Psr\SimpleCache\CacheInterface.assetAdminImageEditor:
-    factory: SilverStripe\Core\Cache\CacheFactory
-    constructor:
-      namespace: 'assetAdminImageEditor'
-      defaultLifetime: 60
-      useInMemoryCache: false

@@ -5,7 +5,7 @@ namespace SilverStripe\AssetAdmin\Tests\Forms;
 use GdImage;
 use ReflectionMethod;
 use SilverStripe\AssetAdmin\Forms\FileFormFactory;
-use SilverStripe\AssetAdmin\Tests\Controller\AssetAdminImageEditTest\PermissionExtension;
+use SilverStripe\AssetAdmin\Tests\Forms\FileFormFactoryTest\PermissionExtension;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Assets\Image;
@@ -41,9 +41,7 @@ class FileFormFactoryTest extends SapphireTest
     public function testReturnsEditImageActionForEditableCreatableRasterImage(): void
     {
         $image = $this->createImage('editable.png');
-
         $action = $this->getEditImageAction($image);
-
         $this->assertInstanceOf(FormAction::class, $action);
         $this->assertSame('editimage', $action->actionName());
     }
@@ -62,7 +60,6 @@ class FileFormFactoryTest extends SapphireTest
     public function testReturnsNull(string $scenario): void
     {
         $record = $this->makeRecord($scenario);
-
         $this->assertNull($this->getEditImageAction($record));
     }
 

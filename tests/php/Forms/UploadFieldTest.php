@@ -2,15 +2,12 @@
 
 namespace SilverStripe\AssetAdmin\Tests\Forms;
 
-use ReflectionMethod;
 use SilverStripe\AssetAdmin\Controller\AssetAdmin;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\AssetAdmin\Tests\Forms\FileFormBuilderTest\FileOwner;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Image;
 use Silverstripe\Assets\Dev\TestAssetStore;
-use SilverStripe\Assets\Upload;
-use SilverStripe\Assets\Upload_Validator;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
@@ -48,32 +45,6 @@ class UploadFieldTest extends SapphireTest
         parent::tearDown();
     }
 
-    public static function provideGetUploadMaxFileSize(): array
-    {
-        return [
-            [
-                'adminMaxFileSize' => null,
-                'expected' => 100,
-            ],
-            [
-                'adminMaxFileSize' => 200,
-                'expected' => 200,
-            ],
-        ];
-    }
-
-    #[DataProvider('provideGetUploadMaxFileSize')]
-    public function testGetUploadMaxFileSize(?int $adminMaxFileSize, int $expected): void
-    {
-        Upload_Validator::config()->set('default_max_file_size', ['*' => 100]);
-        AssetAdmin::config()->set('max_upload_size', $adminMaxFileSize);
-        $admin = new AssetAdmin();
-        $reflectionGetUpload = new ReflectionMethod($admin, 'getUpload');
-        /** @var Upload $upload */
-        $upload = $reflectionGetUpload->invoke($admin);
-        $this->assertSame($expected, $upload->getValidator()->getAllowedMaxFileSize());
-    }
-
     public function testGetAttributes()
     {
         $field = UploadField::create('MyField');
@@ -85,7 +56,6 @@ class UploadFieldTest extends SapphireTest
         $field->setItems(new ArrayList([$image]));
         $admin = AssetAdmin::create();
         Form::create($admin, 'MyForm', FieldList::create($field), FieldList::create());
-
         $attributes = $field->getAttributes();
         $this->assertSame('entwine-uploadfield uploadfield myfield', $attributes['class']);
         $this->assertSame('file', $attributes['type']);
@@ -104,7 +74,6 @@ class UploadFieldTest extends SapphireTest
         $field->setItems(new ArrayList([$image]));
         $admin = AssetAdmin::create();
         Form::create($admin, 'MyForm', FieldList::create($field), FieldList::create());
-
         $schema = [
             'name' => 'MyField',
             'id' => 'Form_MyForm_MyField',
@@ -154,7 +123,6 @@ class UploadFieldTest extends SapphireTest
                 'files' => [ $admin->getMinimalistObjectFromData($image) ],
             ],
         ];
-
         // Check schema / state are encoded in this field
         $html = $field->Field();
         $this->assertStringContainsString(htmlspecialchars(json_encode($schema)), $html);

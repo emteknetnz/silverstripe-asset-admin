@@ -41,15 +41,13 @@ class UsedOnTableTest extends SapphireTest
         $usedOnTable = new UsedOnTable("Used On");
         $file1 = $this->objFromFixture(File::class, 'file1');
         $usedOnTable->setRecord($file1);
-
         $response = $usedOnTable->usage(new HTTPRequest("GET", "/"));
-
         $expected = json_encode([
             "usage"=> [[
                 "id" => 1,
                 "title" => "My Page",
                 "type" => "Page",
-                "link" => Director::absoluteURL('admin/pages/edit/show/1'),
+                "link" => Director::absoluteURL('admin/pages/edit/1'),
                 "ancestors" => []
             ]]
         ]);

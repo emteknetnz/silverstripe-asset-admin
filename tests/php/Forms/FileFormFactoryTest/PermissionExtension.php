@@ -1,12 +1,12 @@
 <?php
 
-namespace SilverStripe\AssetAdmin\Tests\Controller\AssetAdminImageEditTest;
+namespace SilverStripe\AssetAdmin\Tests\Forms\FileFormFactoryTest;
 
 use SilverStripe\Core\Extension;
 use SilverStripe\Dev\TestOnly;
 
 /**
- * Denies edit/create permissions for specifically named fixtures so the endpoint's permission
+ * Denies edit/create permissions for specifically named fixtures so the form factory's permission
  * rejection paths can be exercised.
  */
 class PermissionExtension extends Extension implements TestOnly
