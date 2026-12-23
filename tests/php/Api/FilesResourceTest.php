@@ -69,7 +69,7 @@ class FilesResourceTest extends FilesApiTestCase
         $this->actAs('editor');
         $item = $this->menuItem('SilverStripe-AssetAdmin-Controller-AssetAdmin');
         $this->assertSame('placeholder', $item['type']);
-        $this->assertSame([['name' => 'files', 'title' => 'File']], $item['resources'] ?? null);
+        $this->assertSame([['name' => 'files', 'title' => 'File', 'module' => 'assets']], $item['resources'] ?? null);
     }
 
     public function testApiRootListsTheFilesResourceUnderTheAssetsModule(): void
