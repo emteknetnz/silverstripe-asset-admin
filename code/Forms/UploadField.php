@@ -7,13 +7,17 @@ use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Forms\FileHandleField;
 use SilverStripe\Forms\FileUploadReceiver;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\Validation\Validator;
+use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Model\List\SS_List;
+use SilverStripe\Security\Permission;
+use SilverStripe\Security\Security;
 
 /**
  * Represents a file upload field with ReactJS based frontend.
@@ -222,6 +226,28 @@ class UploadField extends FormField implements FileHandleField
             $fileData[] = $assetAdmin->getMinimalistObjectFromData($file);
         }
         return $fileData;
+    }
+
+    /**
+     * The files the API offers for this field and checks a saved ID against: the files of the allowed extensions
+     * that the current user may view.
+     *
+     * @return DataList<File>
+     */
+    public function getOptionSource(): DataList
+    {
+        $list = File::get()->exclude('ClassName', ClassInfo::subclassesFor(Folder::class));
+        $extensions = $this->getAllowedExtensions();
+        if ($extensions) {
+            $list = $list->filterAny('Name:EndsWith', array_map(fn (string $extension) => '.' . $extension, $extensions));
+        }
+        $member = Security::getCurrentUser();
+        if (Permission::checkMember($member, 'ADMIN')) {
+            return $list;
+        }
+        // One batch check for every candidate, as File::canView() would make for each
+        $viewable = File::singleton()->getPermissionChecker()->canViewMultiple($list->column('ID'), $member);
+        return $list->filter('ID', array_keys(array_filter($viewable)) ?: [0]);
     }
 
     /**

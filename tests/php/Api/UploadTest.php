@@ -3,6 +3,7 @@
 namespace SilverStripe\AssetAdmin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\AssetAdmin\Controller\AssetAdmin;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Assets\Image;
@@ -82,6 +83,37 @@ class UploadTest extends FilesApiTestCase
         $this->assertSame((int) $uploads->ID, (int) $stored->ParentID);
         $this->assertSame($bytes, $stored->getString());
         $this->assertNull(Versioned::get_by_stage(File::class, Versioned::LIVE)->byID($body['ID']));
+    }
+
+    public static function provideUploadAnswerCarriesTheThumbnail(): array
+    {
+        return [
+            'image' => [
+                'name' => 'photo.png',
+                'fixture' => 'testimage.png',
+            ],
+            'text' => [
+                'name' => 'notes.txt',
+                'fixture' => null,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideUploadAnswerCarriesTheThumbnail')]
+    public function testUploadAnswerCarriesTheThumbnail(string $name, ?string $fixture): void
+    {
+        $bytes = $fixture === null ? 'Some notes' : file_get_contents(dirname(__DIR__) . '/Forms/fixtures/' . $fixture);
+        $this->actAs('administrator');
+        $response = $this->upload(UploadTest::ROOT, $bytes, $this->disposition($name));
+        $this->assertStatus(201, $response);
+        $body = $this->decode($response);
+        $stored = $this->storedDraft($body['ID']);
+        $config = AssetAdmin::config();
+        $expected = $fixture === null
+            ? $stored->getIcon()
+            : $stored->ThumbnailURL($config->get('thumbnail_width'), $config->get('thumbnail_height'));
+        $this->assertSame($expected, $body['meta']['thumbnail']);
+        $this->assertSame($fixture === null, $body['meta']['thumbnail'] === $stored->getIcon());
     }
 
     public function testUploadBelowAFolderLandsInThatFolder(): void

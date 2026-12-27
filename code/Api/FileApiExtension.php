@@ -11,7 +11,7 @@ use SilverStripe\Core\Extension;
 use SilverStripe\Security\Member;
 
 /**
- * What the files resource adds to a row of its list: the thumbnail URL.
+ * What the files resource adds to a file record and to a row of its list: the thumbnail URL.
  *
  * @extends Extension<File>
  */
@@ -34,7 +34,7 @@ class FileApiExtension extends Extension
      *
      * @param array<string, mixed> $meta
      */
-    protected function updateApiListMeta(array &$meta, Member $member): void
+    protected function updateApiMeta(array &$meta, Member $member): void
     {
         $config = AssetAdmin::config();
         $meta['thumbnail'] = (string) $this->getOwner()->ThumbnailURL($config->get('thumbnail_width'), $config->get('thumbnail_height'));

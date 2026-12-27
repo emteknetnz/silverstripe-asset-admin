@@ -6,12 +6,14 @@ use SilverStripe\AssetAdmin\Controller\AssetAdmin;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\AssetAdmin\Tests\Forms\FileFormBuilderTest\FileOwner;
 use SilverStripe\Assets\File;
+use SilverStripe\Assets\Folder;
 use SilverStripe\Assets\Image;
 use Silverstripe\Assets\Dev\TestAssetStore;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Model\List\ArrayList;
+use SilverStripe\ORM\DataList;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class UploadFieldTest extends SapphireTest
@@ -226,5 +228,72 @@ class UploadFieldTest extends SapphireTest
         $expectedIsValid = count($expectedMessages) === 0;
         $this->assertSame($expectedIsValid, $result->isValid());
         $this->assertSame($expectedMessages, $messages);
+    }
+
+    private function makeImage(Folder $folder, string $name): Image
+    {
+        $image = Image::create(['ParentID' => $folder->ID]);
+        $image->setFromLocalFile(__DIR__ . '/fixtures/testimage.png', $folder->Name . '/' . $name);
+        $image->write();
+        return $image;
+    }
+
+    public static function provideOptionSourceFollowsTheAllowedExtensions(): array
+    {
+        return [
+            'png only' => [
+                'extensions' => ['png'],
+                'hasImage' => true,
+                'hasText' => false,
+            ],
+            'txt only' => [
+                'extensions' => ['txt'],
+                'hasImage' => false,
+                'hasText' => true,
+            ],
+            'both' => [
+                'extensions' => ['png', 'txt'],
+                'hasImage' => true,
+                'hasText' => true,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideOptionSourceFollowsTheAllowedExtensions')]
+    public function testOptionSourceFollowsTheAllowedExtensions(array $extensions, bool $hasImage, bool $hasText): void
+    {
+        $this->logInWithPermission('ADMIN');
+        $folder = Folder::find_or_make('Option source');
+        $image = $this->makeImage($folder, 'photo.png');
+        $text = File::create(['ParentID' => $folder->ID]);
+        $text->setFromString('Some notes', 'Option source/notes.txt');
+        $text->write();
+        $field = UploadField::create('Test');
+        $field->setAllowedExtensions($extensions);
+        $source = $field->getOptionSource();
+        $this->assertInstanceOf(DataList::class, $source);
+        $ids = array_map('intval', $source->column('ID'));
+        $this->assertSame($hasImage, in_array((int) $image->ID, $ids, true));
+        $this->assertSame($hasText, in_array((int) $text->ID, $ids, true));
+        $this->assertNotContains((int) $folder->ID, $ids);
+    }
+
+    public function testOptionSourceLeavesOutAFileTheCurrentUserCannotView(): void
+    {
+        $this->logInWithPermission('ADMIN');
+        $viewable = Folder::find_or_make('Viewable');
+        $hidden = Folder::find_or_make('Hidden');
+        $hidden->CanViewType = 'OnlyTheseUsers';
+        $hidden->write();
+        $open = $this->makeImage($viewable, 'open.png');
+        $secret = $this->makeImage($hidden, 'secret.png');
+        $field = UploadField::create('Test')->setAllowedExtensions(['png']);
+        $this->logInWithPermission('CMS_ACCESS_AssetAdmin');
+        $ids = array_map('intval', $field->getOptionSource()->column('ID'));
+        $this->assertContains((int) $open->ID, $ids);
+        $this->assertNotContains((int) $secret->ID, $ids);
+        $this->logInWithPermission('ADMIN');
+        $ids = array_map('intval', $field->getOptionSource()->column('ID'));
+        $this->assertContains((int) $secret->ID, $ids);
     }
 }

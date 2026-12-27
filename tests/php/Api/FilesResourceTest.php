@@ -135,14 +135,14 @@ class FilesResourceTest extends FilesApiTestCase
         }
     }
 
-    public function testRecordRepresentationHasNoThumbnail(): void
+    public function testRecordRepresentationCarriesTheThumbnail(): void
     {
         $image = $this->createImage($this->createFolder('Single'), 'large.png');
         $this->actAs('administrator');
         foreach (['', FilesResourceTest::EDITOR] as $query) {
             $record = $this->readRecord($this->fileUrl($image, $query));
             $this->assertSame(Image::class, $record['meta']['className']);
-            $this->assertArrayNotHasKey('thumbnail', $record['meta']);
+            $this->assertSame($image->ThumbnailURL(352, 264), $record['meta']['thumbnail']);
         }
     }
 
