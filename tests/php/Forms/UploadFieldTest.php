@@ -5,15 +5,19 @@ namespace SilverStripe\AssetAdmin\Tests\Forms;
 use SilverStripe\AssetAdmin\Controller\AssetAdmin;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\AssetAdmin\Tests\Forms\FileFormBuilderTest\FileOwner;
+use SilverStripe\AssetAdmin\Tests\Forms\UploadFieldTest\RecordingPermissionChecker;
 use SilverStripe\Assets\File;
+use SilverStripe\Assets\FileDefaultPermissions;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Assets\Image;
 use Silverstripe\Assets\Dev\TestAssetStore;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataList;
+use SilverStripe\Security\PermissionChecker;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class UploadFieldTest extends SapphireTest
@@ -99,13 +103,6 @@ class UploadFieldTest extends SapphireTest
             ],
             'autoFocus' => false,
             'data' => [
-                'endpoints' => [
-                    'createFile' =>  [
-                        'url' => 'admin/assets/MyForm/field/MyField/upload',
-                        'method' => 'post',
-                        'payloadFormat' => 'urlencoded',
-                    ],
-                ],
                 'maxFilesize' => $field->getAllowedMaxFileSize() / 1024 / 1024,
                 'maxFiles' => null,
                 'maxParallelUploads' => 2,
@@ -295,5 +292,112 @@ class UploadFieldTest extends SapphireTest
         $this->logInWithPermission('ADMIN');
         $ids = array_map('intval', $field->getOptionSource()->column('ID'));
         $this->assertContains((int) $secret->ID, $ids);
+    }
+
+    private function makeHiddenImage(string $name): Image
+    {
+        $hidden = Folder::find_or_make('Hidden');
+        $hidden->CanViewType = 'OnlyTheseUsers';
+        $hidden->write();
+        return $this->makeImage($hidden, $name);
+    }
+
+    private function registerRecordingChecker(): RecordingPermissionChecker
+    {
+        $checker = new RecordingPermissionChecker(File::class);
+        $checker->setDefaultPermissions(Injector::inst()->get(FileDefaultPermissions::class));
+        Injector::inst()->registerService($checker, PermissionChecker::class . '.file');
+        return $checker;
+    }
+
+    private function checkedIDs(RecordingPermissionChecker $checker): array
+    {
+        return array_map('intval', array_merge([], ...array_map('array_values', $checker->viewBatches)));
+    }
+
+    public function testOptionSourceWithIDsChecksOnlyThoseIDs(): void
+    {
+        $this->logInWithPermission('ADMIN');
+        $viewable = Folder::find_or_make('Viewable');
+        $open = $this->makeImage($viewable, 'open.png');
+        $this->makeImage($viewable, 'other.png');
+        $secret = $this->makeHiddenImage('secret.png');
+        $field = UploadField::create('Test')->setAllowedExtensions(['png']);
+        $checker = $this->registerRecordingChecker();
+        $this->logInWithPermission('CMS_ACCESS_AssetAdmin');
+        $ids = array_map('intval', $field->getOptionSource([$open->ID, $secret->ID])->column('ID'));
+        $this->assertSame([(int) $open->ID], $ids);
+        $checked = $this->checkedIDs($checker);
+        sort($checked);
+        $expected = [(int) $open->ID, (int) $secret->ID];
+        sort($expected);
+        $this->assertSame($expected, $checked);
+    }
+
+    public static function provideOptionSourceWithIDsHoldsOnlyAllowedFilesAmongThem(): array
+    {
+        return [
+            'administrator, one allowed file' => [
+                'permission' => 'ADMIN',
+                'sends' => ['open'],
+                'expected' => ['open'],
+            ],
+            'administrator, wrong extension and no such file' => [
+                'permission' => 'ADMIN',
+                'sends' => ['open', 'notes', 'missing'],
+                'expected' => ['open'],
+            ],
+            'administrator, empty list' => [
+                'permission' => 'ADMIN',
+                'sends' => [],
+                'expected' => [],
+            ],
+            'editor, empty list' => [
+                'permission' => 'CMS_ACCESS_AssetAdmin',
+                'sends' => [],
+                'expected' => [],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideOptionSourceWithIDsHoldsOnlyAllowedFilesAmongThem')]
+    public function testOptionSourceWithIDsHoldsOnlyAllowedFilesAmongThem(
+        string $permission,
+        array $sends,
+        array $expected
+    ): void {
+        $this->logInWithPermission('ADMIN');
+        $folder = Folder::find_or_make('Option source');
+        $open = $this->makeImage($folder, 'open.png');
+        $this->makeImage($folder, 'other.png');
+        $notes = File::create(['ParentID' => $folder->ID]);
+        $notes->setFromString('Some notes', 'Option source/notes.txt');
+        $notes->write();
+        $files = ['open' => (int) $open->ID, 'notes' => (int) $notes->ID, 'missing' => 999999];
+        $field = UploadField::create('Test')->setAllowedExtensions(['png']);
+        $this->logInWithPermission($permission);
+        $sent = array_map(fn (string $key) => $files[$key], $sends);
+        $ids = array_map('intval', $field->getOptionSource($sent)->column('ID'));
+        $this->assertSame(array_map(fn (string $key) => $files[$key], $expected), $ids);
+    }
+
+    public function testOptionSourceWithoutIDsChecksEveryAllowedFile(): void
+    {
+        $this->logInWithPermission('ADMIN');
+        $viewable = Folder::find_or_make('Viewable');
+        $open = $this->makeImage($viewable, 'open.png');
+        $other = $this->makeImage($viewable, 'other.png');
+        $secret = $this->makeHiddenImage('secret.png');
+        $field = UploadField::create('Test')->setAllowedExtensions(['png']);
+        $checker = $this->registerRecordingChecker();
+        $this->logInWithPermission('CMS_ACCESS_AssetAdmin');
+        $ids = array_map('intval', $field->getOptionSource()->column('ID'));
+        $this->assertContains((int) $open->ID, $ids);
+        $this->assertContains((int) $other->ID, $ids);
+        $this->assertNotContains((int) $secret->ID, $ids);
+        $checked = $this->checkedIDs($checker);
+        $this->assertContains((int) $open->ID, $checked);
+        $this->assertContains((int) $other->ID, $checked);
+        $this->assertContains((int) $secret->ID, $checked);
     }
 }

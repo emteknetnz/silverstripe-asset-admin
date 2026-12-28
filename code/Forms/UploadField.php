@@ -5,8 +5,6 @@ namespace SilverStripe\AssetAdmin\Forms;
 use SilverStripe\AssetAdmin\Controller\AssetAdmin;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
-use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Forms\FileHandleField;
@@ -34,14 +32,6 @@ use SilverStripe\Security\Security;
 class UploadField extends FormField implements FileHandleField
 {
     use FileUploadReceiver;
-
-    /**
-     * @config
-     * @var array
-     */
-    private static $allowed_actions = [
-        'upload'
-    ];
 
     /**
      * @config
@@ -117,13 +107,6 @@ class UploadField extends FormField implements FileHandleField
     public function getSchemaDataDefaults()
     {
         $defaults = parent::getSchemaDataDefaults();
-        $uploadLink = $this->Link('upload');
-        $defaults['data']['endpoints']['createFile'] = [
-            'url' => $uploadLink,
-            'method' => 'post',
-            'payloadFormat' => 'urlencoded',
-        ];
-
         // use array_values to ensure 0-based so does not get converted to a JS object
         $defaults['data']['maxFilesize'] = $this->getAllowedMaxFileSize() / 1024 / 1024;
         $defaults['data']['maxFiles'] = $this->getAllowedMaxFileNumber();
@@ -134,60 +117,6 @@ class UploadField extends FormField implements FileHandleField
         $defaults['data']['canAttach'] = $this->getAttachEnabled();
 
         return $defaults;
-    }
-
-    /**
-     * Creates a single file based on a form-urlencoded upload.
-     *
-     * @param HTTPRequest $request
-     * @return HTTPResponse
-     */
-    public function upload(HTTPRequest $request)
-    {
-        if ($this->isDisabled() || $this->isReadonly()) {
-            return $this->httpError(403);
-        }
-
-        // CSRF check
-        $token = $this->getForm()->getSecurityToken();
-        if (!$token->checkRequest($request)) {
-            return $this->httpError(400);
-        }
-
-        $tmpFile = $request->postVar('Upload');
-        /** @var File $file */
-        $file = $this->saveTemporaryFile($tmpFile, $error);
-
-        // Prepare result
-        if ($error) {
-            $result = [
-                'message' => [
-                    'type' => 'error',
-                    'value' => $error,
-                ]
-            ];
-            $this->getUpload()->clearErrors();
-            return (new HTTPResponse(json_encode($result), 400))
-                ->addHeader('Content-Type', 'application/json');
-        }
-
-        // We need an ID for getObjectFromData
-        if (!$file->isInDB()) {
-            $file->write();
-        }
-
-        // Return success response
-        $result = [
-            AssetAdmin::singleton()->getObjectFromData($file)
-        ];
-
-        // Don't discard pre-generated client side canvas thumbnail
-        if ($result[0]['category'] === 'image') {
-            unset($result[0]['thumbnail']);
-        }
-        $this->getUpload()->clearErrors();
-        return (new HTTPResponse(json_encode($result)))
-            ->addHeader('Content-Type', 'application/json');
     }
 
     /**
@@ -230,16 +159,21 @@ class UploadField extends FormField implements FileHandleField
 
     /**
      * The files the API offers for this field and checks a saved ID against: the files of the allowed extensions
-     * that the current user may view.
+     * that the current user may view. With $ids, it reads and permission checks only the files among those IDs.
      *
+     * @param int[]|null $ids
      * @return DataList<File>
      */
-    public function getOptionSource(): DataList
+    public function getOptionSource(?array $ids = null): DataList
     {
         $list = File::get()->exclude('ClassName', ClassInfo::subclassesFor(Folder::class));
         $extensions = $this->getAllowedExtensions();
         if ($extensions) {
             $list = $list->filterAny('Name:EndsWith', array_map(fn (string $extension) => '.' . $extension, $extensions));
+        }
+        if ($ids !== null) {
+            // An empty IN () is invalid SQL, and no file has the ID 0
+            $list = $list->filter('ID', $ids ?: [0]);
         }
         $member = Security::getCurrentUser();
         if (Permission::checkMember($member, 'ADMIN')) {
