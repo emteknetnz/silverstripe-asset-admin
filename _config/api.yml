@@ -9,6 +9,7 @@ SilverStripe\Admin\Api\ResourceRegistry:
       permission: CMS_ACCESS_AssetAdmin
       group: ParentID
       hierarchy: true
+      deletable: false
       uploader: SilverStripe\AssetAdmin\Api\FileUploader
       list_fields:
         - Title
