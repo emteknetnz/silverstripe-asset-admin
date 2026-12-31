@@ -20,19 +20,21 @@ class FolderFormFactory extends AssetFormFactory
 
         // Add delete action as top level button before extensions are triggered
         $this->beforeExtending('updateFormFields', function (FieldList $fields) use ($record) {
-            $preview = $fields->fieldByName('PreviewImage');
             $name = $fields->dataFieldByName('Name');
 
             if ($name) {
                 $name->setTitle(_t(__CLASS__ . '.FOLDERNAME', 'Folder name'));
             }
 
-            if ($preview) {
-                $preview->addExtraClass('editor__file-preview--folder');
+            // A new folder has no record, or an unsaved one
+            if ($record && !$record->isInDB()) {
+                $title = $fields->fieldByName('AssetEditorHeaderFieldGroup.TitleHeader');
+                $title?->setTitle(_t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.NewFile', 'New {file}', [
+                    'file' => Folder::singleton()->i18n_singular_name(),
+                ]));
             }
 
-            // $record will be null when creating a new folder
-            if (!is_null($record)) {
+            if ($record?->isInDB()) {
                 $fields->insertAfter(
                     'TitleHeader',
                     LiteralField::create('FileSpecs', $this->getStatusMarkup($record))

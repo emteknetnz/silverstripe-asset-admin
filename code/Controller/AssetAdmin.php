@@ -13,7 +13,7 @@ use SilverStripe\Security\PermissionProvider;
 /**
  * AssetAdmin is the 'file store' section of the CMS.
  * It carries the section's menu data and permission, and the thumbnail and file-data helpers that
- * UploadField, ImageThumbnailHelper and AssetAdminFile call.
+ * UploadField and AssetAdminFile call.
  */
 class AssetAdmin extends LeftAndMain implements PermissionProvider
 {
@@ -98,43 +98,6 @@ class AssetAdmin extends LeftAndMain implements PermissionProvider
         return $this;
     }
 
-
-    /**
-     * Build the array containing the all attributes the AssetAdmin client interact with.
-     * @param File $file
-     * @param bool $thumbnailLinks Set to true if thumbnail links should be included.
-     * Set to false to skip thumbnail link generation.
-     * Note: Thumbnail content is always generated to pre-optimise for future use, even if
-     * links are not generated.
-     * @return array
-     */
-    public function getObjectFromData(File $file, $thumbnailLinks = true)
-    {
-        $object = $this->getMinimalistObjectFromData($file, $thumbnailLinks);
-
-        // Slightly more accurate than bulk-usage lookup, but more expensive
-        $object['inUseCount'] = ($file->hasMethod('findOwners')) ? $file->findOwners()->count() : 0;
-        $object['created'] = $file->Created;
-        $object['lastUpdated'] = $file->LastEdited;
-        $object['owner'] = null;
-        $object['type'] = $file instanceof Folder ? 'folder' : $file->FileType;
-        $object['name'] = $file->Name;
-        $object['filename'] = $file->Filename;
-        $object['url'] = $file->AbsoluteURL;
-        $object['canEdit'] = $file->canEdit();
-        $object['canDelete'] = $file->canDelete();
-
-        $owner = $file->Owner();
-
-        if ($owner) {
-            $object['owner'] = array(
-                'id' => $owner->ID,
-                'title' => $owner->Name,
-            );
-        }
-
-        return $object;
-    }
 
     /**
      * Build the array containing the minimal attributes needed to render an UploadFieldItem.

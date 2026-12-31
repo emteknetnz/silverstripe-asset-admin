@@ -12,9 +12,7 @@ use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Admin\Forms\UsedOnTable;
 use SilverStripe\Assets\File;
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
-use SilverStripe\ORM\RelatedData\RelatedDataService;
 use stdClass;
 
 /**
@@ -33,17 +31,10 @@ class UsageHandler implements SubResourceListHandler
     public function listSubResource(HTTPRequest $request, ApiContext $context, ApiController $controller): array
     {
         $member = $context->getMember();
-        // The exclusion hooks of the old tab are extensions of UsedOnTable, and extend() is the only way to call them
-        $hooks = UsedOnTable::create('UsedOnTable');
-        $excludedClasses = [];
-        $hooks->extend('updateUsageExcludedClasses', $excludedClasses);
-        // The service shared by findAllRelatedData() remembers its queries, so a second read of a record gets nothing
-        $service = Injector::inst()->create(RelatedDataService::class);
         $items = [];
-        foreach ($service->findAll($context->getRecord(), $excludedClasses) as $related) {
-            $hooks->extend('updateUsageDataObject', $related);
+        foreach (UsageFinder::create()->findUsage($context->getRecord()) as $related) {
             // Jig sabotage switch, removed before the pull requests (see Sabotage)
-            if (!$related || (!Sabotage::isOn('usage-leaks-hidden') && !$related->canView($member))) {
+            if (!Sabotage::isOn('usage-leaks-hidden') && !$related->canView($member)) {
                 continue;
             }
             $items[] = [

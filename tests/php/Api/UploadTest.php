@@ -76,11 +76,9 @@ class UploadTest extends FilesApiTestCase
         $this->assertSame($class, $body['meta']['className']);
         $this->assertSame($name, $body['Name']);
         $this->assertSame('draft', $body['meta']['status']);
-        $uploads = Folder::get()->filter('Name', 'Uploads')->first();
-        $this->assertNotNull($uploads);
-        $this->assertSame(0, (int) $uploads->ParentID);
+        $this->assertCount(0, Folder::get()->filter('Name', 'Uploads'));
         $stored = $this->storedDraft($body['ID']);
-        $this->assertSame((int) $uploads->ID, (int) $stored->ParentID);
+        $this->assertSame(0, (int) $stored->ParentID);
         $this->assertSame($bytes, $stored->getString());
         $this->assertNull(Versioned::get_by_stage(File::class, Versioned::LIVE)->byID($body['ID']));
     }

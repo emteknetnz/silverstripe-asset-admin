@@ -27,13 +27,6 @@ class FileFormFactory extends AssetFormFactory
 {
 
     /**
-     * History tab/form to be shown to the user or not
-     *
-     * @var bool
-     */
-    private static $show_history = false;
-
-    /**
      * @param File $record
      * @param array $context
      * @return TabSet
@@ -63,10 +56,6 @@ class FileFormFactory extends AssetFormFactory
                 $tabs->push($this->getFormFieldDetailsTab($record, $context));
                 $tabs->push($this->getFormFieldSecurityTab($record, $context));
                 $tabs->push($this->getFormFieldUsageTab($record, $context));
-
-                if ($this->config()->get('show_history')) {
-                    $tabs->push($this->getFormFieldHistoryTab($record, $context));
-                }
 
                 if ($type === static::TYPE_SELECT) {
                     $tabs->setReadonly(true);
@@ -180,20 +169,6 @@ class FileFormFactory extends AssetFormFactory
     }
 
     /**
-     * @param File $record
-     * @param array $context
-     * @return Tab
-     */
-    protected function getFormFieldHistoryTab($record, $context = [])
-    {
-        return Tab::create(
-            'History',
-            HistoryListField::create('HistoryList')
-                ->setRecord($record)
-        );
-    }
-
-    /**
      * Get fields for this form
      *
      * @param RequestHandler $controller
@@ -223,9 +198,6 @@ class FileFormFactory extends AssetFormFactory
                 'TitleHeader',
                 LiteralField::create('FileSpecs', $this->getSpecsMarkup($record))
             );
-            $fields->push(HiddenField::create('FileFilename'));
-            $fields->push(HiddenField::create('FileHash'));
-            $fields->push(HiddenField::create('FileVariant'));
         });
 
         return parent::getFormFields($controller, $formName, $context);

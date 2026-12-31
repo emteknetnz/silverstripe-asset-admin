@@ -92,7 +92,8 @@ abstract class AssetFormFactory implements FormFactory
             $form->loadDataFrom($record);
 
             // Mark as readonly for some types
-            if ($this->getFormType($context) === AssetFormFactory::TYPE_ADMIN && !$record->canEdit()) {
+            // A new record is checked with canCreate() by the caller, and canEdit() may refuse it
+            if ($this->getFormType($context) === AssetFormFactory::TYPE_ADMIN && $record->isInDB() && !$record->canEdit()) {
                 $form->makeReadonly();
             }
         }
@@ -237,17 +238,14 @@ abstract class AssetFormFactory implements FormFactory
             )->setName('AssetEditorHeaderFieldGroup'),
             $this->getFormFieldTabs($record, $context)
         );
-        if ($record) {
-            $previewField = PreviewImageField::create('PreviewImage')
-                ->setRecordID($record->ID)
-                ->addExtraClass('editor__file-preview');
-
-            if ($this->getFormType($context) !== AssetFormFactory::TYPE_ADMIN) {
-                $previewField->performReadonlyTransformation();
-            }
-
+        if ($record?->isInDB()) {
             $fields->push(HiddenField::create('ID', $record->ID));
-            $fields->insertAfter('AssetEditorHeaderFieldGroup', $previewField);
+            // A folder has no stored file, and only the edit form replaces one
+            if (!$record instanceof Folder && $this->getFormType($context) === AssetFormFactory::TYPE_ADMIN) {
+                $contentField = FileContentField::create('Content', _t(__CLASS__ . '.CONTENT', 'File'))
+                    ->setFile($record);
+                $fields->insertAfter('AssetEditorHeaderFieldGroup', $contentField);
+            }
         }
 
         $this->invokeWithExtensions('updateFormFields', $fields, $controller, $formName, $context);
@@ -327,34 +325,6 @@ abstract class AssetFormFactory implements FormFactory
             ->setEmptyString(_t(__CLASS__ . '.ROOTNAME', '(Top level)'))
             ->setShowSearch(true);
         return $tab;
-    }
-
-    /**
-     * Get user-visible "Path" for this record
-     *
-     * @param File $record
-     * @param array $context
-     * @return string
-     */
-    protected function getPath($record, $context = [])
-    {
-        if ($record && $record->isInDB()) {
-            if ($record->ParentID) {
-                return $record->Parent()->getFilename();
-            } else {
-                return '/';
-            }
-        }
-        if (isset($context['ParentID'])) {
-            if ($context['ParentID'] === 0) {
-                return '/';
-            }
-            $file = File::get()->byID($context['ParentID']);
-            if ($file) {
-                return $file->getFilename();
-            }
-        }
-        return null;
     }
 
     /**

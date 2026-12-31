@@ -4,10 +4,7 @@ namespace SilverStripe\AssetAdmin\Controller;
 
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
-use SilverStripe\Assets\Shortcodes\FileLink;
 use SilverStripe\Control\Director;
-use SilverStripe\Model\List\ArrayList;
-use SilverStripe\Model\List\SS_List;
 use SilverStripe\Versioned\Versioned;
 use SilverStripe\Versioned\DataDifferencer;
 use SilverStripe\Core\Extension;
@@ -171,34 +168,6 @@ class AssetAdminFile extends Extension
         }
 
         return implode(", ", $output);
-    }
-
-    /**
-     * Get the list of all nested files in use
-     *
-     * @return SS_List<File>
-     */
-    public function getFilesInUse()
-    {
-        $list = ArrayList::create();
-
-        if ($this->owner instanceof Folder) {
-            // Join on tracking table
-            $parents = static::nestedFolderIDs($this->owner->ID);
-            $linkQuery = FileLink::get()->sql($linkParams);
-            $list = File::get()->filter('ParentID', $parents)
-                ->innerJoin(
-                    "({$linkQuery})",
-                    '"File"."ID" = "FileLinkTracking"."LinkedID"',
-                    'FileLinkTracking',
-                    20,
-                    $linkParams
-                );
-        }
-
-        // Allow extension
-        $this->owner->extend('updateFilesInUse', $list);
-        return $list;
     }
 
     /**

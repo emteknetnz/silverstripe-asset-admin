@@ -9,6 +9,34 @@ en:
     ACCESS_RESTRICTED: 'Restricted access'
     TRACKED_FORM_UPLOAD_RESTRICTED: 'Form submission'
     TRACKED_FORM_UPLOAD_UNRESTRICTED: 'Form submission, unrestricted access'
+  SilverStripe\AssetAdmin\Api\DeleteQuestionHandler:
+    FILES_ARCHIVE:
+      one: 'You''re about to archive {count} file.'
+      other: 'You''re about to archive {count} files.'
+    FILES_DELETE:
+      one: 'You''re about to delete {count} file.'
+      other: 'You''re about to delete {count} files.'
+    FOLDERS_ARCHIVE: 'Are you sure you want to archive these folders?'
+    FOLDERS_DELETE: 'Are you sure you want to delete these folders?'
+    FOLDER_ARCHIVE: 'Are you sure you want to archive this folder?'
+    FOLDER_DELETE: 'Are you sure you want to delete this folder?'
+    MAY_BE_USED: 'The files may be used in your site''s content.'
+    NOT_FOUND: 'A chosen file does not exist.'
+    NOT_USED: 'Not used by any record.'
+    USED:
+      one: 'Used by {count} record.'
+      other: 'Used by {count} records.'
+    WARNING_ARCHIVE: 'Ensure files are removed from content areas prior to archiving them, otherwise they will appear as broken links.'
+    WARNING_DELETE: 'Ensure files are removed from content areas prior to deleting them, otherwise they will appear as broken links.'
+  SilverStripe\AssetAdmin\Api\FileContentHandler:
+    FOLDER: 'A folder has no file to replace.'
+  SilverStripe\AssetAdmin\Api\MoveFileHandler:
+    BELOW_ITSELF: 'A folder cannot be moved below itself.'
+    KEY: 'Only ParentID can be sent.'
+    PARENT_ID: 'The location must be a folder ID, or 0 for the top level.'
+    TARGET: 'The folder does not exist.'
+  SilverStripe\AssetAdmin\Api\UploadReader:
+    NO_FILE: 'The request holds no file.'
   SilverStripe\AssetAdmin\BatchAction\DeleteAssets:
     TITLE: 'Delete folders'
   SilverStripe\AssetAdmin\Controller\AssetAdmin:
@@ -22,16 +50,10 @@ en:
     AlignmentRightAlone: Right
     AltText: 'Alternative text (alt)'
     AltTextTip: 'Description for visitors who are unable to view the image (using screenreaders or image blockers). Recommended for images which provide unique context to the content.'
-    AppCategoryArchive: Archive
-    AppCategoryAudio: Audio
-    AppCategoryDocument: Document
-    AppCategoryImage: Image
-    AppCategoryVideo: Video
     AttributesDescription: 'These changes will only affect this particular placement of the file.'
     CREATED: 'First uploaded'
     Caption: Caption
     CreatePermissionDenied: 'You do not have permission to add files'
-    CurrentFolderOnly: 'Limit to current folder and its sub-folders?'
     DELETE_BUTTON: Delete
     EDIT_IMAGE_IN_FLIGHT: 'An edit for this image is already being processed'
     EDIT_IMAGE_NOT_RASTER: 'This file is not an editable raster image'
@@ -39,7 +61,6 @@ en:
     ErrorItemPermissionDenied: "You don't have the necessary permissions to modify {ObjectTitle}"
     ErrorNotFound: "That {Type} couldn't be found"
     FILE_NOT_FOUND: 'File not found'
-    Filetype: 'File type'
     INVALID_REQUEST: 'Invalid request'
     ImageHeight: Height
     ImageSpecs: Dimensions
@@ -53,9 +74,8 @@ en:
     NOSUMMARY: 'No summary available'
     NewFile: 'New {file}'
     OWNER_WARNING:
-      one: 'File "{file}" is used in {count} place'
+      one: 'File "{file}" is used in {count} place.'
       other: 'File "{file}" is used in {count} places.'
-    PATH: Path
     PUBLISHED: Published
     PUBLISH_BUTTON: Publish
     Placement: Placement
@@ -72,6 +92,7 @@ en:
   SilverStripe\AssetAdmin\Controller\AssetAdminOpen:
     MENUTITLE: 'Files open'
   SilverStripe\AssetAdmin\Forms\AssetFormFactory:
+    CONTENT: File
     ACCESSHEADER: 'Who can view this file?'
     ANYONE: Anyone
     EDITHEADER: 'Who can edit this file?'
@@ -89,6 +110,8 @@ en:
     SHOWINSEARRCH: 'Show in search?'
     VIEWERGROUPS: 'Viewer Groups'
     VIEWERMEMBERS: 'Viewer Users'
+  SilverStripe\AssetAdmin\Forms\FileContentField:
+    UNAVAILABLE: 'The uploaded file is no longer available. Upload it again.'
   SilverStripe\AssetAdmin\Forms\FileFormFactory:
     DOWNLOAD_FILE: 'Download file'
     EDIT_IMAGE: 'Edit image'
@@ -103,16 +126,8 @@ en:
     REPLACE_FILE: 'Replace file'
     UNEMEDABLE_MESSAGE: '<p class="alert alert-info alert--no-border editor__top-message">This file type can only be inserted as a link. You can edit the link once it is inserted.</p>'
     USAGE: 'Used on'
-  SilverStripe\AssetAdmin\Forms\FileHistoryFormFactory:
-    PUBLISHED: Published
-    SAVED: Saved
-  SilverStripe\AssetAdmin\Forms\FolderCreateFormFactory:
-    CREATE: Create
   SilverStripe\AssetAdmin\Forms\FolderFormFactory:
     FOLDERNAME: 'Folder name'
-  SilverStripe\AssetAdmin\Forms\MoveFormFactory:
-    CHOOSEFOLDER: 'Choose a folder'
-    MOVE: Move
   SilverStripe\AssetAdmin\Forms\RemoteFileFormFactory:
     AddMedia: 'Add media'
     Cancel: Cancel
@@ -136,6 +151,3 @@ en:
   SilverStripe\AssetAdmin\Model\ImageEditor:
     RESIZE_TOO_LARGE: 'Cannot be larger than the cropped image ({width} x {height})'
     SOURCE_TOO_LARGE: 'Exceeds {limit} megapixel (width x height) limit'
-  SilverStripe\CMS\Search\SearchForm:
-    FILTERDATEFROM: From
-    FILTERDATETO: To

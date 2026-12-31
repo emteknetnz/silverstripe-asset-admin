@@ -3,6 +3,7 @@
 namespace SilverStripe\AssetAdmin\Tests\Forms;
 
 use SilverStripe\AssetAdmin\Controller\AssetAdmin;
+use SilverStripe\AssetAdmin\Forms\FileContentField;
 use SilverStripe\AssetAdmin\Forms\FileFormFactory;
 use SilverStripe\AssetAdmin\Forms\FolderFormFactory;
 use SilverStripe\AssetAdmin\Forms\ImageFormFactory;
@@ -68,14 +69,8 @@ class FileFormBuilderTest extends SapphireTest
             '<div class="editor__specs">11 bytes <span class="editor__status-flag">Draft</span></div>',
             $fileSpecs
         );
-        /** @var LiteralField $iconFullField */
-        $iconFullField = $form->Fields()->fieldByName('PreviewImage');
-        $state = $iconFullField->getSchemaStateDefaults();
-        $this->assertEquals($file->Parent()->ID, $state['data']['parentid']);
-        $this->assertStringContainsString('testfile.txt', $state['data']['url']);
-        $this->assertTrue($state['data']['exists']);
-        $this->assertStringContainsString('document_92.png', $state['data']['preview']);
-        $this->assertEquals('document', $state['data']['category']);
+        $this->assertInstanceOf(FileContentField::class, $form->Fields()->fieldByName('Content'));
+        $this->assertNull($form->Fields()->fieldByName('PreviewImage'));
         $uploaded = $form->Fields()->fieldByName('Editor.Details.Created');
         $this->assertEquals(
             $file->Created,
@@ -183,21 +178,12 @@ class FileFormBuilderTest extends SapphireTest
     {
         $this->logInWithPermission('ADMIN');
         $image = $this->objFromFixture(Image::class, 'image1');
-        // write so that PreviewImageField could load this later on
         $image->write();
         $controller = new AssetAdmin();
         $builder = new ImageFormFactory();
         $form = $builder->getForm($controller, 'EditForm', ['Record' => $image]);
-        // Check thumbnail
-        // Note: force_resample is turned off for testing
-        /** @var LiteralField $iconFullField */
-        $iconFullField = $form->Fields()->fieldByName('PreviewImage');
-        $state = $iconFullField->getSchemaStateDefaults();
-        $this->assertEquals($image->Parent()->ID, $state['data']['parentid']);
-        $this->assertStringContainsString('testimage.png', $state['data']['url']);
-        $this->assertTrue($state['data']['exists']);
-        $this->assertMatchesRegularExpression('#testimage__.*\.png$#', $state['data']['preview']);
-        $this->assertEquals('image', $state['data']['category']);
+        $this->assertInstanceOf(FileContentField::class, $form->Fields()->fieldByName('Content'));
+        $this->assertNull($form->Fields()->fieldByName('PreviewImage'));
     }
 
     public function testInsertImageForm()
@@ -265,13 +251,8 @@ class FileFormBuilderTest extends SapphireTest
         $this->assertNull($form->Fields()->fieldByName('FileSpecs'));
         $this->assertNull($form->Fields()->fieldByName('Editor.Details.ClickableURL'));
         $this->assertNull($form->Fields()->fieldByName('Editor.Usage'));
-        /** @var LiteralField $iconFullField */
-        $iconFullField = $form->Fields()->fieldByName('PreviewImage');
-        $state = $iconFullField->getSchemaStateDefaults();
-        $this->assertEquals($folder->Parent()->ID, $state['data']['parentid']);
-        $this->assertTrue($state['data']['exists']);
-        $this->assertStringContainsString('folder_icon_large.png', $state['data']['preview']);
-        $this->assertEquals('folder', $state['data']['category']);
+        $this->assertNull($form->Fields()->fieldByName('Content'));
+        $this->assertNull($form->Fields()->fieldByName('PreviewImage'));
         // Check actions
         $this->assertNotNull($form->Actions()->fieldByName('action_save'));
         $this->assertNotNull($form->Actions()->dataFieldByName('action_delete'));
