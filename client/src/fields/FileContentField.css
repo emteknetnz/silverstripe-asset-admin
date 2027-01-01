@@ -1,0 +1,21 @@
+.file-content__picture {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+  margin-bottom: var(--ss-space-2);
+}
+
+.file-content__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ss-space-2);
+}
+
+.file-content__label {
+  display: block;
+}
+
+.file-content__error {
+  color: var(--ss-color-danger);
+}

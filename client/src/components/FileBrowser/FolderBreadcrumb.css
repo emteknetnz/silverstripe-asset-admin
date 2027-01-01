@@ -1,0 +1,21 @@
+.folder-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ss-space-3);
+  margin-bottom: var(--ss-space-3);
+}
+
+.folder-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder-breadcrumb__item + .folder-breadcrumb__item::before {
+  content: '/';
+  padding: 0 var(--ss-space-2);
+  color: var(--ss-color-text-muted);
+}

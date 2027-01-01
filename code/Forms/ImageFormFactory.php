@@ -20,7 +20,7 @@ class ImageFormFactory extends FileFormFactory
 {
     protected function getSpecsMarkup($record)
     {
-        if (!$record || !$record->exists()) {
+        if (!$record || !$record->isInDB()) {
             return null;
         }
         // Add dimensions to specs

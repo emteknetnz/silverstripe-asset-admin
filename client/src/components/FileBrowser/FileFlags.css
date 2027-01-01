@@ -1,0 +1,16 @@
+.file-flags {
+  position: absolute;
+  top: var(--ss-space-2);
+  right: var(--ss-space-2);
+  z-index: 1;
+  display: flex;
+  gap: var(--ss-space-1);
+}
+
+.file-flags__icon {
+  padding: var(--ss-space-1);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+  font-size: 1.385rem;
+  line-height: 1;
+}

@@ -1,0 +1,15 @@
+.files-section {
+  min-width: 0;
+}
+
+.files-section__panes {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ss-space-3);
+}
+
+.files-section__gallery {
+  flex: 1;
+  min-width: 0;
+}

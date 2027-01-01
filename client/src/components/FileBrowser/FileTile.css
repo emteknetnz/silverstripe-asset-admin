@@ -1,0 +1,59 @@
+.file-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+}
+
+.file-tile--open {
+  border-color: var(--ss-color-brand);
+  box-shadow: 0 0 0 1px var(--ss-color-brand);
+}
+
+.file-tile:focus-within {
+  outline: var(--ss-focus-ring);
+}
+
+/* Above the link of the caption, which covers the whole tile */
+.file-tile__check {
+  position: absolute;
+  top: var(--ss-space-2);
+  left: var(--ss-space-2);
+  z-index: 1;
+}
+
+.file-tile__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 8rem;
+  overflow: hidden;
+  background: var(--ss-color-bg);
+}
+
+.file-tile__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ss-space-2);
+  padding: var(--ss-space-2);
+  overflow-wrap: anywhere;
+}
+
+.file-tile__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+}
+
+/* The whole tile opens its record */
+.file-tile__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}

@@ -233,7 +233,7 @@ abstract class AssetFormFactory implements FormFactory
         // Build standard fields for all folders / files
         $fields = new FieldList(
             FieldGroup::create(
-                HeaderField::create('TitleHeader', $record ? $record->Title : null, 1)
+                HeaderField::create('TitleHeader', $record ? $record->Title : null, 2)
                     ->addExtraClass('editor__heading')
             )->setName('AssetEditorHeaderFieldGroup'),
             $this->getFormFieldTabs($record, $context)

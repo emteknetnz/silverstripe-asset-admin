@@ -47,7 +47,10 @@ class UsageTest extends FilesApiTestCase
                     'className' => \Page::class,
                     'title' => 'Linking page',
                     'type' => 'Page',
-                    'links' => ['self' => Director::baseURL() . 'admin/api/cms/pages/' . $page->ID],
+                    'links' => [
+                        'self' => Director::baseURL() . 'admin/api/cms/pages/' . $page->ID,
+                        'edit' => Director::absoluteURL('admin/pages/edit/' . $page->ID),
+                    ],
                 ],
             ],
             'total' => 1,

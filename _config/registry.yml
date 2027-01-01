@@ -1,0 +1,13 @@
+---
+Name: asset-admin-registry
+---
+SilverStripe\Admin\ComponentRegistry:
+  SilverStripe\AssetAdmin\Controller\AssetAdmin:
+    component: 'silverstripe/asset-admin:client/dist/esm/sections/FilesSection.js'
+  SilverStripe\AssetAdmin\Forms\FileContentField:
+    component: 'silverstripe/asset-admin:client/dist/esm/fields/FileContentField.js'
+    exact: true
+SilverStripe\Admin\UserInterface:
+  modules:
+    silverstripe-asset-admin:
+      css: 'silverstripe/asset-admin:client/dist/esm/asset-admin.css'

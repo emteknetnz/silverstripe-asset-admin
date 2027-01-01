@@ -1,0 +1,51 @@
+.gallery-search {
+  margin-bottom: var(--ss-space-3);
+}
+
+.gallery-search__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ss-space-2);
+}
+
+/* Bootstrap's .form-control takes the whole width */
+.gallery-search__row .gallery-search__text {
+  width: 20rem;
+  max-width: 100%;
+}
+
+.gallery-search__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ss-space-3);
+  margin-top: var(--ss-space-2);
+}
+
+.gallery-search__days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ss-space-2);
+  margin: 0;
+
+  & legend {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  & label {
+    margin: 0;
+  }
+
+  & input {
+    width: auto;
+  }
+}
+
+.gallery-search__limit {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-2);
+}

@@ -1,0 +1,21 @@
+.file-list__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--ss-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-list__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ss-space-3);
+}
+
+.file-list__select-all {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-2);
+}

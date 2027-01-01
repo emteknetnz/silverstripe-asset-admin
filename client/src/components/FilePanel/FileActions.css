@@ -1,0 +1,4 @@
+.file-actions__download {
+  display: block;
+  margin-block-end: var(--ss-space-2);
+}

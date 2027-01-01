@@ -53,11 +53,17 @@ class UsageHandler implements SubResourceListHandler
      */
     private function createLinks(DataObject $related, ApiContext $context): array|stdClass
     {
+        $links = [];
         foreach (ResourceRegistry::singleton()->getServedClasses() as $entry) {
             if ($entry->isServedClassName($related->ClassName) && $entry->hasPermission($context->getMember())) {
-                return ['self' => $entry->getRecordLink($related)];
+                $links['self'] = $entry->getRecordLink($related);
+                break;
             }
         }
-        return new stdClass();
+        $editLink = (string) $related->getCMSEditLink();
+        if ($editLink !== '') {
+            $links['edit'] = $editLink;
+        }
+        return $links ?: new stdClass();
     }
 }

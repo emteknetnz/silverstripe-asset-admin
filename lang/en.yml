@@ -40,6 +40,11 @@ en:
   SilverStripe\AssetAdmin\BatchAction\DeleteAssets:
     TITLE: 'Delete folders'
   SilverStripe\AssetAdmin\Controller\AssetAdmin:
+    AppCategoryArchive: Archive
+    AppCategoryAudio: Audio
+    AppCategoryDocument: Document
+    AppCategoryImage: Image
+    AppCategoryVideo: Video
     ADDTOCAMPAIGN: 'Add to campaign'
     ARCHIVE_BUTTON: Archive
     Alignment: Alignment
