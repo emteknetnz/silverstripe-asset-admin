@@ -72,6 +72,12 @@ SilverStripe\Admin\Api\Operations\OperationRegistry:
       collection: true
       needs_body: true
       handler: SilverStripe\AssetAdmin\Api\DeleteQuestionHandler
+SilverStripe\Admin\Api\Forms\RecordlessFormHandler:
+  form_factories:
+    editorFileLink: SilverStripe\AssetAdmin\Forms\FileLinkFormFactory
+    editorImage: SilverStripe\AssetAdmin\Forms\InsertMediaFormFactory
+    editorEmbedUrl: SilverStripe\AssetAdmin\Forms\RemoteFileFormFactory
+    editorEmbed: SilverStripe\AssetAdmin\Forms\EmbedPlacementFormFactory
 SilverStripe\Admin\Api\MenuBuilder:
   section_resources:
     SilverStripe\AssetAdmin\Controller\AssetAdmin:

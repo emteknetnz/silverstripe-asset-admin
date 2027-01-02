@@ -7,6 +7,21 @@ SilverStripe\Admin\ComponentRegistry:
   SilverStripe\AssetAdmin\Forms\FileContentField:
     component: 'silverstripe/asset-admin:client/dist/esm/fields/FileContentField.js'
     exact: true
+  SilverStripe\AssetAdmin\Forms\ProportionConstraintField:
+    component: 'silverstripe/asset-admin:client/dist/esm/fields/ProportionConstraintField.js'
+    exact: true
+  SilverStripe\AssetAdmin\Api\FileUploader:
+    component: 'silverstripe/asset-admin:client/dist/esm/dialogs/ChooseFilesDialog.js'
+    exact: true
+  SilverStripe\AssetAdmin\Forms\FileLinkFormFactory:
+    component: 'silverstripe/asset-admin:client/dist/esm/dialogs/FileLinkDialog.js'
+    exact: true
+  SilverStripe\AssetAdmin\Forms\InsertMediaFormFactory:
+    component: 'silverstripe/asset-admin:client/dist/esm/dialogs/InsertMediaDialog.js'
+    exact: true
+  SilverStripe\AssetAdmin\Forms\RemoteFileFormFactory:
+    component: 'silverstripe/asset-admin:client/dist/esm/dialogs/InsertEmbedDialog.js'
+    exact: true
 SilverStripe\Admin\UserInterface:
   modules:
     silverstripe-asset-admin:

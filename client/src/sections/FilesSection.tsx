@@ -9,7 +9,7 @@ import {
   type To,
 } from 'react-router-dom';
 import FileBrowser from '../components/FileBrowser/FileBrowser';
-import { FOLDER_CLASS, type RenderFileLink } from '../components/FileBrowser/types';
+import { FOLDER_CLASS, isFolderMeta, type RenderFileLink } from '../components/FileBrowser/types';
 import FilePanel from '../components/FilePanel/FilePanel';
 import NewFolderPanel from '../components/FilePanel/NewFolderPanel';
 import { buildFilePath, readFileRoute, type FileRoute } from '../lib/fileRoute';
@@ -17,7 +17,7 @@ import { isSearchOn, useUrlGalleryState } from '../lib/galleryState';
 import { useCreatableTypes, useFile, getFileKey } from '../lib/useFile';
 import { useFileBatchActions } from '../lib/useFileBatchActions';
 import { useFileView } from '../lib/useFileView';
-import { useUploadEnd, useUploads } from '../lib/uploadQueue';
+import { getFolderAddress, useUploadEnd, useUploads } from '../lib/uploadQueue';
 import './FilesSection.css';
 
 /** The props the shell passes to a section file (specs/admin-shell.md, "The menu") */
@@ -222,7 +222,7 @@ const FolderScreen = ({ route, section, sectionPath }: FolderScreenProps) => {
   // An uploaded file takes the place of nothing else that the user is doing
   useUploadEnd((last) => {
     const isFree = route.openId === null && !route.isCreating && !isSearch;
-    if (last && isFree && last.folderId === route.folderId) {
+    if (last && isFree && last.address === getFolderAddress(route.folderId)) {
       goTo({ folderId: route.folderId, openId: last.id, isCreating: false }, 'file');
     }
   });
@@ -291,9 +291,12 @@ const FolderScreen = ({ route, section, sectionPath }: FolderScreenProps) => {
 
 const FilesSection = ({ section, sectionPath, view, id, subPath }: FilesSectionProps) => {
   const route = readFileRoute(view, id, subPath);
+  // The top level has no record, and the gallery and the heading share this read
+  const { data: folder } = useFile(route?.folderId || null);
+  const isNoFolder = folder ? !isFolderMeta(folder.meta) : false;
   return (
     <div className="files-section">
-      {route === null ? (
+      {route === null || isNoFolder ? (
         <NotFound sectionTitle={section.title} />
       ) : (
         <FolderScreen route={route} section={section} sectionPath={sectionPath} />

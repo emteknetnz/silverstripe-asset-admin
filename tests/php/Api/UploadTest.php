@@ -109,7 +109,8 @@ class UploadTest extends FilesApiTestCase
         $config = AssetAdmin::config();
         $expected = $fixture === null
             ? $stored->getIcon()
-            : $stored->ThumbnailURL($config->get('thumbnail_width'), $config->get('thumbnail_height'));
+            : $stored->ThumbnailURL($config->get('thumbnail_width'), $config->get('thumbnail_height'))
+                . '?vid=' . substr(sha1($bytes), 0, 10);
         $this->assertSame($expected, $body['meta']['thumbnail']);
         $this->assertSame($fixture === null, $body['meta']['thumbnail'] === $stored->getIcon());
     }

@@ -22,7 +22,7 @@ import {
   type Route,
   type Row,
 } from '../../../sections/tests/filesSectionHarness';
-import FileBrowser from '../FileBrowser';
+import FileBrowser, { type FileBrowserProps } from '../FileBrowser';
 
 export type Target = { kind: 'folder' | 'file'; id: number };
 
@@ -97,6 +97,7 @@ const Host = ({
   initialView,
   changes,
   bulkActions,
+  choice,
 }: {
   folderId: number;
   openId: number | null;
@@ -104,6 +105,7 @@ const Host = ({
   initialView: View;
   changes?: Changes;
   bulkActions?: ListBulkAction[];
+  choice?: FileBrowserProps['choice'];
 }) => {
   const state = useLocalGalleryState();
   const [view, setView] = useState(initialView);
@@ -115,13 +117,21 @@ const Host = ({
       children,
       label,
       isCurrent,
-    }: { className?: string; children: ReactNode; label?: string; isCurrent?: boolean },
+      isDisabled,
+    }: {
+      className?: string;
+      children: ReactNode;
+      label?: string;
+      isCurrent?: boolean;
+      isDisabled?: boolean;
+    },
   ) => (
     <button
       type="button"
       className={className}
       aria-label={label}
       aria-current={isCurrent ? 'true' : undefined}
+      disabled={isDisabled}
       onClick={() => opened.push(target)}
     >
       {children}
@@ -137,6 +147,7 @@ const Host = ({
         openId={openId}
         renderLink={renderLink}
         bulkActions={bulkActions}
+        choice={choice}
       />
       <button type="button" onClick={() => state.setState({ offset: 0 })}>
         {FIRST_PAGE}
@@ -179,6 +190,7 @@ type BrowserProps = {
   /** What the button "Change state" passes to `setState()`, as a change from outside does */
   changes?: Changes;
   bulkActions?: ListBulkAction[];
+  choice?: FileBrowserProps['choice'];
 };
 
 export const renderBrowser = (initial: BrowserProps, { apiRoot }: { apiRoot?: ApiRoot } = {}) => {
@@ -190,6 +202,7 @@ export const renderBrowser = (initial: BrowserProps, { apiRoot }: { apiRoot?: Ap
     view = 'tile',
     changes,
     bulkActions,
+    choice,
   }: BrowserProps) => (
     <>
       <Host
@@ -199,6 +212,7 @@ export const renderBrowser = (initial: BrowserProps, { apiRoot }: { apiRoot?: Ap
         initialView={view}
         changes={changes}
         bulkActions={bulkActions}
+        choice={choice}
       />
       {probe}
     </>

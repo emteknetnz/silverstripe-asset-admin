@@ -10,7 +10,7 @@ import FolderBreadcrumb from './FolderBreadcrumb';
 import GallerySearch from './GallerySearch';
 import GalleryToolbar from './GalleryToolbar';
 import SearchSummary from './SearchSummary';
-import type { RenderFileLink } from './types';
+import type { FileChoice, RenderFileLink } from './types';
 
 export type FileBrowserProps = {
   folderId: number;
@@ -26,6 +26,8 @@ export type FileBrowserProps = {
   uploads?: Uploads;
   /** What the host puts in the toolbar, such as "Add new folder" */
   toolbar?: ReactNode;
+  /** Makes the gallery one of a dialog, with no "Edit" link and no list points of extensions */
+  choice?: FileChoice;
 };
 
 /** The gallery of one folder. It takes all it shows from its host and the API, so it needs no router */
@@ -39,6 +41,7 @@ const FileBrowser = ({
   bulkActions,
   uploads,
   toolbar,
+  choice,
 }: FileBrowserProps) => {
   const { data: folder, error } = useFile(folderId === 0 ? null : folderId);
   const isSearch = isSearchOn(state);
@@ -72,6 +75,7 @@ const FileBrowser = ({
           openId={openId}
           renderLink={renderLink}
           bulkActions={bulkActions}
+          choice={choice}
         />
       </>
     );
@@ -83,6 +87,7 @@ const FileBrowser = ({
         folder={folder ?? null}
         openId={openId}
         renderLink={renderLink}
+        hasEdit={choice === undefined}
       />
       {uploads ? (
         <BrowserUploads uploads={uploads} folderId={folderId} isAllowed={!hasFailed && !isSearch}>

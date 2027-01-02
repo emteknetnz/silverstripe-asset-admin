@@ -18,7 +18,6 @@ class FolderFormFactory extends AssetFormFactory
         /** @var Folder $record */
         $record = $context['Record'] ?? null;
 
-        // Add delete action as top level button before extensions are triggered
         $this->beforeExtending('updateFormFields', function (FieldList $fields) use ($record) {
             $name = $fields->dataFieldByName('Name');
 

@@ -2,7 +2,8 @@
 
 namespace SilverStripe\AssetAdmin\Tests\Forms;
 
-use SilverStripe\AssetAdmin\Exceptions\InvalidRemoteUrlException;
+use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\AssetAdmin\Forms\EmbedPlacementFormFactory;
 use SilverStripe\AssetAdmin\Forms\RemoteFileFormFactory;
 use SilverStripe\AssetAdmin\Tests\Forms\RemoteFileFormFactoryTest\MockEmbed;
 use SilverStripe\Core\Injector\Injector;
@@ -34,42 +35,42 @@ class RemoteFileFormFactoryTest extends SapphireTest
         ]);
     }
 
-    public static function providerTestAcceptedURLs()
+    public static function provideAcceptedURLs()
     {
         return [
-            [
-                ['fileurl_scheme_blacklist' => ['https']],
-                'http://www.google.com',
+            'scheme not on the blacklist' => [
+                'config' => ['fileurl_scheme_blacklist' => ['https']],
+                'acceptedURL' => 'http://www.google.com',
             ],
-            [
-                ['fileurl_scheme_whitelist' => ['http']],
-                'http://www.google.com',
+            'scheme on the whitelist' => [
+                'config' => ['fileurl_scheme_whitelist' => ['http']],
+                'acceptedURL' => 'http://www.google.com',
             ],
-            [
-                ['fileurl_domain_blacklist' => ['www.amazon.com']],
-                'http://www.google.com',
+            'domain not on the blacklist' => [
+                'config' => ['fileurl_domain_blacklist' => ['www.amazon.com']],
+                'acceptedURL' => 'http://www.google.com',
             ],
-            [
-                ['fileurl_domain_whitelist' => ['www.google.com']],
-                'http://www.google.com',
+            'domain on the whitelist' => [
+                'config' => ['fileurl_domain_whitelist' => ['www.google.com']],
+                'acceptedURL' => 'http://www.google.com',
             ],
-            [
+            'omitted port with a port blacklist' => [
                 # port-ommitted urls ignored. Needs schema blacklist also
-                ['fileurl_port_blacklist' => [80]],
-                'http://www.google.com',
+                'config' => ['fileurl_port_blacklist' => [80]],
+                'acceptedURL' => 'http://www.google.com',
             ],
-            [
+            'omitted port with a port whitelist' => [
                 # port-ommitted urls ignored
-                ['fileurl_port_whitelist' => [80]],
-                'http://www.google.com',
+                'config' => ['fileurl_port_whitelist' => [80]],
+                'acceptedURL' => 'http://www.google.com',
             ],
-            [
-                ['fileurl_port_blacklist' => [443]],
-                'http://www.google.com:80',
+            'port not on the blacklist' => [
+                'config' => ['fileurl_port_blacklist' => [443]],
+                'acceptedURL' => 'http://www.google.com:80',
             ],
-            [
-                ['fileurl_port_whitelist' => [443]],
-                'https://www.google.com:443',
+            'port on the whitelist' => [
+                'config' => ['fileurl_port_whitelist' => [443]],
+                'acceptedURL' => 'https://www.google.com:443',
             ],
         ];
     }
@@ -78,64 +79,65 @@ class RemoteFileFormFactoryTest extends SapphireTest
      * @param array $config Config to merge
      * @param string $acceptedURL OK url
      */
-    #[DataProvider('providerTestAcceptedURLs')]
+    #[DataProvider('provideAcceptedURLs')]
     public function testAcceptedURLs($config, $acceptedURL)
     {
         foreach ($config as $key => $value) {
             RemoteFileFormFactory::config()->set($key, $value);
         }
-
-        // Should pass
-        $builder = new RemoteFileFormFactory();
-        $fields = $builder->getForm(null, 'Form', [
-            'type' => 'edit',
-            'url' => $acceptedURL,
+        $builder = new EmbedPlacementFormFactory();
+        $form = $builder->getForm(null, 'Form', [
+            'Url' => $acceptedURL,
+            'Thumbnail' => '',
+            'Name' => '',
+            'Width' => 0,
+            'Height' => 0,
         ]);
-        $this->assertInstanceOf(Form::class, $fields);
+        $this->assertInstanceOf(Form::class, $form);
     }
 
-    public static function providerTestRejectedURLs()
+    public static function provideRejectedURLS()
     {
         return [
-            [
-                ['fileurl_scheme_blacklist' => ['https']],
-                'https://www.google.com'
+            'scheme on the blacklist' => [
+                'config' => ['fileurl_scheme_blacklist' => ['https']],
+                'rejectedURL' => 'https://www.google.com'
             ],
-            [
-                ['fileurl_scheme_whitelist' => ['http']],
-                'https://www.google.com'
+            'scheme not on the whitelist' => [
+                'config' => ['fileurl_scheme_whitelist' => ['http']],
+                'rejectedURL' => 'https://www.google.com'
             ],
-            [
-                ['fileurl_domain_blacklist' => ['www.amazon.com']],
-                'http://www.amazon.com'
+            'domain on the blacklist' => [
+                'config' => ['fileurl_domain_blacklist' => ['www.amazon.com']],
+                'rejectedURL' => 'http://www.amazon.com'
             ],
-            [
-                ['fileurl_domain_whitelist' => ['www.google.com']],
-                'http://www.amazon.com'
+            'domain not on the whitelist' => [
+                'config' => ['fileurl_domain_whitelist' => ['www.google.com']],
+                'rejectedURL' => 'http://www.amazon.com'
             ],
-            [
+            'IPv4 address on the blacklist' => [
                 # ipv4 blacklist
-                ['fileurl_domain_blacklist' => ['127.0.0.1']],
-                'http://127.0.0.1/'
+                'config' => ['fileurl_domain_blacklist' => ['127.0.0.1']],
+                'rejectedURL' => 'http://127.0.0.1/'
             ],
-            [
+            'full IPv6 address on the blacklist' => [
                 # ipv6 blacklist
-                ['fileurl_domain_blacklist' => ['[0:0:0:0:0:0:0:1]']],
-                'http://[0:0:0:0:0:0:0:1]/'
+                'config' => ['fileurl_domain_blacklist' => ['[0:0:0:0:0:0:0:1]']],
+                'rejectedURL' => 'http://[0:0:0:0:0:0:0:1]/'
             ],
-            [
+            'short IPv6 address on the blacklist' => [
                 # ipv6 blacklist
-                ['fileurl_domain_blacklist' => ['[::1]']],
-                'http://[::1]/'
+                'config' => ['fileurl_domain_blacklist' => ['[::1]']],
+                'rejectedURL' => 'http://[::1]/'
             ],
-            [
-                ['fileurl_port_blacklist' => [80]],
-                'http://www.google.com:80'
+            'port on the blacklist' => [
+                'config' => ['fileurl_port_blacklist' => [80]],
+                'rejectedURL' => 'http://www.google.com:80'
             ],
-            [
+            'port not on the whitelist' => [
                 # port-ommitted urls ignored
-                ['fileurl_port_whitelist' => [80]],
-                'http://www.google.com:443'
+                'config' => ['fileurl_port_whitelist' => [80]],
+                'rejectedURL' => 'http://www.google.com:443'
             ],
         ];
     }
@@ -145,21 +147,25 @@ class RemoteFileFormFactoryTest extends SapphireTest
      * @param string $rejectedURL rejected url
      * @param string $rejectedMessage
      */
-    #[DataProvider('providerTestRejectedURLs')]
+    #[DataProvider('provideRejectedURLS')]
     public function testRejectedURLS($config, $rejectedURL)
     {
-        $this->expectException(InvalidRemoteUrlException::class);
-
-        // Set config
         foreach ($config as $key => $value) {
             RemoteFileFormFactory::config()->set($key, $value);
         }
-
-        // Should throw error
-        $builder = new RemoteFileFormFactory();
-        $builder->getForm(null, 'Form', [
-            'type' => 'edit',
-            'url' => $rejectedURL,
-        ]);
+        $builder = new EmbedPlacementFormFactory();
+        try {
+            $builder->getForm(null, 'Form', [
+                'Url' => $rejectedURL,
+                'Thumbnail' => '',
+                'Name' => '',
+                'Width' => 0,
+                'Height' => 0,
+            ]);
+            $this->fail("$rejectedURL was accepted");
+        } catch (ApiException $e) {
+            $this->assertSame(400, $e->getResponse()->getStatusCode());
+            $this->assertSame('invalid_filter', $e->getErrors()[0]['code']);
+        }
     }
 }

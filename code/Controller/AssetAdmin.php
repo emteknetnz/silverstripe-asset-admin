@@ -6,14 +6,11 @@ use SilverStripe\Admin\LeftAndMain;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\AssetAdmin\Model\ThumbnailGenerator;
 use SilverStripe\Assets\File;
-use SilverStripe\Assets\Folder;
 use SilverStripe\Control\Controller;
 use SilverStripe\Security\PermissionProvider;
 
 /**
  * AssetAdmin is the 'file store' section of the CMS.
- * It carries the section's menu data and permission, and the thumbnail and file-data helpers that
- * UploadField and AssetAdminFile call.
  */
 class AssetAdmin extends LeftAndMain implements PermissionProvider
 {
@@ -98,60 +95,6 @@ class AssetAdmin extends LeftAndMain implements PermissionProvider
         return $this;
     }
 
-
-    /**
-     * Build the array containing the minimal attributes needed to render an UploadFieldItem.
-     *
-     * @param File $file
-     * @param bool $thumbnailLinks Set to true if thumbnail links should be included.
-     * Set to false to skip thumbnail link generation.
-     * Note: Thumbnail content is always generated to pre-optimise for future use, even if
-     * links are not generated.
-     * @return array
-     */
-    public function getMinimalistObjectFromData(File $file, $thumbnailLinks = true)
-    {
-        $object = array(
-            'id' => (int) $file->ID,
-            'parent' => null,
-            'title' => $file->Title,
-            'exists' => $file->exists(), // Broken file check
-            'category' => $file instanceof Folder ? 'folder' : $file->appCategory(),
-            'extension' => $file->Extension,
-            'size' => $file->AbsoluteSize,
-            'published' => ($file->hasMethod('isPublished')) ? $file->isPublished() : true,
-            'modified' => ($file->hasMethod('isModifiedOnDraft')) ? $file->isModifiedOnDraft() : false,
-            'draft' => ($file->hasMethod('isOnDraftOnly')) ? $file->isOnDraftOnly() : false,
-            'hasRestrictedAccess' => $file->hasRestrictedAccess(),
-            'isTrackedFormUpload' => $file->isTrackedFormUpload(),
-            'visibility' => $file->getVisibility()
-        );
-
-        $parent = $file->Parent();
-
-        if ($parent) {
-            $object['parent'] = array(
-                'id' => $parent->ID,
-                'title' => $parent->Title,
-                'filename' => $parent->Filename,
-            );
-        }
-
-        if ($file->getIsImage()) {
-            $thumbnails = $this->generateThumbnails($file, $thumbnailLinks);
-
-            if ($thumbnailLinks) {
-                $object = array_merge($object, $thumbnails);
-            }
-            // Save dimensions
-            $object['width'] = $file->getWidth();
-            $object['height'] = $file->getHeight();
-        } else {
-            $object['thumbnail'] = $file->PreviewLink();
-        }
-
-        return $object;
-    }
 
     /**
      * Generate thumbnails and provide links for a given file

@@ -7,7 +7,6 @@ use SilverStripe\AssetAdmin\Forms\FileContentField;
 use SilverStripe\AssetAdmin\Forms\FileFormFactory;
 use SilverStripe\AssetAdmin\Forms\FolderFormFactory;
 use SilverStripe\AssetAdmin\Forms\ImageFormFactory;
-use SilverStripe\AssetAdmin\Tests\Forms\FileFormBuilderTest\FileExtension;
 use Silverstripe\Assets\Dev\TestAssetStore;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
@@ -27,9 +26,6 @@ class FileFormBuilderTest extends SapphireTest
     protected function setUp(): void
     {
         parent::setUp();
-
-        // Dynamically assign fileowner as owner (otherwise it pollutes other tests)
-        FileFormBuilderTest\FileOwner::config()->set('owns', ['OwnedFile']);
 
         // Set backend and base url
         TestAssetStore::activate('FileFormBuilderTest');
@@ -58,7 +54,7 @@ class FileFormBuilderTest extends SapphireTest
         $file = $this->objFromFixture(File::class, 'file1');
         $controller = new AssetAdmin();
         $builder = new FileFormFactory();
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file, 'RequireLinkText' => false]);
+        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file]);
         // Verify file form is scaffolded correctly
         $this->assertEquals('EditForm', $form->getName());
         // Test fields exist
@@ -76,84 +72,8 @@ class FileFormBuilderTest extends SapphireTest
             $file->Created,
             $uploaded->dataValue()
         );
-        // Test actions exist
-        $this->assertNotNull($form->Actions()->fieldByName('Actions.action_save'));
-        $this->assertNotNull($form->Actions()->fieldByName('Actions.action_publish'));
-        $this->assertNotNull($form->Actions()->fieldByName('PopoverActions.action_replacefile'));
-        $this->assertNotNull($form->Actions()->fieldByName('PopoverActions.action_delete'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_unpublish'));
-    }
-
-    public function testEditFileFormWithPermissions()
-    {
-        // Add extension to simulate different permissions
-        File::add_extension(FileExtension::class);
-        $this->logInWithPermission('CMS_ACCESS_AssetAdmin');
-        /** @var File $file */
-        $file = $this->objFromFixture(File::class, 'file1');
-        $controller = new AssetAdmin();
-        $builder = new FileFormFactory();
-        FileExtension::$canDelete = false;
-        FileExtension::$canPublish = false;
-        FileExtension::$canEdit = false;
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file, 'RequireLinkText' => false]);
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_delete'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_replacefile'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_unpublish'));
-        FileExtension::$canDelete = false;
-        FileExtension::$canPublish = true;
-        FileExtension::$canEdit = false;
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file, 'RequireLinkText' => false]);
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_delete'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_replacefile'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_unpublish'));
-        FileExtension::$canDelete = true;
-        FileExtension::$canPublish = false;
-        FileExtension::$canEdit = false;
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file]);
-        $this->assertNotNull($form->Actions()->fieldByName('PopoverActions.action_delete'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_replacefile'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_unpublish'));
-        FileExtension::$canDelete = false;
-        FileExtension::$canPublish = false;
-        FileExtension::$canEdit = true;
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file]);
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_delete'));
-        $this->assertNotNull($form->Actions()->fieldByName('PopoverActions.action_replacefile'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_unpublish'));
-        FileExtension::$canDelete = true;
-        FileExtension::$canPublish = true;
-        FileExtension::$canUnpublish = true;
-        FileExtension::$canEdit = true;
-        $file->publishSingle();
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file, 'RequireLinkText' => false]);
-        $this->assertNotNull($form->Actions()->fieldByName('PopoverActions.action_delete'));
-        $this->assertNotNull($form->Actions()->fieldByName('PopoverActions.action_replacefile'));
-        $this->assertNotNull($form->Actions()->fieldByName('PopoverActions.action_unpublish'));
-        File::remove_extension(FileExtension::class);
-    }
-
-    /**
-     * Ensure unpublish has owner count
-     */
-    public function testUnpublishOwners()
-    {
-        $this->logInWithPermission('ADMIN');
-        // Publish one of the owners
-        /** @var FileFormBuilderTest\FileOwner $owner1 */
-        $owner1 = $this->objFromFixture(FileFormBuilderTest\FileOwner::class, 'owner1');
-        $owner1->publishSingle();
-        /** @var File $file */
-        $file = $this->objFromFixture(File::class, 'file1');
-        $file->publishSingle();
-        // Build new form
-        $controller = new AssetAdmin();
-        $builder = new FileFormFactory();
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file, 'RequireLinkText' => false]);
-        $unpublishAction = $form->Actions()->fieldByName('PopoverActions.action_unpublish');
-        $this->assertNotNull($unpublishAction);
-        $this->assertEquals(1, $unpublishAction->getSchemaData()['data']['owners']);
+        // The API serves the actions, so the form has none
+        $this->assertCount(0, $form->Actions());
     }
 
     public function testCreateFileForm()
@@ -162,7 +82,7 @@ class FileFormBuilderTest extends SapphireTest
         $file = $this->objFromFixture(File::class, 'file1');
         $controller = new AssetAdmin();
         $builder = new FileFormFactory();
-        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file, 'RequireLinkText' => false]);
+        $form = $builder->getForm($controller, 'EditForm', ['Record' => $file]);
         // Test fields
         /** @var LiteralField $fileSpecsField */
         $fileSpecsField = $form->Fields()->fieldByName('AssetEditorHeaderFieldGroup.FileSpecs');
@@ -170,8 +90,6 @@ class FileFormBuilderTest extends SapphireTest
             '<div class="editor__specs">11 bytes <span class="editor__status-flag">Draft</span></div>',
             $fileSpecsField->getContent()
         );
-        // Test actions
-        $this->assertNotNull($form->Actions()->fieldByName('Actions.action_save'));
     }
 
     public function testEditImageForm()
@@ -184,60 +102,6 @@ class FileFormBuilderTest extends SapphireTest
         $form = $builder->getForm($controller, 'EditForm', ['Record' => $image]);
         $this->assertInstanceOf(FileContentField::class, $form->Fields()->fieldByName('Content'));
         $this->assertNull($form->Fields()->fieldByName('PreviewImage'));
-    }
-
-    public function testInsertImageForm()
-    {
-        $this->logInWithPermission('CMS_ACCESS');
-        $image = $this->objFromFixture(Image::class, 'image1');
-        $controller = new AssetAdmin();
-        $builder = new ImageFormFactory();
-        $form = $builder->getForm(
-            $controller,
-            'EditForm',
-            ['Record' => $image, 'Type' => FileFormFactory::TYPE_INSERT_MEDIA]
-        );
-        // Check thumbnail
-        // Note: force_resample is turned off for testing
-        $altTextField = $form->Fields()->dataFieldByName('AltText');
-        $this->assertNotNull($altTextField);
-        // Ensure "insert" button exists
-        $this->assertTrue($image->canView());
-        $this->assertNotNull($form->Actions()->fieldByName('action_insert'));
-    }
-
-    public function testInsertImageFormDenied()
-    {
-        $this->logInWithPermission('SOME_PERMISSION');
-        $image = $this->objFromFixture(Image::class, 'image1');
-        $controller = new AssetAdmin();
-        $builder = new ImageFormFactory();
-        $form = $builder->getForm(
-            $controller,
-            'EditForm',
-            ['Record' => $image, 'Type' => FileFormFactory::TYPE_INSERT_MEDIA]
-        );
-        // Ensure "insert" button does not exist
-        $this->assertFalse($image->canView());
-        $this->assertNull($form->Actions()->fieldByName('action_insert'));
-    }
-
-    public function testInsertFileForm()
-    {
-        $this->logInWithPermission('CMS_ACCESS');
-        $image = $this->objFromFixture(Image::class, 'image1');
-        $controller = new AssetAdmin();
-        $builder = new ImageFormFactory();
-        $form = $builder->getForm(
-            $controller,
-            'EditForm',
-            ['Record' => $image, 'Type' => FileFormFactory::TYPE_INSERT_LINK, 'RequireLinkText' => false]
-        );
-        // Ensure form contains correct fields
-        $this->assertNotNull($form->Fields()->dataFieldByName('Description'));
-        $this->assertNotNull($form->Fields()->dataFieldByName('TargetBlank'));
-        // Don't show dimension tags
-        $this->assertNull($form->Fields()->dataFieldByName('InsertWidth'));
     }
 
     public function testFolderForm()
@@ -253,12 +117,5 @@ class FileFormBuilderTest extends SapphireTest
         $this->assertNull($form->Fields()->fieldByName('Editor.Usage'));
         $this->assertNull($form->Fields()->fieldByName('Content'));
         $this->assertNull($form->Fields()->fieldByName('PreviewImage'));
-        // Check actions
-        $this->assertNotNull($form->Actions()->fieldByName('action_save'));
-        $this->assertNotNull($form->Actions()->dataFieldByName('action_delete'));
-        $this->assertNull($form->Actions()->fieldByName('action_publish'));
-        $this->assertNull($form->Actions()->dataFieldByName('action_publish'));
-        $this->assertNull($form->Actions()->dataFieldByName('action_unpublish'));
-        $this->assertNull($form->Actions()->fieldByName('PopoverActions.action_replacefile'));
     }
 }

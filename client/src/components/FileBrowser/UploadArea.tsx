@@ -1,8 +1,7 @@
 /* eslint-disable jsx-a11y/control-has-associated-label -- the label around the file input names it */
 import { useId, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react';
-import { _t } from '@silverstripe/admin';
+import { _t, UploadLines } from '@silverstripe/admin';
 import type { Uploads } from '../../lib/uploadQueue';
-import UploadLines from './UploadLines';
 import './UploadArea.css';
 
 type UploadAreaProps = {
@@ -30,9 +29,14 @@ const UploadArea = ({ uploads, folderId, canUpload, children }: UploadAreaProps)
   };
 
   const enter = (event: DragEvent) => {
-    if (canUpload && hasFiles(event)) {
-      event.preventDefault();
-      setIsOver(true);
+    if (!hasFiles(event)) {
+      return;
+    }
+    // Also when no drop is taken, because the browser would open the file in place of the CMS
+    event.preventDefault();
+    setIsOver(canUpload);
+    if (!canUpload) {
+      event.dataTransfer.dropEffect = 'none';
     }
   };
 
@@ -46,10 +50,13 @@ const UploadArea = ({ uploads, folderId, canUpload, children }: UploadAreaProps)
 
   const takeDrop = (event: DragEvent) => {
     setIsOver(false);
-    if (!canUpload || !hasFiles(event)) {
+    if (!hasFiles(event)) {
       return;
     }
     event.preventDefault();
+    if (!canUpload) {
+      return;
+    }
     // The items can be read only while the drop event runs
     const chosen: File[] = [];
     Array.from(event.dataTransfer.items)

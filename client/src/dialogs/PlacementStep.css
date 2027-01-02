@@ -1,0 +1,15 @@
+.placement-step {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-3);
+}
+
+.placement-step__preview img {
+  max-width: 8rem;
+  max-height: 6rem;
+}
+
+.placement-step__title {
+  flex: 1;
+  overflow-wrap: anywhere;
+}

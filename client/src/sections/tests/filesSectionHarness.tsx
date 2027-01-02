@@ -95,6 +95,8 @@ export type Row = {
     size?: number | null;
     hasRestrictedAccess?: boolean;
     isTrackedFormUpload?: boolean;
+    category?: string;
+    extension?: string;
   };
   thumbnail?: string;
   lastEdited?: string;

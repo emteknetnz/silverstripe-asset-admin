@@ -12,12 +12,12 @@ import {
   useListPoints,
   useSelection,
 } from '@silverstripe/admin';
-import type { ListBulkAction } from '@silverstripe/admin';
+import type { ListBulkAction, ListTableProps } from '@silverstripe/admin';
 import { isSearchOn, PAGE_SIZE, type GalleryState } from '../../lib/galleryState';
 import type { FileView } from '../../lib/useFileView';
 import FileTable from './FileTable';
 import FileTile from './FileTile';
-import type { RenderFileLink } from './types';
+import { isFolderMeta, type FileChoice, type RenderFileLink } from './types';
 import './FileList.css';
 
 type FileListProps = {
@@ -28,7 +28,12 @@ type FileListProps = {
   renderLink: RenderFileLink;
   /** No checkboxes when not given */
   bulkActions?: ListBulkAction[];
+  choice?: FileChoice;
 };
+
+type ListRefusal = (
+  item: Parameters<NonNullable<ListTableProps['renderCell']>>[0],
+) => string | null;
 
 /** The list filter of a folder, or of a search, which names a folder only when limited to it */
 const getFilter = (folderId: number, state: GalleryState): Record<string, string> => {
@@ -45,7 +50,15 @@ const getFilter = (folderId: number, state: GalleryState): Record<string, string
 };
 
 /** The rows of a folder or of a search, as tiles or as a table: both views share one read */
-const FileList = ({ folderId, state, view, openId, renderLink, bulkActions }: FileListProps) => {
+const FileList = ({
+  folderId,
+  state,
+  view,
+  openId,
+  renderLink,
+  bulkActions,
+  choice,
+}: FileListProps) => {
   const listUrl = `${getApiUrl()}/assets/files`;
   const { data, error, total } = useList({
     listUrl,
@@ -56,20 +69,38 @@ const FileList = ({ folderId, state, view, openId, renderLink, bulkActions }: Fi
   const entry = useApiRoot().modules.assets?.resources.files;
   const items = data?.items ?? [];
   const { offset, sort, q, type, from, to, isWithin } = state;
+  const isFolderRow = (item: (typeof items)[number]) => isFolderMeta(item.meta);
+  const getRefusal: ListRefusal = (item) =>
+    isFolderMeta(item.meta) ? null : (choice?.getRefusal(item.meta, item.ID) ?? null);
+  const canCheck = (item: (typeof items)[number]) =>
+    choice === undefined || (!isFolderRow(item) && getRefusal(item) === null);
   // Whatever changes the rows on show unchecks them all
   const selection = useSelection(
-    items,
+    items.filter(canCheck),
     JSON.stringify([view, offset, sort, q, type, from, to, isWithin]),
   );
   const context = useListContext(listUrl, { q, sort }, selection);
   const points = useListPoints(
-    entry?.extensions ?? [],
+    // An extension writes its items for the section, which a dialog does not have
+    choice ? [] : (entry?.extensions ?? []),
     entry,
     context,
     bulkActions,
     [],
     view === 'table',
   );
+  const limitError = choice?.getLimitError?.(selection.rows.length) ?? null;
+  const bulkButtons =
+    limitError === null
+      ? points.bulkActions
+      : points.bulkActions.map((action) => ({ ...action, disabled: true }));
+  const renderRowLink: RenderFileLink = (target, props) => {
+    const row =
+      choice && bulkActions && target.kind === 'file'
+        ? items.find((item) => item.ID === target.id)
+        : undefined;
+    return renderLink(target, { ...props, onCheck: row && (() => selection.toggle(row)) });
+  };
   const rootRef = useRef<HTMLDivElement>(null);
   const hadChecked = useRef(false);
   const hasChecked = selection.rows.length > 0;
@@ -121,11 +152,13 @@ const FileList = ({ folderId, state, view, openId, renderLink, bulkActions }: Fi
           total={total}
           state={state}
           openId={openId}
-          renderLink={renderLink}
+          renderLink={renderRowLink}
           selection={
             isSelectable
               ? {
-                  isChecked: selection.isChecked,
+                  isChecked: (item) => canCheck(item) && selection.isChecked(item),
+                  hasCheckbox: (item) => choice === undefined || !isFolderRow(item),
+                  isDisabled: (item) => !canCheck(item),
                   areAllChecked: selection.areAllChecked,
                   label: (item) => item.meta.title ?? '',
                   onToggle: selection.toggle,
@@ -133,6 +166,7 @@ const FileList = ({ folderId, state, view, openId, renderLink, bulkActions }: Fi
                 }
               : undefined
           }
+          getRefusal={getRefusal}
           rowStart={points.rowStart}
           afterRows={points.afterRows}
         />
@@ -147,9 +181,14 @@ const FileList = ({ folderId, state, view, openId, renderLink, bulkActions }: Fi
               id={item.ID}
               meta={item.meta}
               isOpen={item.ID === openId}
-              renderLink={renderLink}
-              isChecked={selection.isChecked(item)}
-              onToggle={isSelectable ? () => selection.toggle(item) : undefined}
+              renderLink={renderRowLink}
+              isChecked={canCheck(item) && selection.isChecked(item)}
+              onToggle={
+                isSelectable && (choice === undefined || !isFolderRow(item))
+                  ? () => selection.toggle(item)
+                  : undefined
+              }
+              refusal={getRefusal(item)}
             />
           ))}
         </ul>
@@ -178,7 +217,7 @@ const FileList = ({ folderId, state, view, openId, renderLink, bulkActions }: Fi
             {selectAllText}
           </label>
         )}
-        <ListBulkActions actions={points.bulkActions} rows={selection.rows} context={context} />
+        <ListBulkActions actions={bulkButtons} rows={selection.rows} context={context} />
         {selection.rows.length > 0 && (
           <>
             <span>
@@ -193,6 +232,8 @@ const FileList = ({ folderId, state, view, openId, renderLink, bulkActions }: Fi
           </>
         )}
         <ListToolbarItems items={points.toolbarItems} context={context} />
+        {/* Always there with a limit, so that a screen reader says the line when it appears */}
+        {choice?.getLimitError && <div role="status">{limitError}</div>}
       </div>
       {renderRows()}
     </div>

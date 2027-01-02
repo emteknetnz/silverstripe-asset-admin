@@ -1,3 +1,4 @@
+import { createUploadQueue } from '@silverstripe/admin';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -9,7 +10,7 @@ import {
 } from '../../../../../admin/client/src/esm/tests/queryClientHarness';
 import { flush } from '../../../../../admin/client/src/esm/tests/shellHarness';
 import { API_ROOT, LIST_PATH, stubRoutes } from '../../sections/tests/filesSectionHarness';
-import { createUploadQueue, useUploads } from '../uploadQueue';
+import { useUploads } from '../uploadQueue';
 import { createFile, stubUploads } from './uploadHarness';
 
 afterEach(() => {
@@ -53,10 +54,10 @@ const add = async (result: Hook, names: string[], folderId: number) => {
 };
 
 const readItems = (result: Hook) =>
-  result.current.items.map(({ name, status, folderId, message }) => ({
+  result.current.items.map(({ name, status, address, message }) => ({
     name,
     status,
-    folderId,
+    address,
     message,
   }));
 
@@ -78,7 +79,7 @@ test.each([
   const { result, uploads } = setUp();
   await add(result, [A, B, C, D], folderId);
   expect(uploads.sent()).toEqual([A, B, C].map((name) => ({ path, name })));
-  const item = (name: string, status: string) => ({ name, status, folderId, message: '' });
+  const item = (name: string, status: string) => ({ name, status, address: path, message: '' });
   expect(readItems(result)).toEqual([
     item(A, 'uploading'),
     item(B, 'uploading'),
@@ -135,7 +136,7 @@ test.each<{ name: string; end: (uploads: Uploading) => Promise<void>; message: u
     expect(readItems(result).find(({ name }) => name === B)).toEqual({
       name: B,
       status: 'failed',
-      folderId: 2,
+      address: FOLDER_PATH,
       message: row.message,
     }),
   );
@@ -188,21 +189,21 @@ test('two calls of add share the limit and keep their own folders', async () => 
     { path: FOLDER_PATH, name: B },
     { path: otherPath, name: same },
   ]);
-  const read = () => result.current.items.map(({ name, folderId }) => [name, folderId]);
+  const read = () => result.current.items.map(({ name, address }) => [name, address]);
   expect(read()).toEqual([
-    [same, 2],
-    [B, 2],
-    [same, 5],
-    [D, 5],
+    [same, FOLDER_PATH],
+    [B, FOLDER_PATH],
+    [same, otherPath],
+    [D, otherPath],
   ]);
   expect(new Set(result.current.items.map(({ key }) => key)).size).toBe(4);
 
   act(() => result.current.cancel(result.current.items[0].key));
   await flush();
   expect(read()).toEqual([
-    [B, 2],
-    [same, 5],
-    [D, 5],
+    [B, FOLDER_PATH],
+    [same, otherPath],
+    [D, otherPath],
   ]);
   expect(uploads.sent().at(-1)).toEqual({ path: otherPath, name: D });
 });
@@ -221,10 +222,10 @@ test('waiting files start with nothing on the screen, and the lines are there af
 
   const again = renderUploads(queue).result;
   expect(readItems(again)).toEqual([
-    { name: B, status: 'failed', folderId: 2, message: REFUSED },
-    { name: C, status: 'uploading', folderId: 2, message: '' },
-    { name: D, status: 'uploading', folderId: 2, message: '' },
-    { name: E, status: 'uploading', folderId: 2, message: '' },
+    { name: B, status: 'failed', address: FOLDER_PATH, message: REFUSED },
+    { name: C, status: 'uploading', address: FOLDER_PATH, message: '' },
+    { name: D, status: 'uploading', address: FOLDER_PATH, message: '' },
+    { name: E, status: 'uploading', address: FOLDER_PATH, message: '' },
   ]);
 
   await uploads.succeed(C);

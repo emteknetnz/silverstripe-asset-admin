@@ -128,7 +128,8 @@ class FilesResourceTest extends FilesApiTestCase
             if ($index === 0) {
                 $this->assertTrue($store->exists($image->getFilename(), $image->getHash(), $variant));
             }
-            $this->assertSame($image->ThumbnailURL(352, 264), $byID[(int) $image->ID]);
+            $expected = $image->ThumbnailURL(352, 264) . '?vid=' . substr($image->getHash(), 0, 10);
+            $this->assertSame($expected, $byID[(int) $image->ID]);
             $this->assertNotSame($image->getIcon(), $byID[(int) $image->ID]);
             $this->assertSame($text->getIcon(), $byID[(int) $text->ID]);
             $this->assertSame($sub->getIcon(), $byID[(int) $sub->ID]);
@@ -142,7 +143,8 @@ class FilesResourceTest extends FilesApiTestCase
         foreach (['', FilesResourceTest::EDITOR] as $query) {
             $record = $this->readRecord($this->fileUrl($image, $query));
             $this->assertSame(Image::class, $record['meta']['className']);
-            $this->assertSame($image->ThumbnailURL(352, 264), $record['meta']['thumbnail']);
+            $expected = $image->ThumbnailURL(352, 264) . '?vid=' . substr($image->getHash(), 0, 10);
+            $this->assertSame($expected, $record['meta']['thumbnail']);
         }
     }
 

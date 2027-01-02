@@ -1,0 +1,5 @@
+.proportion-constraint-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ss-space-3);
+}

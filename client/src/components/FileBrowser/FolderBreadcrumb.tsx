@@ -9,10 +9,17 @@ type FolderBreadcrumbProps = {
   folder: ApiRecord | null;
   openId: number | null;
   renderLink: RenderFileLink;
+  hasEdit: boolean;
 };
 
-/** "Files > ancestors > folder", with "Edit" and "up" for a folder that is read */
-const FolderBreadcrumb = ({ folderId, folder, openId, renderLink }: FolderBreadcrumbProps) => {
+/** "Files > ancestors > folder", with "up" and, where asked for, "Edit" for a folder that is read */
+const FolderBreadcrumb = ({
+  folderId,
+  folder,
+  openId,
+  renderLink,
+  hasEdit,
+}: FolderBreadcrumbProps) => {
   const ancestors = folder?.meta.ancestors ?? [];
   const files = _t('AssetAdmin.FILES', 'Files');
 
@@ -33,10 +40,11 @@ const FolderBreadcrumb = ({ folderId, folder, openId, renderLink }: FolderBreadc
       </nav>
       {folder && (
         <>
-          {renderLink(
-            { kind: 'file', id: folderId },
-            { children: _t('AssetAdmin.EDIT', 'Edit'), isCurrent: openId === folderId },
-          )}
+          {hasEdit &&
+            renderLink(
+              { kind: 'file', id: folderId },
+              { children: _t('AssetAdmin.EDIT', 'Edit'), isCurrent: openId === folderId },
+            )}
           {renderLink(
             { kind: 'folder', id: ancestors.at(-1)?.ID ?? 0 },
             { children: _t('AssetAdmin.BACK_DESCRIPTION', 'Navigate up a level') },

@@ -5,6 +5,8 @@ namespace SilverStripe\AssetAdmin\Tests\Api;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaUploadPickerTest\UploadPickerRecord;
+use SilverStripe\AssetAdmin\Api\FileUploader;
+use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\AssetAdmin\Tests\Api\UploadPlaceTest\PlainRecord;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
@@ -134,133 +136,53 @@ class UploadPlaceTest extends FilesApiTestCase
         $this->assertSame(0, $this->decode($response)['ParentID']);
     }
 
-    public static function provideDefaultFolderTakesTheFile(): array
+    public static function provideUploadWithAFolderValueAndNoContextLandsAtTheTopLevel(): array
     {
         return [
-            'folder on disk' => [
-                'hasFolder' => true,
+            'default' => [
+                'query' => '?folder=default',
             ],
-            'no folder' => [
-                'hasFolder' => false,
-            ],
-        ];
-    }
-
-    #[DataProvider('provideDefaultFolderTakesTheFile')]
-    public function testDefaultFolderTakesTheFile(bool $hasFolder): void
-    {
-        $existing = $hasFolder ? $this->createFolder('Uploads') : null;
-        if (!$hasFolder) {
-            $this->assertNull($this->findUploads());
-        }
-        $this->actAs('administrator');
-        $response = $this->upload(UploadPlaceTest::ROOT . '?folder=default');
-        $this->assertStatus(201, $response);
-        $folders = Folder::get()->filter('Name', 'Uploads');
-        $this->assertCount(1, $folders);
-        $uploads = $folders->first();
-        $this->assertSame(0, (int) $uploads->ParentID);
-        if ($existing) {
-            $this->assertSame($existing->ID, $uploads->ID);
-        }
-        $body = $this->decode($response);
-        $this->assertSame((int) $uploads->ID, $body['ParentID']);
-        $this->assertSame('Uploads/notes.txt', $this->storedDraft($body['ID'])->getFilename());
-    }
-
-    public static function provideDefaultFolderChecksThePermission(): array
-    {
-        return [
-            'folder the user may edit' => [
-                'folder' => 'open',
-                'status' => 201,
-            ],
-            'folder the user may not edit' => [
-                'folder' => 'closed',
-                'status' => 403,
-            ],
-            'no folder' => [
-                'folder' => 'none',
-                'status' => 403,
-            ],
-        ];
-    }
-
-    #[DataProvider('provideDefaultFolderChecksThePermission')]
-    public function testDefaultFolderChecksThePermission(string $folder, int $status): void
-    {
-        if ($folder === 'open') {
-            $this->createOpenFolder('Uploads');
-        } else {
-            if ($folder === 'closed') {
-                $this->createFolder('Uploads', ['CanEditType' => 'OnlyTheseUsers']);
-            }
-            $this->actAs('editor');
-        }
-        $count = File::get()->count();
-        $response = $this->upload(UploadPlaceTest::ROOT . '?folder=default');
-        if ($status === 201) {
-            $this->assertStatus(201, $response);
-            $this->assertSame((int) $this->findUploads()->ID, $this->decode($response)['ParentID']);
-            $this->assertSame($count + 1, File::get()->count());
-            return;
-        }
-        $this->assertSingleError(403, 'forbidden', $response);
-        $this->assertSame($count, File::get()->count());
-        if ($folder === 'none') {
-            $this->assertNull($this->findUploads());
-        }
-    }
-
-    public static function provideAnotherFolderValueIsRefused(): array
-    {
-        return [
             'another word' => [
-                'query' => '?folder=other',
-            ],
-            'empty' => [
-                'query' => '?folder=',
-            ],
-            'another letter case' => [
-                'query' => '?folder=Default',
-            ],
-            'folder ID' => [
-                'query' => '?folder=1',
-            ],
-            'list' => [
-                'query' => '?folder[]=default',
+                'query' => '?folder=Other',
             ],
         ];
     }
 
-    #[DataProvider('provideAnotherFolderValueIsRefused')]
-    public function testAnotherFolderValueIsRefused(string $query): void
+    #[DataProvider('provideUploadWithAFolderValueAndNoContextLandsAtTheTopLevel')]
+    public function testUploadWithAFolderValueAndNoContextLandsAtTheTopLevel(string $query): void
     {
         $this->actAs('administrator');
-        $count = File::get()->count();
+        $folderCount = Folder::get()->count();
         $response = $this->upload(UploadPlaceTest::ROOT . $query);
-        $this->assertSingleError(400, 'invalid_filter', $response);
-        $this->assertSame($count, File::get()->count());
-        $this->assertNull($this->findUploads());
+        $this->assertStatus(201, $response);
+        $this->assertSame(0, $this->decode($response)['ParentID']);
+        $this->assertSame($folderCount, Folder::get()->count());
     }
 
     public static function provideUploadBelowAFolderLandsInThatFolder(): array
     {
         return [
             'no query' => [
-                'query' => '',
+                'hasContext' => false,
             ],
-            'default folder' => [
-                'query' => '?folder=default',
+            'context of a field' => [
+                'hasContext' => true,
             ],
         ];
     }
 
     #[DataProvider('provideUploadBelowAFolderLandsInThatFolder')]
-    public function testUploadBelowAFolderLandsInThatFolder(string $query): void
+    public function testUploadBelowAFolderLandsInThatFolder(bool $hasContext): void
     {
         $target = $this->createFolder('Target');
         $this->actAs('administrator');
+        $query = '';
+        if ($hasContext) {
+            $record = UploadPickerRecord::create(['Title' => 'No image']);
+            $record->write();
+            $context = ['record' => 'place-test/records/' . $record->ID, 'relation' => 'Image'];
+            $query = '?' . http_build_query(['context' => $context]);
+        }
         $response = $this->upload($this->fileUrl($target, '/children' . $query));
         $this->assertStatus(201, $response);
         $body = $this->decode($response);
@@ -294,13 +216,29 @@ class UploadPlaceTest extends FilesApiTestCase
         $folderCount = Folder::get()->count();
         $field = $this->readPickerField('admin/api/place-test/records/' . $id . '/schema', 'ImageID');
         $this->assertSame('ApiUploadPicker', $field['component']);
+        $picker = $field['data']['picker'];
+        [$path, $queryString] = explode('?', $picker['upload'], 2) + [1 => ''];
+        $this->assertSame(Director::baseURL() . 'admin/api/assets/files', $path);
+        parse_str($queryString, $query);
+        $context = ['record' => 'place-test/records/' . $id, 'relation' => 'Image'];
+        if ($isNew) {
+            $context += ['class' => UploadPickerRecord::class, 'parent' => '0'];
+        }
+        $this->assertEquals(['context' => $context], $query);
+        unset($picker['upload']);
+        $extensions = UploadField::create('Image')->setAllowedFileCategories('image/supported')->getAllowedExtensions();
         $this->assertEquals([
             'kind' => 'upload',
             'multiple' => false,
             'list' => Director::baseURL() . 'admin/api/assets/files',
-            'upload' => Director::baseURL() . 'admin/api/assets/files?folder=default',
             'selected' => [],
-        ], $field['data']['picker']);
+            'extensions' => array_values($extensions),
+            'folder' => 0,
+            'canUpload' => true,
+            'maxFiles' => null,
+            'chooser' => FileUploader::class,
+        ], $picker);
+        $this->assertSame(array_values($extensions), $picker['extensions']);
         $this->assertSame($folderCount, Folder::get()->count());
         $this->assertNull($this->findUploads());
     }
@@ -314,5 +252,11 @@ class UploadPlaceTest extends FilesApiTestCase
         $this->assertSame($list, $field['data']['picker']['list']);
         $this->assertArrayHasKey('upload', $field['data']['picker']);
         $this->assertSame($list, $field['data']['picker']['upload']);
+        $this->assertArrayHasKey('extensions', $field['data']['picker']);
+        $this->assertSame([], $field['data']['picker']['extensions']);
+        $this->assertSame(0, $field['data']['picker']['folder']);
+        $this->assertTrue($field['data']['picker']['canUpload']);
+        $this->assertNull($field['data']['picker']['maxFiles']);
+        $this->assertArrayNotHasKey('chooser', $field['data']['picker']);
     }
 }

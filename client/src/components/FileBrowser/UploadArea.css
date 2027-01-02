@@ -10,27 +10,6 @@
   }
 }
 
-.upload-area__lines {
-  padding: 0;
-  margin: 0 0 var(--ss-space-3);
-  list-style: none;
-}
-
-.upload-area__line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--ss-space-2);
-}
-
-.upload-area__name {
-  overflow-wrap: anywhere;
-}
-
-.upload-area__error {
-  color: var(--ss-color-danger);
-}
-
 .upload-area__notice {
   position: absolute;
   inset: 0;

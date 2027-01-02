@@ -2,9 +2,9 @@
 
 namespace SilverStripe\AssetAdmin\Forms;
 
-use SilverStripe\AssetAdmin\Controller\AssetAdmin;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
+use SilverStripe\Assets\FolderNameFilter;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Forms\FileHandleField;
@@ -68,11 +68,6 @@ class UploadField extends FormField implements FileHandleField
      */
     protected $allowedMaxFileNumber = null;
 
-    /**
-     * Set the max amount of parallel uploads
-     */
-    protected int $maxParallelUploads = 2;
-
     protected $inputType = 'file';
 
     protected $schemaDataType = FormField::SCHEMA_DATA_TYPE_CUSTOM;
@@ -104,57 +99,23 @@ class UploadField extends FormField implements FileHandleField
         }
     }
 
-    public function getSchemaDataDefaults()
-    {
-        $defaults = parent::getSchemaDataDefaults();
-        // use array_values to ensure 0-based so does not get converted to a JS object
-        $defaults['data']['maxFilesize'] = $this->getAllowedMaxFileSize() / 1024 / 1024;
-        $defaults['data']['maxFiles'] = $this->getAllowedMaxFileNumber();
-        $defaults['data']['maxParallelUploads'] = $this->getMaxParallelUploads();
-        $defaults['data']['multi'] = $this->getIsMultiUpload();
-        $defaults['data']['parentid'] = $this->getFolderID();
-        $defaults['data']['canUpload'] = $this->getUploadEnabled();
-        $defaults['data']['canAttach'] = $this->getAttachEnabled();
-
-        return $defaults;
-    }
-
-    /**
-     * Get ID of target parent folder
-     *
-     * @return int
-     */
-    protected function getFolderID()
-    {
-        $folderName = $this->getFolderName();
-        if (!$folderName) {
-            return 0;
-        }
-        $folder = Folder::find_or_make($folderName);
-        return $folder ? $folder->ID : 0;
-    }
-
     public function getSchemaStateDefaults()
     {
         $state = parent::getSchemaStateDefaults();
-        $state['data']['files'] = $this->getEncodedItems();
         $state['value'] = $this->getFormattedValue() ?: ['Files' => []];
         return $state;
     }
 
     /**
-     * Encode selected values for react
+     * Sets the value to exactly these files, with no view check. The caller checks that the user may link each one.
      *
-     * @return array
+     * @param array<int|string> $ids
      */
-    protected function getEncodedItems()
+    public function setFileIDs(array $ids): static
     {
-        $assetAdmin = AssetAdmin::singleton();
-        $fileData = [];
-        foreach ($this->getItems() as $file) {
-            $fileData[] = $assetAdmin->getMinimalistObjectFromData($file);
-        }
-        return $fileData;
+        $ids = array_values(array_unique($ids));
+        $this->value = $ids ? ['Files' => $ids] : null;
+        return $this;
     }
 
     /**
@@ -182,6 +143,26 @@ class UploadField extends FormField implements FileHandleField
         // One batch check for every candidate, as File::canView() would make for each
         $viewable = File::singleton()->getPermissionChecker()->canViewMultiple($list->column('ID'), $member);
         return $list->filter('ID', array_keys(array_filter($viewable)) ?: [0]);
+    }
+
+    /**
+     * The upload folder of the field, null when it is the top level or any level of it does not exist. It makes none.
+     */
+    public function findUploadFolder(): ?Folder
+    {
+        $filter = FolderNameFilter::create();
+        $folder = null;
+        // The split and the names that Folder::find_or_make() looks for
+        foreach (array_filter(preg_split('#[/\\\\]+#', (string) $this->getFolderName())) as $part) {
+            $folder = Folder::get()->filter([
+                'ParentID' => $folder ? $folder->ID : 0,
+                'Name' => [$filter->filter($part), $part],
+            ])->first();
+            if (!$folder) {
+                return null;
+            }
+        }
+        return $folder;
     }
 
     /**
@@ -225,16 +206,6 @@ class UploadField extends FormField implements FileHandleField
     public function getAllowedMaxFileNumber()
     {
         return $this->allowedMaxFileNumber;
-    }
-
-    /**
-     * Returns the max allowed filesize
-     *
-     * @return null|int
-     */
-    public function getAllowedMaxFileSize()
-    {
-        return $this->getValidator()->getLargestAllowedMaxFileSize();
     }
 
     /**
@@ -293,7 +264,8 @@ class UploadField extends FormField implements FileHandleField
             $maxFiles = $this->getAllowedMaxFileNumber();
             /** @var SS_List<File> $items */
             $items = $this->getItems();
-            $count = $items->count();
+            // Not the items, which leave out a file that setFileIDs() keeps and the user cannot view
+            $count = count($this->getItemIDs());
             // Validate file count
             if ($maxFiles && $count > $maxFiles) {
                 $result->addFieldError($this->getName(), _t(
@@ -346,23 +318,6 @@ class UploadField extends FormField implements FileHandleField
     public function setUploadEnabled($uploadEnabled)
     {
         $this->uploadEnabled = $uploadEnabled;
-        return $this;
-    }
-
-    /**
-     * Get the amount of max parallel uploads
-     */
-    public function getMaxParallelUploads(): int
-    {
-        return $this->maxParallelUploads;
-    }
-
-    /**
-     * Set amount of max parallel uploads
-     */
-    public function setMaxParallelUploads(int $maxParallelUploads): static
-    {
-        $this->maxParallelUploads = $maxParallelUploads;
         return $this;
     }
 

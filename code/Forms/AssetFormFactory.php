@@ -13,13 +13,11 @@ use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
-use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\FormFactory;
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\HiddenField;
 use SilverStripe\Forms\ListboxField;
 use SilverStripe\Forms\OptionsetField;
-use SilverStripe\Forms\PopoverField;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\Validation\RequiredFieldsValidator;
 use SilverStripe\Forms\Tab;
@@ -29,7 +27,6 @@ use SilverStripe\Forms\TreeDropdownField;
 use SilverStripe\Forms\TreeMultiselectField;
 use SilverStripe\Security\InheritedPermissions;
 use SilverStripe\Security\Member;
-use SilverStripe\VersionedAdmin\Extensions\FileArchiveExtension;
 use SilverStripe\Forms\SearchableMultiDropdownField;
 
 abstract class AssetFormFactory implements FormFactory
@@ -37,26 +34,6 @@ abstract class AssetFormFactory implements FormFactory
     use Extensible;
     use Injectable;
     use Configurable;
-
-    /**
-     * Insert into HTML content area as a media object
-     */
-    const TYPE_INSERT_MEDIA = 'insert-media';
-
-    /**
-     * Insert into HTML content area as a link
-     */
-    const TYPE_INSERT_LINK = 'insert-link';
-
-    /**
-     * Select file by ID only
-     */
-    const TYPE_SELECT = 'select';
-
-    /**
-     * Edit form: Default
-     */
-    const TYPE_ADMIN = 'admin';
 
     public function __construct()
     {
@@ -78,9 +55,9 @@ abstract class AssetFormFactory implements FormFactory
         }
 
         $fields = $this->getFormFields($controller, $name, $context);
-        $actions = $this->getFormActions($controller, $name, $context);
         $validator = $this->getValidator($controller, $name, $context);
-        $form = Form::create($controller, $name, $fields, $actions, $validator);
+        // The API serves the actions of a file itself, so the form has none
+        $form = Form::create($controller, $name, $fields, FieldList::create(), $validator);
 
         // Extend form
         $this->invokeWithExtensions('updateForm', $form, $controller, $name, $context);
@@ -91,9 +68,8 @@ abstract class AssetFormFactory implements FormFactory
             $record = $context['Record'];
             $form->loadDataFrom($record);
 
-            // Mark as readonly for some types
             // A new record is checked with canCreate() by the caller, and canEdit() may refuse it
-            if ($this->getFormType($context) === AssetFormFactory::TYPE_ADMIN && $record->isInDB() && !$record->canEdit()) {
+            if ($record->isInDB() && !$record->canEdit()) {
                 $form->makeReadonly();
             }
         }
@@ -119,17 +95,6 @@ abstract class AssetFormFactory implements FormFactory
     }
 
     /**
-     * Get form type from 'type' context
-     *
-     * @param array $context
-     * @return string
-     */
-    protected function getFormType($context)
-    {
-        return empty($context['Type']) ? static::TYPE_ADMIN : $context['Type'];
-    }
-
-    /**
      * Gets the main tabs for the file edit form
      *
      * @param File $record
@@ -145,76 +110,6 @@ abstract class AssetFormFactory implements FormFactory
                 $this->getFormFieldSecurityTab($record, $context),
             ]
         );
-    }
-
-    /**
-     * @param File $record
-     * @return FormAction
-     */
-    protected function getSaveAction($record)
-    {
-        if ($record && $record->isInDB() && $record->canEdit()) {
-            $action = FormAction::create('save', _t(__CLASS__ . '.SAVE', 'Save'))
-                ->setIcon('save')
-                ->setSchemaState([
-                    'data' => [
-                        'pristineTitle' => _t(__CLASS__ . '.SAVED', 'Saved'),
-                        'pristineIcon' => 'tick',
-                        'dirtyTitle' => _t(__CLASS__ . '.SAVE', 'Save'),
-                        'dirtyIcon' => 'save',
-                        'pristineClass' => 'btn-outline-primary',
-                        'dirtyClass' => '',
-                    ],
-                ]);
-
-            return $action;
-        }
-        return null;
-    }
-
-    /**
-     * Get delete action, if this record is deletable
-     *
-     * @param File $record
-     * @return FormAction
-     */
-    protected function getDeleteAction($record)
-    {
-        // Delete action
-        $archiveFiles = class_exists(FileArchiveExtension::class) && File::singleton()->isArchiveFieldEnabled();
-        if ($record && $record->isInDB() && $record->canDelete()) {
-            if ($archiveFiles) {
-                $deleteText = _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.ARCHIVE_BUTTON', 'Archive');
-            } else {
-                $deleteText = _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.DELETE_BUTTON', 'Delete');
-            }
-            return FormAction::create('delete', $deleteText)
-                ->setIcon($archiveFiles ? 'box' : 'trash-bin');
-        }
-        return null;
-    }
-
-    /**
-     * @param RequestHandler $controller
-     * @param string $formName
-     * @param array $context
-     * @return FieldList
-     */
-    protected function getFormActions(?RequestHandler $controller, $formName, $context = [])
-    {
-        $record = isset($context['Record']) ? $context['Record'] : null;
-
-        $actions = new FieldList();
-        if ($saveAction = $this->getSaveAction($record)) {
-            $actions->push($saveAction);
-        }
-        $menu = $this->getPopoverMenu($record);
-        if ($menu && $menu->FieldList()->count()) {
-            $actions->push($menu);
-        }
-
-        $this->invokeWithExtensions('updateFormActions', $actions, $controller, $formName, $context);
-        return $actions;
     }
 
     /**
@@ -240,8 +135,8 @@ abstract class AssetFormFactory implements FormFactory
         );
         if ($record?->isInDB()) {
             $fields->push(HiddenField::create('ID', $record->ID));
-            // A folder has no stored file, and only the edit form replaces one
-            if (!$record instanceof Folder && $this->getFormType($context) === AssetFormFactory::TYPE_ADMIN) {
+            // A folder has no stored file
+            if (!$record instanceof Folder) {
                 $contentField = FileContentField::create('Content', _t(__CLASS__ . '.CONTENT', 'File'))
                     ->setFile($record);
                 $fields->insertAfter('AssetEditorHeaderFieldGroup', $contentField);
@@ -250,44 +145,6 @@ abstract class AssetFormFactory implements FormFactory
 
         $this->invokeWithExtensions('updateFormFields', $fields, $controller, $formName, $context);
         return $fields;
-    }
-
-    /**
-     * Build popup menu
-     *
-     * @param File $record
-     * @return PopoverField
-     */
-    protected function getPopoverMenu($record)
-    {
-        // Build popover actions
-        $popoverActions = $this->getPopoverActions($record);
-        if ($popoverActions) {
-            return PopoverField::create($popoverActions)
-                ->setPlacement('top')
-                ->setName('PopoverActions')
-                ->setButtonTooltip(_t(
-                    'SilverStripe\\AssetAdmin\\Forms\\FileFormFactory.OTHER_ACTIONS',
-                    'Other actions'
-                ));
-        }
-        return null;
-    }
-
-    /**
-     * Get actions that go into the Popover menu
-     *
-     * @param File $record
-     * @return array
-     */
-    protected function getPopoverActions($record)
-    {
-        $actions = [
-            $this->getDeleteAction($record)
-        ];
-
-        $this->invokeWithExtensions('updatePopoverActions', $actions, $record);
-        return array_filter($actions ?? []);
     }
 
     /**

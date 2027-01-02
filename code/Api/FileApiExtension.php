@@ -307,8 +307,21 @@ class FileApiExtension extends Extension
         $url = $file instanceof Folder
             ? $file->getIcon()
             : $file->ThumbnailURL($config->get('thumbnail_width'), $config->get('thumbnail_height'));
-        $meta['thumbnail'] = (string) $url;
+        $meta['thumbnail'] = $this->addThumbnailVersion((string) $url);
         $meta['file'] = $this->createFacts($isListRow);
+    }
+
+    /**
+     * A published file keeps its address when its bytes change, so the hash makes a browser read the new picture.
+     */
+    private function addThumbnailVersion(string $url): string
+    {
+        $file = $this->getOwner();
+        // An icon and a data address do not change with the bytes of the file
+        if ($url === '' || str_starts_with($url, 'data:') || $file instanceof Folder || $url === $file->getIcon()) {
+            return $url;
+        }
+        return $url . (str_contains($url, '?') ? '&' : '?') . 'vid=' . substr((string) $file->getHash(), 0, 10);
     }
 
     /**

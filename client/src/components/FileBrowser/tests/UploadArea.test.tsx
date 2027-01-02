@@ -1,5 +1,6 @@
 /* eslint-disable max-lines -- every case of the uploads on screen, which one command runs */
 /* eslint-disable react/jsx-no-literals, no-restricted-syntax -- the host of the area is no product text */
+import { createUploadQueue } from '@silverstripe/admin';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentType, ReactNode } from 'react';
@@ -14,7 +15,7 @@ import {
   getLine,
   stubUploads,
 } from '../../../lib/tests/uploadHarness';
-import { createUploadQueue, useUploads, type Uploads } from '../../../lib/uploadQueue';
+import { useUploads, type Uploads } from '../../../lib/uploadQueue';
 import {
   answerNotFound,
   answerWith,

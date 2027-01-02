@@ -102,25 +102,14 @@ class UploadFieldTest extends SapphireTest
                 'multiple' => false,
             ],
             'autoFocus' => false,
-            'data' => [
-                'maxFilesize' => $field->getAllowedMaxFileSize() / 1024 / 1024,
-                'maxFiles' => null,
-                'maxParallelUploads' => 2,
-                'multi' => false,
-                'parentid' => 0,
-                'canUpload' => true,
-                'canAttach' => true,
-                'maxParallelUploads' => 2,
-            ],
+            'data' => [],
         ];
         $state = [
             'name' => 'MyField',
             'id' => 'Form_MyForm_MyField',
             'value' => [ 'Files' => [$image->ID] ],
             'message' => null,
-            'data' => [
-                'files' => [ $admin->getMinimalistObjectFromData($image) ],
-            ],
+            'data' => [],
         ];
         // Check schema / state are encoded in this field
         $html = $field->Field();

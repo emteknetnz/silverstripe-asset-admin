@@ -7,7 +7,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Checks\TableChecksums;
 use SilverStripe\AssetAdmin\Api\WaitingFiles;
-use SilverStripe\AssetAdmin\Forms\AssetFormFactory;
 use SilverStripe\AssetAdmin\Forms\FileContentField;
 use SilverStripe\AssetAdmin\Forms\FileFormFactory;
 use SilverStripe\AssetAdmin\Forms\FolderFormFactory;
@@ -188,51 +187,28 @@ class FileReplaceTest extends FilesApiTestCase
 
     public static function provideFormHasContentAndNoOldFields(): array
     {
-        $rows = [
+        return [
             'edit form of a file' => [
                 'kind' => 'file',
                 'factory' => FileFormFactory::class,
-                'type' => AssetFormFactory::TYPE_ADMIN,
                 'hasContent' => true,
             ],
             'edit form of an image' => [
                 'kind' => 'image',
                 'factory' => ImageFormFactory::class,
-                'type' => AssetFormFactory::TYPE_ADMIN,
                 'hasContent' => true,
             ],
             'edit form of a folder' => [
                 'kind' => 'folder',
                 'factory' => FolderFormFactory::class,
-                'type' => AssetFormFactory::TYPE_ADMIN,
                 'hasContent' => false,
             ],
         ];
-        $types = [
-            AssetFormFactory::TYPE_INSERT_MEDIA,
-            AssetFormFactory::TYPE_INSERT_LINK,
-            AssetFormFactory::TYPE_SELECT,
-        ];
-        foreach ($types as $type) {
-            foreach (['file' => FileFormFactory::class, 'image' => ImageFormFactory::class] as $kind => $factory) {
-                $rows["$type form of $kind"] = [
-                    'kind' => $kind,
-                    'factory' => $factory,
-                    'type' => $type,
-                    'hasContent' => false,
-                ];
-            }
-        }
-        return $rows;
     }
 
     #[DataProvider('provideFormHasContentAndNoOldFields')]
-    public function testFormHasContentAndNoOldFields(
-        string $kind,
-        string $factory,
-        string $type,
-        bool $hasContent
-    ): void {
+    public function testFormHasContentAndNoOldFields(string $kind, string $factory, bool $hasContent): void
+    {
         $folder = $this->createFolder('Replace');
         $record = match ($kind) {
             'folder' => $folder,
@@ -241,7 +217,7 @@ class FileReplaceTest extends FilesApiTestCase
             default => throw new InvalidArgumentException("Unknown kind $kind"),
         };
         $this->actAs('administrator');
-        $context = ['Record' => $record, 'Type' => $type, 'RequireLinkText' => false];
+        $context = ['Record' => $record];
         $fields = $factory::create()->getForm(null, 'EditForm', $context)->Fields();
         if ($hasContent) {
             $this->assertTrue($fields->dataFieldByName('Content') instanceof FileContentField);
@@ -482,7 +458,8 @@ class FileReplaceTest extends FilesApiTestCase
             [$width, $height] = $size;
             $this->assertSame($width, $facts['width']);
             $this->assertSame($height, $facts['height']);
-            $this->assertSame((string) $stored->ThumbnailURL(352, 264), $answer['meta']['thumbnail']);
+            $expected = $stored->ThumbnailURL(352, 264) . '?vid=' . substr(sha1($bytes), 0, 10);
+            $this->assertSame($expected, $answer['meta']['thumbnail']);
             $this->assertNotSame((string) $stored->getIcon(), $answer['meta']['thumbnail']);
             $this->assertStringContainsString("{$width}x{$height}px", $specs);
         } else {

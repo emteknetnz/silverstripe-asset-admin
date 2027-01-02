@@ -13,10 +13,20 @@ type FileTileProps = {
   isChecked: boolean;
   /** No checkbox without it */
   onToggle?: () => void;
+  /** Why the file cannot be chosen or checked */
+  refusal: string | null;
 };
 
 /** One folder or file of the gallery */
-const FileTile = ({ id, meta, isOpen, renderLink, isChecked, onToggle }: FileTileProps) => {
+const FileTile = ({
+  id,
+  meta,
+  isOpen,
+  renderLink,
+  isChecked,
+  onToggle,
+  refusal,
+}: FileTileProps) => {
   const isFolder = isFolderMeta(meta);
 
   return (
@@ -27,6 +37,7 @@ const FileTile = ({ id, meta, isOpen, renderLink, isChecked, onToggle }: FileTil
           className="file-tile__check"
           aria-label={meta.title}
           checked={isChecked}
+          disabled={refusal !== null}
           onChange={onToggle}
         />
       )}
@@ -37,9 +48,16 @@ const FileTile = ({ id, meta, isOpen, renderLink, isChecked, onToggle }: FileTil
       <div className="file-tile__caption">
         {renderLink(
           { kind: isFolder ? 'folder' : 'file', id },
-          { className: 'file-tile__link', children: meta.title, isCurrent: isOpen },
+          {
+            className: 'file-tile__link',
+            children: meta.title,
+            isCurrent: isOpen,
+            isDisabled: refusal !== null,
+            fileTitle: meta.title,
+          },
         )}
         <RecordStatusBadge status={meta.status} />
+        {refusal !== null && <span className="file-tile__refusal">{refusal}</span>}
       </div>
     </li>
   );

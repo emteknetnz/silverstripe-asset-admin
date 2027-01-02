@@ -2,29 +2,32 @@
 
 namespace SilverStripe\AssetAdmin\Forms;
 
-use InvalidArgumentException;
+use Embed\JsonLd\JsonLdException;
+use Psr\Http\Client\ClientExceptionInterface;
+use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Admin\Forms\BuildsAttributes;
+use SilverStripe\Admin\Forms\RecordlessFormFactory;
 use SilverStripe\AssetAdmin\Exceptions\InvalidRemoteUrlException;
-use SilverStripe\Control\Director;
 use SilverStripe\Control\RequestHandler;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extensible;
+use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\Forms\CompositeField;
-use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
-use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\FormFactory;
-use SilverStripe\Forms\HiddenField;
-use SilverStripe\Forms\LiteralField;
-use SilverStripe\Forms\OptionsetField;
-use SilverStripe\Forms\Validation\RequiredFieldsValidator;
 use SilverStripe\Forms\TextField;
+use SilverStripe\Forms\Validation\RequiredFieldsValidator;
+use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\View\Embed\Embeddable;
 
-class RemoteFileFormFactory implements FormFactory
+/**
+ * The form of the address of an embed, which reads the facts of the media at that address
+ */
+class RemoteFileFormFactory implements RecordlessFormFactory, BuildsAttributes
 {
     use Extensible;
+    use Injectable;
     use Configurable;
 
     /**
@@ -87,300 +90,72 @@ class RemoteFileFormFactory implements FormFactory
     private static $enabled = true;
 
     /**
-     * @param RequestHandler $controller
+     * @param RequestHandler|null $controller
      * @param string $name
      * @param array $context
-     * @return Form
      */
-    public function getForm(?RequestHandler $controller = null, $name = RemoteFileFormFactory::DEFAULT_NAME, $context = [])
+    public function getForm(?RequestHandler $controller = null, $name = FormFactory::DEFAULT_NAME, $context = []): ?Form
     {
-        // Allow form to be disabled
         if (!static::config()->get('enabled')) {
             return null;
         }
-
-        // Validate context
-        foreach ($this->getRequiredContext() as $required) {
-            if (!isset($context[$required])) {
-                throw new InvalidArgumentException("Missing required context $required");
-            }
-        }
-
-        $fields = $this->getFormFields($controller, $name, $context);
-        $actions = $this->getFormActions($controller, $name, $context);
-
-        $form = Form::create($controller, $name, $fields, $actions);
-        $form->addExtraClass('form--fill-height');
-        $form->addExtraClass('form--no-dividers');
-        $form->addExtraClass('insert-embed-modal--'. strtolower($context['type'] ?? ''));
-
-        // Extend form
+        $fields = FieldList::create(
+            TextField::create('Url', _t(__CLASS__ . '.UrlTitle', 'Embed URL'))
+                ->setInputType('url')
+                // A plain string would be served as HTML
+                ->setDescription(DBField::create_field('Text', _t(
+                    __CLASS__ . '.UrlDescription',
+                    'Embed Youtube and Vimeo videos, images and other media directly from the web.'
+                )))
+        );
+        $this->invokeWithExtensions('updateFormFields', $fields, $controller, $name, $context);
+        $form = Form::create($controller, $name, $fields, FieldList::create(), RequiredFieldsValidator::create('Url'));
         $this->invokeWithExtensions('updateForm', $form, $controller, $name, $context);
-
         return $form;
     }
 
-    public function getRequiredContext()
+    public function getRequiredContext(): array
     {
-        return ['type'];
+        return [];
     }
 
-    protected function getFormFields($controller, $name, $context)
+    public function getContextKeys(): array
     {
-        $formType = $context['type'];
-        switch ($formType) {
-            case 'create':
-                return $this->getCreateFormFields();
-            case 'edit':
-                return $this->getEditFormFields($context);
-            default:
-                throw new InvalidArgumentException("Unknown media form type: {$formType}");
-        }
+        return [];
     }
 
-    protected function getFormActions($controller, $name, $context)
+    public function getRequiredPermission(): string
     {
-        $actions = [];
+        return 'CMS_ACCESS_AssetAdmin';
+    }
 
-        if ($context['type'] === 'create') {
-            $actions = [
-                FormAction::create('addmedia', _t(__CLASS__.'.AddMedia', 'Add media'))
-                    ->setSchemaData(['data' => ['buttonStyle' => 'primary']]),
+    public function buildAttributes(Form $form, array $context): array
+    {
+        $url = trim((string) $form->Fields()->dataFieldByName('Url')->dataValue());
+        try {
+            RemoteAddressChecker::singleton()->checkAddress($url);
+            $embed = Injector::inst()->create(Embeddable::class, $url);
+            if (!$embed->validate()) {
+                throw new InvalidRemoteUrlException(
+                    _t(__CLASS__ . '.ERROR_EMBED', 'There is currently no embeddable media available from this URL')
+                );
+            }
+            return [
+                'url' => $url,
+                'thumbnail' => (string) $embed->getPreviewURL(),
+                'width' => (int) $embed->getWidth(),
+                'height' => (int) $embed->getHeight(),
+                'name' => (string) $embed->getName(),
             ];
-        }
-
-        if ($context['type'] === 'edit') {
-            $actions = [
-                FormAction::create('insertmedia', _t(__CLASS__.'.InsertMedia', 'Insert media'))
-                    ->setSchemaData(['data' => ['buttonStyle' => 'primary']]),
-                FormAction::create('cancel', _t(__CLASS__.'.Cancel', 'Cancel')),
-            ];
-        }
-
-        return FieldList::create($actions);
-    }
-
-    /**
-     * @param string $url
-     * @return bool
-     * @throws InvalidRemoteUrlException
-     */
-    protected function validateUrl($url)
-    {
-        $this->validateURLAbsolute($url);
-        $this->validateURLScheme($url);
-        $this->validateURLHost($url);
-        $this->validateURLPort($url);
-
-        return true;
-    }
-
-    /**
-     * Checks if the embed generated is not just a link
-     *
-     * @param Embeddable $embed
-     * @return bool
-     * @throws InvalidRemoteUrlException
-     */
-    protected function validateEmbed(Embeddable $embed)
-    {
-        if (!$embed->validate()) {
-            throw new InvalidRemoteUrlException(_t(
-                __CLASS__.'.ERROR_EMBED',
-                'There is currently no embeddable media available from this URL'
-            ));
-        }
-        return true;
-    }
-
-    /**
-     * Get form fields for create new embed
-     *
-     * @return FieldList
-     */
-    protected function getCreateFormFields()
-    {
-        return FieldList::create([
-            TextField::create(
-                'Url',
-                'Embed URL'
-            )
-                ->setInputType('url')
-                ->addExtraClass('insert-embed-modal__url-create')
-                ->setDescription(_t(
-                    __CLASS__.'.UrlDescription',
-                    'Embed Youtube and Vimeo videos, images and other media directly from the web.'
-                )),
-        ]);
-    }
-
-    /**
-     * Get form fields for edit form
-     *
-     * @param array $context
-     * @return FieldList
-     * @throws InvalidRemoteUrlException
-     */
-    protected function getEditFormFields($context)
-    {
-        // Check if the url is valid
-        $url = (isset($context['url'])) ? $context['url'] : null;
-        if (empty($url)) {
-            return $this->getCreateFormFields();
-        }
-
-        $url = trim($url ?? '');
-
-        // Get embed
-        $this->validateUrl($url);
-
-        $embed = Injector::inst()->create(Embeddable::class, $url);
-        $this->validateEmbed($embed);
-
-        // Build form
-        $alignments = array(
-            'leftAlone' => _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.AlignmentLeftAlone', 'Left'),
-            'center' => _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.AlignmentCenter', 'Center'),
-            'rightAlone' => _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.AlignmentRightAlone', 'Right'),
-            'left' => _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.AlignmentLeft', 'Left wrap'),
-            'right' => _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.AlignmentRight', 'Right wrap'),
-        );
-
-        $width = $embed->getWidth();
-        $height = $embed->getHeight();
-
-        $fields = CompositeField::create([
-            LiteralField::create(
-                'Preview',
-                sprintf(
-                    '<img src="%s" class="%s" />',
-                    $embed->getPreviewURL(),
-                    'insert-embed-modal__preview'
-                )
-            )->addExtraClass('insert-embed-modal__preview-container'),
-            HiddenField::create('PreviewUrl', 'PreviewUrl', $embed->getPreviewURL()),
-            CompositeField::create([
-                TextField::create('UrlPreview', $embed->getName(), $url)
-                    ->setReadonly(true),
-                HiddenField::create('Url', false, $url),
-                TextField::create(
-                    'CaptionText',
-                    _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.Caption', 'Caption')
-                ),
-                OptionsetField::create(
-                    'Placement',
-                    _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.Placement', 'Placement'),
-                    $alignments
-                )
-                    ->addExtraClass('insert-embed-modal__placement'),
-                $dimensions = FieldGroup::create(
-                    _t('SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.ImageSpecs', 'Dimensions'),
-                    TextField::create('Width', '', $width)
-                        ->setRightTitle(_t(
-                            'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.ImageWidth',
-                            'Width'
-                        ))
-                        ->setMaxLength(5)
-                        ->addExtraClass('flexbox-area-grow'),
-                    TextField::create('Height', '', $height)
-                        ->setRightTitle(_t(
-                            'SilverStripe\\AssetAdmin\\Controller\\AssetAdmin.ImageHeight',
-                            'Height'
-                        ))
-                        ->setMaxLength(5)
-                        ->addExtraClass('flexbox-area-grow')
-                )->addExtraClass('fieldgroup--fill-width')
-                    ->setName('Dimensions')
-            ])->addExtraClass('flexbox-area-grow'),
-        ])->addExtraClass('insert-embed-modal__fields--fill-width');
-
-        if ($dimensions && $width && $height) {
-            $ratio = $width / $height;
-
-            $dimensions->setSchemaComponent('ProportionConstraintField');
-            $dimensions->setSchemaState([
-                'data' => [
-                    'ratio' => $ratio,
-                    'isRemoteFile' => true
-                ]
-            ]);
-        }
-        return FieldList::create($fields);
-    }
-
-    /**
-     * @param string $url
-     * @throws InvalidRemoteUrlException
-     */
-    protected function validateURLScheme($url)
-    {
-        $scheme = strtolower(parse_url($url ?? '', PHP_URL_SCHEME) ?? '');
-        $allowedSchemes = static::config()->get('fileurl_scheme_whitelist');
-        $disallowedSchemes = static::config()->get('fileurl_scheme_blacklist');
-        if (!$scheme
-            || ($allowedSchemes && !in_array($scheme, $allowedSchemes ?? []))
-            || ($disallowedSchemes && in_array($scheme, $disallowedSchemes ?? []))
-        ) {
-            throw new InvalidRemoteUrlException(_t(
-                __CLASS__ . '.ERROR_SCHEME',
-                'This file scheme is not allowed'
-            ));
+        } catch (InvalidRemoteUrlException $e) {
+            throw $this->createRefusal($e->getMessage());
+        } catch (ClientExceptionInterface | JsonLdException) {
+            throw $this->createRefusal(_t(__CLASS__ . '.ERROR_REQUEST', 'This address could not be read.'));
         }
     }
 
-    /**
-     * @param string $url
-     * @throws InvalidRemoteUrlException
-     */
-    protected function validateURLHost($url)
+    private function createRefusal(string $message): ApiException
     {
-        $domain = strtolower(parse_url($url ?? '', PHP_URL_HOST) ?? '');
-        $allowedDomains = static::config()->get('fileurl_domain_whitelist');
-        $disallowedDomains = static::config()->get('fileurl_domain_blacklist');
-        if (!$domain
-            || ($allowedDomains && !in_array($domain, $allowedDomains ?? []))
-            || ($disallowedDomains && in_array($domain, $disallowedDomains ?? []))
-        ) {
-            throw new InvalidRemoteUrlException(_t(
-                __CLASS__ . '.ERROR_HOSTNAME',
-                'This file hostname is not allowed'
-            ));
-        }
-    }
-
-    /**
-     * @param string $url
-     * @throws InvalidRemoteUrlException
-     */
-    protected function validateURLPort($url)
-    {
-        $port = (int)parse_url($url ?? '', PHP_URL_PORT);
-        if (!$port) {
-            return;
-        }
-        $allowedPorts = static::config()->get('fileurl_port_whitelist');
-        $disallowedPorts = static::config()->get('fileurl_port_blacklist');
-        if (($allowedPorts && !in_array($port, $allowedPorts ?? []))
-            || ($disallowedPorts && in_array($port, $disallowedPorts ?? []))
-        ) {
-            throw new InvalidRemoteUrlException(_t(
-                __CLASS__ . '.ERROR_PORT',
-                'This file port is not allowed'
-            ));
-        }
-    }
-
-    /**
-     * @param string $url
-     * @throws InvalidRemoteUrlException
-     */
-    protected function validateURLAbsolute($url)
-    {
-        if (!Director::is_absolute_url($url)) {
-            throw new InvalidRemoteUrlException(_t(
-                __CLASS__ . '.ERROR_ABSOLUTE',
-                'Only absolute urls can be embedded'
-            ));
-        }
+        return new ApiException(422, 'validation_failed', $message, 'Url');
     }
 }

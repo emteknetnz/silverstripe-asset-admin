@@ -15,3 +15,7 @@
   text-align: start;
   overflow-wrap: anywhere;
 }
+
+.file-table__refusal {
+  color: var(--ss-color-text-muted);
+}

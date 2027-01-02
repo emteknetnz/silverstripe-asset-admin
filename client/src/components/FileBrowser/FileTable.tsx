@@ -12,6 +12,7 @@ type FileTableProps = Pick<ListTableProps, 'items' | 'selection' | 'rowStart' | 
   state: GalleryState;
   openId: number | null;
   renderLink: RenderFileLink;
+  getRefusal?: (item: ListTableProps['items'][number]) => string | null;
 };
 
 const getColumns = (): Column[] => [
@@ -29,6 +30,7 @@ const FileTable = ({
   state,
   openId,
   renderLink,
+  getRefusal,
   selection,
   rowStart,
   afterRows,
@@ -44,11 +46,24 @@ const FileTable = ({
             <FileFlags file={meta.file} />
           </div>
         );
-      case 'Title':
-        return renderLink(
-          { kind: isFolder ? 'folder' : 'file', id: item.ID },
-          { className: 'file-table__link', children: meta.title, isCurrent: item.ID === openId },
+      case 'Title': {
+        const refusal = getRefusal?.(item) ?? null;
+        return (
+          <>
+            {renderLink(
+              { kind: isFolder ? 'folder' : 'file', id: item.ID },
+              {
+                className: 'file-table__link',
+                children: meta.title,
+                isCurrent: item.ID === openId,
+                isDisabled: refusal !== null,
+                fileTitle: meta.title,
+              },
+            )}
+            {refusal !== null && <div className="file-table__refusal">{refusal}</div>}
+          </>
         );
+      }
       case 'status':
         return <RecordStatusBadge status={meta.status} />;
       case 'size':
